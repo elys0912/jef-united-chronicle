@@ -11,6 +11,8 @@ const years = playoffs.map((p) => ({ ...p, games: playoffGames.filter((g) => g.s
   <h1>昇格プレーオフ</h1>
   <p class="lead">昇格プレーオフに出た年ごとに、リーグ戦の順位、各回戦の相手とスコア、最後の結果を並べます。大会の形式（出場の枠、引き分けの扱い）は年によって違うので、年ごとに注記します。</p>
 
+  {years.length === 0 && <p class="small">記録を入れた年度の中には、昇格プレーオフに出た年はまだありません。</p>}
+
   {
     years.map((y) => (
       <section class="year">
