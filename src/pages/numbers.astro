@@ -1,0 +1,92 @@
+---
+import Base from '../layouts/Base.astro';
+import { loadAll } from '../lib/data';
+
+const { seasons, players, numbers } = await loadAll();
+// 古い年度から右へ並べる。背番号の行がある年度だけ
+const cols = seasons
+  .filter((s) => numbers.some((n) => n.season === s.season))
+  .map((s) => s.season)
+  .reverse();
+const nameOf = new Map(players.map((p) => [p.id, p.name]));
+const maxNo = Math.max(0, ...numbers.map((n) => n.number));
+const at = (no: number, season: string) => numbers.filter((n) => n.number === no && n.season === season);
+
+const rows = Array.from({ length: maxNo }, (_, i) => i + 1).map((no) => ({
+  no,
+  cells: cols.map((season, i) =>
+    at(no, season).map((n) => ({
+      name: nameOf.get(n.player_id)!,
+      note: n.note,
+      kept: i > 0 && at(no, cols[i - 1]).some((prev) => prev.player_id === n.player_id),
+    })),
+  ),
+}));
+---
+
+<Base title="背番号変遷" section="numbers">
+  <h1>背番号変遷</h1>
+  <p class="lead">縦に背番号、横に年度を並べました。同じ選手が前の年度から続けて背負っている番号には「継続」と添えます。シーズンの途中で番号が変わった選手は、両方の番号に載せます。</p>
+
+  <div class="table-wrap">
+    <table style="min-width: 640px">
+      <thead>
+        <tr>
+          <th scope="col" class="sticky">番号</th>
+          {cols.map((c) => <th scope="col" class="num">{c}</th>)}
+        </tr>
+      </thead>
+      <tbody>
+        {
+          rows.map((r) => (
+            <tr>
+              <th scope="row" class="sticky no">
+                {r.no}
+              </th>
+              {r.cells.map((cell) => (
+                <td>
+                  {cell.length === 0 ? (
+                    <span class="empty">—</span>
+                  ) : (
+                    cell.map((c) => (
+                      <div>
+                        <div class="b">{c.name}</div>
+                        {c.kept && <div class="small">継続</div>}
+                        {c.note && <div class="small">{c.note}</div>}
+                      </div>
+                    ))
+                  )}
+                </td>
+              ))}
+            </tr>
+          ))
+        }
+      </tbody>
+    </table>
+  </div>
+  <p class="small">空いている番号は「—」です。</p>
+</Base>
+
+<style>
+  td {
+    vertical-align: top;
+  }
+  .sticky {
+    position: sticky;
+    left: 0;
+    width: 72px;
+    background: var(--surface);
+  }
+  thead .sticky {
+    background: var(--surface-2);
+  }
+  .no {
+    font-family: 'Oswald', sans-serif;
+    font-size: 24px;
+    font-weight: 700;
+    color: var(--yellow);
+  }
+  .empty {
+    color: var(--faint);
+  }
+</style>

@@ -1,0 +1,179 @@
+---
+import Base from '../layouts/Base.astro';
+import { loadAll } from '../lib/data';
+
+const { seasons, players, numbers, transfers } = await loadAll();
+const seasonOrder = (s: string) => seasons.findIndex((x) => x.season === s);
+
+const rows = players.map((p) => {
+  const own = numbers.filter((n) => n.player_id === p.id).sort((a, b) => seasonOrder(b.season) - seasonOrder(a.season));
+  const moves = transfers.filter((t) => t.player_id === p.id);
+  const lastIn = moves.findLast((t) => t.direction === '加入');
+  const lastOut = moves.findLast((t) => t.direction === '退団');
+  const left = lastOut && (!lastIn || lastOut.date > lastIn.date);
+  const label = (t: (typeof moves)[number]) => (t.contract === '完全' ? t.club : `${t.club}（${t.contract}）`);
+  return {
+    ...p,
+    seasons: [...new Set(own.map((n) => n.season))],
+    numbers: [...new Set(own.map((n) => n.number))].join('、'),
+    from: lastIn ? label(lastIn) : '—',
+    to: left ? label(lastOut) : '—',
+  };
+});
+const seasonOptions = seasons.filter((s) => rows.some((r) => r.seasons.includes(s.season))).map((s) => s.season);
+const positions = ['すべて', 'GK', 'DF', 'MF', 'FW'];
+---
+
+<Base title="選手一覧" section="players">
+  <h1>選手一覧</h1>
+  <p class="lead">トップチームに在籍した選手です。写真は載せません。並びは名前のローマ字の ABC 順です。</p>
+
+  <div class="filters">
+    <div class="field grow">
+      <label for="q">名前で探す</label>
+      <input id="q" type="search" placeholder="名前またはローマ字" />
+    </div>
+    <div class="field">
+      <label for="season">在籍した年度</label>
+      <select id="season">
+        <option value="">すべて</option>
+        {seasonOptions.map((s) => <option>{s}</option>)}
+      </select>
+    </div>
+    <fieldset class="field">
+      <legend>ポジション</legend>
+      <div class="buttons">
+        {
+          positions.map((pos) => (
+            <button type="button" data-pos={pos} aria-pressed={pos === 'すべて' ? 'true' : 'false'}>
+              {pos}
+            </button>
+          ))
+        }
+      </div>
+    </fieldset>
+  </div>
+
+  <div class="table-wrap">
+    <table style="min-width: 820px">
+      <thead>
+        <tr>
+          <th scope="col">名前</th>
+          <th scope="col">ポジション</th>
+          <th scope="col">在籍</th>
+          <th scope="col">背番号</th>
+          <th scope="col">加入元</th>
+          <th scope="col">移籍先</th>
+          <th scope="col">ユース出身</th>
+          <th scope="col">出典</th>
+        </tr>
+      </thead>
+      <tbody>
+        {
+          rows.map((r) => (
+            <tr
+              data-name={`${r.name} ${r.name_en}`.toLowerCase()}
+              data-pos={r.position}
+              data-seasons={r.seasons.join('|')}
+            >
+              <th scope="row">
+                {r.name}
+                <div class="small">{r.name_en}</div>
+              </th>
+              <td>{r.position}</td>
+              <td class="num">{r.seasons.join('、') || '—'}</td>
+              <td class="num b">{r.numbers || '—'}</td>
+              <td>{r.from}</td>
+              <td>{r.to}</td>
+              <td>{r.youth ? 'ユース出身' : '—'}</td>
+              <td>
+                <a href={r.source_url} rel="noopener">
+                  リンク
+                </a>
+              </td>
+            </tr>
+          ))
+        }
+      </tbody>
+    </table>
+  </div>
+  <p class="small" id="empty" hidden>条件に合う選手はいません。</p>
+</Base>
+
+<script>
+  const q = document.querySelector<HTMLInputElement>('#q')!;
+  const season = document.querySelector<HTMLSelectElement>('#season')!;
+  const buttons = [...document.querySelectorAll<HTMLButtonElement>('button[data-pos]')];
+  const rows = [...document.querySelectorAll<HTMLTableRowElement>('tbody tr')];
+  const empty = document.querySelector<HTMLElement>('#empty')!;
+  let pos = 'すべて';
+
+  function apply() {
+    const word = q.value.trim().toLowerCase();
+    let shown = 0;
+    for (const row of rows) {
+      const ok =
+        (!word || row.dataset.name!.includes(word)) &&
+        (!season.value || row.dataset.seasons!.split('|').includes(season.value)) &&
+        (pos === 'すべて' || row.dataset.pos === pos);
+      row.hidden = !ok;
+      if (ok) shown++;
+    }
+    empty.hidden = shown > 0;
+  }
+
+  q.addEventListener('input', apply);
+  season.addEventListener('change', apply);
+  for (const b of buttons) {
+    b.addEventListener('click', () => {
+      pos = b.dataset.pos!;
+      for (const x of buttons) x.setAttribute('aria-pressed', String(x === b));
+      apply();
+    });
+  }
+</script>
+
+<style>
+  .filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    align-items: flex-end;
+  }
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    border: 0;
+    padding: 0;
+    margin: 0;
+  }
+  .grow {
+    flex: 1 1 280px;
+  }
+  legend {
+    padding: 0;
+  }
+  .buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  button {
+    font: inherit;
+    font-size: 14px;
+    min-height: 44px;
+    padding: 0 16px;
+    border-radius: 4px;
+    border: 1px solid var(--input);
+    background: var(--surface);
+    color: var(--text);
+    cursor: pointer;
+  }
+  button[aria-pressed='true'] {
+    border-color: var(--yellow);
+    background: var(--yellow);
+    color: var(--bg);
+    font-weight: 700;
+  }
+</style>

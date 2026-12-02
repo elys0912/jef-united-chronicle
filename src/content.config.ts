@@ -1,0 +1,125 @@
+import { readFile } from 'node:fs/promises';
+import { defineCollection } from 'astro:content';
+import type { Loader } from 'astro/loaders';
+import { z } from 'astro/zod';
+import { parse } from 'csv-parse/sync';
+
+// CSV の 1 行を 1 件にする。id は行の中身から作り、重なったらビルドを止める。
+// Astro の file ローダーは parser の例外をログに出すだけでビルドを続けるので、自前で読む
+function csv(fileName: string, idOf: (row: Record<string, string>) => string): Loader {
+  return {
+    name: 'csv',
+    async load({ store, parseData }) {
+      const rows: Record<string, string>[] = parse(await readFile(fileName, 'utf8'), {
+        columns: true,
+        skip_empty_lines: true,
+        trim: true,
+        bom: true,
+      });
+      store.clear();
+      for (const [i, row] of rows.entries()) {
+        const id = idOf(row);
+        if (store.has(id)) throw new Error(`${fileName} の ${i + 2} 行目：${id} が重なっている`);
+        store.set({ id, data: await parseData({ id, data: row }) });
+      }
+    },
+  };
+}
+
+const count = z.string().regex(/^\d+$/, '0 以上の整数で書く').transform(Number);
+// 春秋制の年は「2025」、秋春制は「2026-27」、特別な大会は「2026 百年構想リーグ」
+const season = z.string().regex(/^\d{4}(-\d{2}| .+)?$/, '「2025」「2026-27」「2026 大会名」のどれかの形で書く');
+const date = z.iso.date();
+const source = z.url({ protocol: /^https$/ });
+const note = z.string().optional().transform((s) => s || undefined);
+
+const seasons = defineCollection({
+  loader: csv('data/seasons.csv', (r) => r.season),
+  schema: z
+    .object({
+      season,
+      start: z.string().regex(/^\d{4}-\d{2}$/, '始まった年月を YYYY-MM で書く'),
+      kind: z.enum(['リーグ戦', '特別大会']),
+      competition: z.string().min(1),
+      rank: count,
+      played: count,
+      won: count,
+      drawn: count,
+      lost: count,
+      goals_for: count,
+      goals_against: count,
+      points: count,
+      manager: z.string().min(1),
+      next: z.enum(['昇格', '残留', '降格', '昇降格なし', '未確定']),
+      note,
+      source_url: source,
+    })
+    .refine((s) => s.kind !== 'リーグ戦' || s.played === s.won + s.drawn + s.lost, '試合数が勝・分・敗の和と合わない'),
+});
+
+const playoffs = defineCollection({
+  loader: csv('data/playoffs.csv', (r) => r.season),
+  schema: z.object({
+    season,
+    league_rank: count,
+    result: z.enum(['昇格', '敗退']),
+    format_note: z.string().min(1),
+    source_url: source,
+  }),
+});
+
+const playoffGames = defineCollection({
+  loader: csv('data/playoff_games.csv', (r) => `${r.season}/${r.round}`),
+  schema: z.object({
+    season,
+    round: z.string().min(1),
+    date,
+    opponent: z.string().min(1),
+    venue: z.enum(['ホーム', 'アウェイ', '中立']),
+    goals_for: count,
+    goals_against: count,
+    outcome: z.enum(['勝', '分', '敗']),
+    note,
+    source_url: source,
+  }),
+});
+
+const players = defineCollection({
+  loader: csv('data/players.csv', (r) => r.id),
+  schema: z.object({
+    id: z.string().regex(/^p\d{4}$/, 'p と 4 桁の数字で書く'),
+    name: z.string().min(1),
+    name_en: z.string().regex(/^[A-Za-z][A-Za-z .'-]*$/, 'ローマ字で書く'),
+    position: z.enum(['GK', 'DF', 'MF', 'FW']),
+    youth: z.enum(['0', '1']).transform((v) => v === '1'),
+    source_url: source,
+  }),
+});
+
+// 1 行は「年度・選手・番号」。シーズンの途中で番号が変わったら 2 行にして、変わった日を note に書く
+const numbers = defineCollection({
+  loader: csv('data/numbers.csv', (r) => `${r.season}/${r.player_id}/${r.number}`),
+  schema: z.object({
+    season,
+    player_id: z.string().min(1),
+    number: count,
+    note,
+    source_url: source,
+  }),
+});
+
+// 期限付きの加入と移籍、その満了による復帰と帰還も 1 行ずつ書く。club は加入元または行き先
+const transfers = defineCollection({
+  loader: csv('data/transfers.csv', (r) => `${r.player_id}/${r.date}/${r.direction}`),
+  schema: z.object({
+    date,
+    player_id: z.string().min(1),
+    direction: z.enum(['加入', '退団']),
+    club: z.string().min(1),
+    contract: z.enum(['完全', '期限付き', '期限付き満了']),
+    note,
+    source_url: source,
+  }),
+});
+
+export const collections = { seasons, playoffs, playoffGames, players, numbers, transfers };

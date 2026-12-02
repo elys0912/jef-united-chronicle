@@ -1,0 +1,248 @@
+---
+interface Props {
+  title: string;
+  // メニューで選ばれた状態にする項目。昇格プレーオフのページは「年度」の下に置く
+  section?: 'seasons' | 'players' | 'numbers';
+  // 今のページがメニューの項目そのものか。昇格プレーオフでは false
+  isSectionTop?: boolean;
+}
+const { title, section, isSectionTop = true } = Astro.props;
+const siteName = 'ジェフ千葉 記録帳';
+const nav = [
+  { key: 'seasons', href: '/seasons/', label: '年度' },
+  { key: 'players', href: '/players/', label: '選手' },
+  { key: 'numbers', href: '/numbers/', label: '背番号' },
+] as const;
+---
+
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title === siteName ? siteName : `${title}｜${siteName}`}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;900&family=Oswald:wght@500;700&display=swap"
+    />
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="inner">
+        <a href="/" class="brand">
+          <span class="brand-name">{siteName}</span>
+          <span class="brand-sub">サポーターがまとめた非公式の記録</span>
+        </a>
+        <nav aria-label="サイト内">
+          {
+            nav.map((n) => (
+              <a href={n.href} aria-current={n.key === section ? (isSectionTop ? 'page' : 'true') : undefined}>
+                {n.label}
+              </a>
+            ))
+          }
+        </nav>
+      </div>
+    </header>
+    <main class="inner">
+      <slot />
+    </main>
+    <footer class="site-footer">
+      <div class="inner">
+        <p class="strong">このサイトは、サポーターが個人で作っている非公式の記録帳です。クラブおよびJリーグとは関係がありません。</p>
+        <p>記録の出典は各ページにリンクで示しています。誤りや権利に関するご指摘は、GitHub のリポジトリへお寄せください。</p>
+      </div>
+    </footer>
+  </body>
+</html>
+
+<style is:global>
+  :root {
+    --bg: #0e0f0e;
+    --surface: #1a1c1a;
+    --surface-2: #232723;
+    --line: #2e332f;
+    --row: #2a2e2a;
+    --text: #f2f2ee;
+    --muted: #b8bdb7;
+    --faint: #8a908a;
+    --input: #5a605a;
+    --yellow: #f5c400;
+    --yellow-hover: #ffe066;
+    --green: #1f7a45;
+    --red: #c8102e;
+    --red-light: #ff5a5f;
+  }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Noto Sans JP', sans-serif;
+    font-size: 16px;
+    line-height: 1.7;
+  }
+  a {
+    color: var(--yellow);
+  }
+  a:hover {
+    color: var(--yellow-hover);
+  }
+  .inner {
+    max-width: 1160px;
+    margin: 0 auto;
+    padding: 0 24px;
+  }
+  main.inner {
+    padding-top: 40px;
+    padding-bottom: 64px;
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+  }
+  h1,
+  h2 {
+    margin: 0;
+    font-weight: 900;
+  }
+  h1 {
+    font-size: 36px;
+  }
+  p {
+    margin: 0;
+  }
+  .lead {
+    color: var(--muted);
+    max-width: 760px;
+  }
+  .small {
+    font-size: 13px;
+    color: var(--muted);
+  }
+  .num {
+    font-variant-numeric: tabular-nums;
+  }
+  .site-header {
+    background: #000;
+    border-bottom: 4px solid var(--yellow);
+    box-shadow: 0 4px 0 var(--green);
+  }
+  .site-header .inner {
+    padding-top: 20px;
+    padding-bottom: 20px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+  }
+  .brand {
+    color: var(--text);
+    text-decoration: none;
+    display: flex;
+    flex-direction: column;
+  }
+  .brand-name {
+    font-size: 26px;
+    font-weight: 900;
+    letter-spacing: 0.04em;
+  }
+  .brand-sub {
+    font-size: 12px;
+    color: var(--muted);
+    letter-spacing: 0.08em;
+  }
+  .site-header nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+  .site-header nav a {
+    color: var(--text);
+    text-decoration: none;
+    padding: 10px 14px;
+    border-radius: 4px;
+  }
+  .site-header nav a[aria-current] {
+    color: var(--bg);
+    background: var(--yellow);
+    font-weight: 700;
+  }
+  .site-footer {
+    border-top: 1px solid var(--line);
+    background: var(--surface-2);
+    font-size: 13px;
+    color: var(--muted);
+  }
+  .site-footer .inner {
+    padding-top: 24px;
+    padding-bottom: 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .site-footer .strong {
+    font-weight: 700;
+    color: var(--text);
+  }
+  .table-wrap {
+    overflow-x: auto;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+  thead tr {
+    background: var(--surface-2);
+    font-size: 13px;
+    text-align: left;
+  }
+  th,
+  td {
+    padding: 12px 16px;
+    text-align: left;
+  }
+  tbody tr {
+    border-top: 1px solid var(--row);
+  }
+  .r {
+    text-align: right;
+  }
+  .b {
+    font-weight: 700;
+  }
+  .tag {
+    font-size: 12px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 4px;
+    border: 1px solid var(--input);
+    white-space: nowrap;
+  }
+  .back {
+    align-self: flex-start;
+    font-weight: 700;
+    padding: 10px 0;
+  }
+  label,
+  legend {
+    font-size: 13px;
+    font-weight: 700;
+  }
+  input,
+  select {
+    font: inherit;
+    color: var(--text);
+    padding: 10px 12px;
+    border: 1px solid var(--input);
+    border-radius: 4px;
+    background: var(--surface);
+  }
+  input::placeholder {
+    color: var(--faint);
+  }
+</style>

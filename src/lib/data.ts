@@ -1,0 +1,31 @@
+import { getCollection } from 'astro:content';
+
+// 表どうしのつながりを確かめてから返す。つながらない行があればビルドを止める
+export async function loadAll() {
+  const seasons = (await getCollection('seasons')).map((e) => e.data);
+  const playoffs = (await getCollection('playoffs')).map((e) => e.data);
+  const playoffGames = (await getCollection('playoffGames')).map((e) => e.data);
+  const players = (await getCollection('players')).map((e) => e.data);
+  const numbers = (await getCollection('numbers')).map((e) => e.data);
+  const transfers = (await getCollection('transfers')).map((e) => e.data);
+
+  const seasonIds = new Set(seasons.map((s) => s.season));
+  const playerIds = new Set(players.map((p) => p.id));
+  const broken = [
+    ...playoffs.filter((p) => !seasonIds.has(p.season)).map((p) => `playoffs.csv：年度 ${p.season} が seasons.csv に無い`),
+    ...playoffGames.filter((g) => !playoffs.some((p) => p.season === g.season)).map((g) => `playoff_games.csv：年度 ${g.season} が playoffs.csv に無い`),
+    ...numbers.filter((n) => !seasonIds.has(n.season)).map((n) => `numbers.csv：年度 ${n.season} が seasons.csv に無い`),
+    ...numbers.filter((n) => !playerIds.has(n.player_id)).map((n) => `numbers.csv：選手 ${n.player_id} が players.csv に無い`),
+    ...transfers.filter((t) => !playerIds.has(t.player_id)).map((t) => `transfers.csv：選手 ${t.player_id} が players.csv に無い`),
+  ];
+  if (broken.length > 0) throw new Error(`表のつながりが切れている：\n${broken.join('\n')}`);
+
+  // 新しい年度が先
+  seasons.sort((a, b) => b.start.localeCompare(a.start));
+  const order = (season: string) => seasons.findIndex((s) => s.season === season);
+  playoffs.sort((a, b) => order(a.season) - order(b.season));
+  players.sort((a, b) => a.name_en.localeCompare(b.name_en));
+  transfers.sort((a, b) => a.date.localeCompare(b.date));
+
+  return { seasons, playoffs, playoffGames, players, numbers, transfers };
+}

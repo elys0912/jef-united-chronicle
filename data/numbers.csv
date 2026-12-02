@@ -1,0 +1,6 @@
+season,player_id,number,note,source_url
+2026-27,p0001,1,,https://example.com/numbers/2026-27
+2026-27,p0002,3,,https://example.com/numbers/2026-27
+2026-27,p0003,10,,https://example.com/numbers/2026-27
+2026-27,p0004,11,2026-10-01 に 9 へ変更（ダミー）,https://example.com/numbers/2026-27
+2026-27,p0004,9,2026-10-01 から（ダミー）,https://example.com/numbers/2026-27

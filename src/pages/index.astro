@@ -1,0 +1,134 @@
+---
+import Base from '../layouts/Base.astro';
+import { loadAll } from '../lib/data';
+
+const { seasons } = await loadAll();
+const latest = seasons[0];
+const entries = [
+  { href: '/seasons/', title: '年度別記録', text: 'シーズンごとの所属リーグ、順位、勝敗、得失点、監督' },
+  { href: '/players/', title: '選手一覧', text: '在籍した選手。在籍年、ポジション、加入元と移籍先' },
+  { href: '/numbers/', title: '背番号変遷', text: '番号ごとに、歴代で背負った選手を年度順に' },
+];
+---
+
+<Base title="ジェフ千葉 記録帳">
+  <section class="hero">
+    <p class="eyebrow">TOP TEAM RECORDS</p>
+    <h1>シーズン成績</h1>
+    <p class="lead">成績、昇格プレーオフ、所属選手、背番号の移り変わりをまとめた記録帳です。記録はすべて公開の情報から起こし、出典をリンクで示しています。</p>
+  </section>
+
+  {
+    latest && (
+      <section aria-labelledby="latest" class="latest">
+        <h2 id="latest">最新シーズン：{latest.season}</h2>
+        <div class="stats">
+          <div>
+            <div class="label">所属</div>
+            <div class="value">{latest.competition}</div>
+          </div>
+          <div>
+            <div class="label">順位</div>
+            <div class="value num">{latest.rank} 位</div>
+          </div>
+          <div>
+            <div class="label">勝・分・敗</div>
+            <div class="value num">
+              {latest.won}・{latest.drawn}・{latest.lost}
+            </div>
+          </div>
+          <div>
+            <div class="label">勝点</div>
+            <div class="value num">{latest.points}</div>
+          </div>
+        </div>
+        <a href="/seasons/" class="back">年度別記録を見る →</a>
+      </section>
+    )
+  }
+
+  <section aria-label="ページの入口" class="entries">
+    {
+      entries.map((e) => (
+        <a href={e.href}>
+          <span class="title">{e.title}</span>
+          <span class="text">{e.text}</span>
+        </a>
+      ))
+    }
+  </section>
+</Base>
+
+<style>
+  .hero {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    max-width: 760px;
+  }
+  .eyebrow {
+    font-family: 'Oswald', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--red-light);
+    letter-spacing: 0.12em;
+  }
+  h1 {
+    font-size: 44px;
+    line-height: 1.3;
+  }
+  .latest {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 28px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+  .latest h2 {
+    font-size: 22px;
+    font-weight: 700;
+  }
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 16px;
+  }
+  .stats > div {
+    border-top: 4px solid var(--green);
+    padding-top: 12px;
+  }
+  .label {
+    font-size: 13px;
+    color: var(--muted);
+  }
+  .value {
+    font-size: 22px;
+    font-weight: 700;
+  }
+  .entries {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 20px;
+  }
+  .entries a {
+    text-decoration: none;
+    color: var(--text);
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .entries .title {
+    font-size: 24px;
+    font-weight: 900;
+    color: var(--yellow);
+  }
+  .entries .text {
+    color: var(--muted);
+  }
+</style>

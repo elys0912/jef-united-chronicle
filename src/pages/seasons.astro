@@ -1,0 +1,66 @@
+---
+import Base from '../layouts/Base.astro';
+import { loadAll } from '../lib/data';
+
+const { seasons } = await loadAll();
+---
+
+<Base title="年度別記録" section="seasons">
+  <h1>年度別記録</h1>
+  <p class="lead">1 行が 1 シーズンです。2026-27 シーズンからは秋春制のため、年度を「2026-27」のように書きます。</p>
+  <a href="/playoffs/" class="back">昇格プレーオフの記録を見る →</a>
+
+  <div class="table-wrap">
+    <table class="num" style="min-width: 880px">
+      <thead>
+        <tr>
+          <th scope="col">年度</th>
+          <th scope="col">所属</th>
+          <th scope="col" class="r">順位</th>
+          <th scope="col" class="r">試合</th>
+          <th scope="col" class="r">勝</th>
+          <th scope="col" class="r">分</th>
+          <th scope="col" class="r">敗</th>
+          <th scope="col" class="r">得点</th>
+          <th scope="col" class="r">失点</th>
+          <th scope="col" class="r">勝点</th>
+          <th scope="col">監督</th>
+          <th scope="col">翌年</th>
+          <th scope="col">出典</th>
+        </tr>
+      </thead>
+      <tbody>
+        {
+          seasons.map((s) => (
+            <tr>
+              <th scope="row">
+                {s.season}
+                {s.note && <div class="small">{s.note}</div>}
+              </th>
+              <td>{s.competition}</td>
+              <td class="r b">{s.rank}</td>
+              <td class="r">{s.played}</td>
+              <td class="r">{s.won}</td>
+              <td class="r">{s.drawn}</td>
+              <td class="r">{s.lost}</td>
+              <td class="r">{s.goals_for}</td>
+              <td class="r">{s.goals_against}</td>
+              <td class="r b">{s.points}</td>
+              <td>{s.manager}</td>
+              <td>
+                <span class="tag">{s.next}</span>
+              </td>
+              <td>
+                <a href={s.source_url} rel="noopener">
+                  リンク
+                </a>
+              </td>
+            </tr>
+          ))
+        }
+      </tbody>
+    </table>
+  </div>
+  <p class="small">「翌年」は、次のシーズンの所属の変化を文字で示します。色だけで区別しません。</p>
+  <p class="small">特別大会の行は、リーグ戦と形式が違います。値の意味は行の注記に書きます。</p>
+</Base>

@@ -1,0 +1,4 @@
+date,player_id,direction,club,contract,note,source_url
+2026-07-01,p0001,加入,クラブ C,完全,,https://example.com/transfers/1
+2026-07-01,p0003,加入,クラブ D,期限付き,,https://example.com/transfers/2
+2026-12-01,p0002,退団,クラブ E,期限付き,ダミー。行き先を club に書く,https://example.com/transfers/3

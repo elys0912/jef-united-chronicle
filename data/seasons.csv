@@ -1,0 +1,4 @@
+season,start,kind,competition,rank,played,won,drawn,lost,goals_for,goals_against,points,manager,next,note,source_url
+2026-27,2026-08,リーグ戦,リーグ A,1,10,5,3,2,15,9,18,監督 A,未確定,ダミーの行,https://example.com/seasons/2026-27
+2026 百年構想リーグ,2026-02,特別大会,特別大会 A,2,18,9,0,9,25,20,30,監督 A,昇降格なし,ダミーの行。特別大会の勝点の数え方を注記する,https://example.com/seasons/2026-special
+2025,2025-02,リーグ戦,リーグ B,3,38,20,10,8,55,35,70,監督 A,昇格,ダミーの行,https://example.com/seasons/2025

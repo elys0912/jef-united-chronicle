@@ -1,0 +1,5 @@
+id,name,name_en,position,youth,source_url
+p0001,選手 A,Senshu A,GK,0,https://example.com/players/a
+p0002,選手 B,Senshu B,DF,1,https://example.com/players/b
+p0003,選手 C,Senshu C,MF,0,https://example.com/players/c
+p0004,選手 D,Senshu D,FW,0,https://example.com/players/d
