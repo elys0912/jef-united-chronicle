@@ -1,0 +1,11 @@
+---
+// 存在しないパスで返すページ。CloudFront が S3 の 403 を 404 に変えて、このページを返す（infra/lib/site-stack.ts）
+import Base from '../layouts/Base.astro';
+---
+
+<Base title="ページが見つかりません">
+  <h1>ページが見つかりません</h1>
+  <p class="lead">お探しのページは、移動したか、まだ作っていない可能性があります。トップか年度別記録からお探しください。</p>
+  <a href="/" class="back">← トップへ戻る</a>
+  <a href="/seasons/" class="back">← 年度別記録へ</a>
+</Base>
