@@ -1,27 +1,52 @@
 ---
-import Base from '../layouts/Base.astro';
-import { loadAll } from '../lib/data';
+// 年度ごとのページ。seasons.csv の 1 行から 1 ページを作り、その年に昇格プレーオフがあれば試合も並べる
+import Base from '../../layouts/Base.astro';
+import { loadAll, seasonSlug } from '../../lib/data';
 
-const { playoffs, playoffGames } = await loadAll();
-const years = playoffs.map((p) => ({ ...p, games: playoffGames.filter((g) => g.season === p.season) }));
+export async function getStaticPaths() {
+  const { seasons, playoffs, playoffGames } = await loadAll();
+  return seasons.map((s) => ({
+    params: { season: seasonSlug(s.season) },
+    props: {
+      record: s,
+      playoff: playoffs.find((p) => p.season === s.season),
+      games: playoffGames.filter((g) => g.season === s.season),
+    },
+  }));
+}
+
+const { record, playoff, games } = Astro.props;
 ---
 
-<Base title="昇格プレーオフ" section="seasons" isSectionTop={false}>
+<Base title={record.season} section="seasons" isSectionTop={false}>
   <a href="/seasons/" class="back">← 年度別記録へ戻る</a>
-  <h1>昇格プレーオフ</h1>
-  <p class="lead">昇格プレーオフに出た年ごとに、リーグ戦の順位、各回戦の相手とスコア、最後の結果を並べます。大会の形式（出場の枠、引き分けの扱い）は年によって違うので、年ごとに注記します。</p>
+  <h1>{record.season}</h1>
+  {record.note && <p class="lead">{record.note}</p>}
 
-  {years.length === 0 && <p class="small">記録を入れた年度の中には、昇格プレーオフに出た年はまだありません。</p>}
+  <div class="table-wrap">
+    <table class="num">
+      <tbody>
+        <tr><th scope="row">所属</th><td>{record.competition}</td></tr>
+        <tr><th scope="row">順位</th><td class="b">{record.rank} 位</td></tr>
+        <tr><th scope="row">試合</th><td>{record.played}</td></tr>
+        <tr><th scope="row">勝・分・敗</th><td>{record.won}・{record.drawn}・{record.lost}</td></tr>
+        <tr><th scope="row">得点・失点</th><td>{record.goals_for}・{record.goals_against}</td></tr>
+        <tr><th scope="row">勝点</th><td class="b">{record.points}</td></tr>
+        <tr><th scope="row">翌年</th><td><span class="tag">{record.next}</span></td></tr>
+        <tr><th scope="row">出典</th><td><a href={record.source_url} rel="noopener">リンク</a></td></tr>
+      </tbody>
+    </table>
+  </div>
 
   {
-    years.map((y) => (
-      <section class="year">
+    playoff && (
+      <section class="playoff">
         <div class="head">
-          <h2>{y.season}</h2>
-          <span class="result">結果：{y.result}</span>
+          <h2>昇格プレーオフ</h2>
+          <span class="result">結果：{playoff.result}</span>
         </div>
         <p class="small">
-          リーグ戦 {y.league_rank} 位で出場。{y.format_note}（<a href={y.source_url} rel="noopener">出典</a>）
+          リーグ戦 {playoff.league_rank} 位で出場。{playoff.format_note}（<a href={playoff.source_url} rel="noopener">出典</a>）
         </p>
         <div class="table-wrap">
           <table class="num" style="min-width: 560px">
@@ -37,7 +62,7 @@ const years = playoffs.map((p) => ({ ...p, games: playoffGames.filter((g) => g.s
               </tr>
             </thead>
             <tbody>
-              {y.games.map((g) => (
+              {games.map((g) => (
                 <tr>
                   <th scope="row">{g.round}</th>
                   <td>{g.date}</td>
@@ -61,12 +86,12 @@ const years = playoffs.map((p) => ({ ...p, games: playoffGames.filter((g) => g.s
           </table>
         </div>
       </section>
-    ))
+    )
   }
 </Base>
 
 <style>
-  .year {
+  .playoff {
     background: var(--surface);
     border: 1px solid var(--line);
     border-top: 4px solid var(--green);
@@ -94,7 +119,7 @@ const years = playoffs.map((p) => ({ ...p, games: playoffGames.filter((g) => g.s
     border-radius: 4px;
     border: 1px solid var(--red-light);
   }
-  .year .table-wrap {
+  .playoff .table-wrap {
     border: 0;
   }
 </style>

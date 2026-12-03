@@ -1,5 +1,10 @@
 import { getCollection } from 'astro:content';
 
+// 年度のページの URL に使う。「2025」「2026-27」はそのまま、「2026 百年構想リーグ」のような特別な大会は「2026-special」にする
+export function seasonSlug(season: string) {
+  return /^\d{4}(-\d{2})?$/.test(season) ? season : `${season.slice(0, 4)}-special`;
+}
+
 // 表どうしのつながりを確かめてから返す。つながらない行があればビルドを止める
 export async function loadAll() {
   const seasons = (await getCollection('seasons')).map((e) => e.data);
@@ -11,7 +16,9 @@ export async function loadAll() {
 
   const seasonIds = new Set(seasons.map((s) => s.season));
   const playerIds = new Set(players.map((p) => p.id));
+  const slugs = seasons.map((s) => seasonSlug(s.season));
   const broken = [
+    ...seasons.filter((_, i) => slugs.indexOf(slugs[i]) !== i).map((s) => `seasons.csv：年度 ${s.season} のページの URL（/seasons/${seasonSlug(s.season)}/）が重なる`),
     ...playoffs.filter((p) => !seasonIds.has(p.season)).map((p) => `playoffs.csv：年度 ${p.season} が seasons.csv に無い`),
     ...playoffGames.filter((g) => !playoffs.some((p) => p.season === g.season)).map((g) => `playoff_games.csv：年度 ${g.season} が playoffs.csv に無い`),
     ...numbers.filter((n) => !seasonIds.has(n.season)).map((n) => `numbers.csv：年度 ${n.season} が seasons.csv に無い`),

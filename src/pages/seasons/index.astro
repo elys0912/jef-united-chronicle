@@ -1,6 +1,6 @@
 ---
-import Base from '../layouts/Base.astro';
-import { loadAll } from '../lib/data';
+import Base from '../../layouts/Base.astro';
+import { loadAll, seasonSlug } from '../../lib/data';
 
 const { seasons } = await loadAll();
 ---
@@ -8,10 +8,9 @@ const { seasons } = await loadAll();
 <Base title="年度別記録" section="seasons">
   <h1>年度別記録</h1>
   <p class="lead">1 行が 1 シーズンです。2026-27 シーズンからは秋春制のため、年度を「2026-27」のように書きます。</p>
-  <a href="/playoffs/" class="back">昇格プレーオフの記録を見る →</a>
 
   <div class="table-wrap">
-    <table class="num" style="min-width: 880px">
+    <table class="num" style="min-width: 800px">
       <thead>
         <tr>
           <th scope="col">年度</th>
@@ -24,7 +23,6 @@ const { seasons } = await loadAll();
           <th scope="col" class="r">得点</th>
           <th scope="col" class="r">失点</th>
           <th scope="col" class="r">勝点</th>
-          <th scope="col">監督</th>
           <th scope="col">翌年</th>
           <th scope="col">出典</th>
         </tr>
@@ -34,7 +32,7 @@ const { seasons } = await loadAll();
           seasons.map((s) => (
             <tr>
               <th scope="row">
-                {s.season}
+                <a href={`/seasons/${seasonSlug(s.season)}/`}>{s.season}</a>
                 {s.note && <div class="small">{s.note}</div>}
               </th>
               <td>{s.competition}</td>
@@ -46,7 +44,6 @@ const { seasons } = await loadAll();
               <td class="r">{s.goals_for}</td>
               <td class="r">{s.goals_against}</td>
               <td class="r b">{s.points}</td>
-              <td>{s.manager}</td>
               <td>
                 <span class="tag">{s.next}</span>
               </td>
