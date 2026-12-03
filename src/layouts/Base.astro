@@ -1,9 +1,9 @@
 ---
 interface Props {
   title: string;
-  // メニューで選ばれた状態にする項目。昇格プレーオフのページは「年度」の下に置く
+  // メニューで選ばれた状態にする項目。年度ごとのページは「年度」の下に置く
   section?: 'seasons' | 'players' | 'numbers';
-  // 今のページがメニューの項目そのものか。昇格プレーオフでは false
+  // 今のページがメニューの項目そのものか。年度ごとのページでは false
   isSectionTop?: boolean;
 }
 const { title, section, isSectionTop = true } = Astro.props;
