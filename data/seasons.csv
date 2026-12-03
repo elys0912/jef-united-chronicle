@@ -1,3 +1,8 @@
 season,start,kind,competition,rank,played,won,drawn,lost,goals_for,goals_against,points,manager,next,note,source_url
 2026-27,2026-08,リーグ戦,J1,16,17,4,4,9,19,29,16,小林慶行,未確定,2026-11-29 更新の順位表の時点,https://www.jleague.jp/j1/standings/
 2026 百年構想リーグ,2026-02,特別大会,J1 百年構想リーグ EAST,10,18,3,0,15,18,31,12,小林慶行,昇降格なし,地域リーグラウンドの成績。引き分けは無く、90 分で決着しない試合は PK 戦で決める。敗 15 のうち 3 は PK 戦の負け。プレーオフラウンドは WEST 10 位の福岡に 1 分 1 敗で、J1 百年構想リーグの最下位,https://data.j-league.or.jp/SFRT01/?yearId=20261&competitionId=707&competitionSectionId=18&search=search
+2025,2025-02,リーグ戦,J2,3,38,20,9,9,56,34,69,小林慶行,昇格,J1 昇格プレーオフを勝ち抜いて昇格,https://data.j-league.or.jp/SFRT01/?yearId=2025&competitionId=655&competitionSectionId=38&search=search
+2024,2024-02,リーグ戦,J2,7,38,19,4,15,67,48,61,小林慶行,残留,,https://data.j-league.or.jp/SFRT01/?yearId=2024&competitionId=590&competitionSectionId=38&search=search
+2023,2023-02,リーグ戦,J2,6,42,19,10,13,61,53,67,小林慶行,残留,J1 昇格プレーオフは準決勝で敗退,https://data.j-league.or.jp/SFRT01/?yearId=2023&competitionId=555&competitionSectionId=42&search=search
+2022,2022-02,リーグ戦,J2,10,42,17,10,15,44,42,61,尹晶煥,残留,,https://data.j-league.or.jp/SFRT01/?yearId=2022&competitionId=522&competitionSectionId=42&search=search
+2021,2021-02,リーグ戦,J2,8,42,17,15,10,48,36,66,尹晶煥,残留,,https://data.j-league.or.jp/SFRT01/?yearId=2021&competitionId=493&competitionSectionId=42&search=search
