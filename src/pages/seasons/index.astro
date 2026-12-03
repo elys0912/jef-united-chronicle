@@ -1,5 +1,6 @@
 ---
 import Base from '../../layouts/Base.astro';
+import Points from '../../components/Points.astro';
 import { loadAll, seasonSlug } from '../../lib/data';
 
 const { seasons } = await loadAll();
@@ -43,7 +44,7 @@ const { seasons } = await loadAll();
               <td class="r">{s.lost}</td>
               <td class="r">{s.goals_for}</td>
               <td class="r">{s.goals_against}</td>
-              <td class="r b">{s.points}</td>
+              <td class="r b"><Points points={s.points} won={s.won} /></td>
               <td>
                 <span class="tag">{s.next}</span>
               </td>
@@ -60,4 +61,5 @@ const { seasons } = await loadAll();
   </div>
   <p class="small">「翌年」は、次のシーズンの所属の変化を文字で示します。色だけで区別しません。</p>
   <p class="small">特別大会の行は、リーグ戦と形式が違います。値の意味は行の注記に書きます。</p>
+  <p class="small">勝点に「参考」と付いた年は、勝ち数で順位を決めていて公式の勝点がありません。勝ち × 3 で計算した値を薄い色で示します。</p>
 </Base>

@@ -48,7 +48,11 @@ const seasons = defineCollection({
       lost: count,
       goals_for: count,
       goals_against: count,
-      points: count,
+      // 公式の勝点が無い年（1993・1994 年。勝ち数で順位を決めていた）は空にする（ADR 0016）
+      points: z
+        .string()
+        .regex(/^\d*$/, '0 以上の整数で書くか、空にする')
+        .transform((s) => (s === '' ? undefined : Number(s))),
       manager: z.string().min(1),
       next: z.enum(['昇格', '残留', '降格', '昇降格なし', '未確定']),
       note,

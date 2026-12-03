@@ -1,5 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
+import Points from '../components/Points.astro';
 import { loadAll } from '../lib/data';
 
 const { seasons } = await loadAll();
@@ -37,7 +38,7 @@ const entries = [
           </div>
           <div>
             <div class="label">勝点</div>
-            <div class="value num">{latest.points}</div>
+            <div class="value num"><Points points={latest.points} won={latest.won} /></div>
           </div>
         </div>
         <a href="/seasons/" class="back">年度別記録を見る →</a>
