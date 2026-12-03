@@ -86,6 +86,17 @@ function handler(event) {
         responseHeadersPolicy: cloudfront.ResponseHeadersPolicy.SECURITY_HEADERS,
         functionAssociations: [{ function: indexRewrite, eventType: cloudfront.FunctionEventType.VIEWER_REQUEST }],
       },
+      // OAC に ListBucket を渡していないので、S3 は無いキーに 404 でなく 403 を返す。
+      // それを 404 に変え、Astro が作る /404.html を返す
+      errorResponses: [
+        {
+          httpStatus: 403,
+          responseHttpStatus: 404,
+          responsePagePath: '/404.html',
+          // ページを足したとき、古い 404 が長く残らないよう短くする
+          ttl: cdk.Duration.minutes(1),
+        },
+      ],
     });
 
     for (const [id, recordClass] of [
