@@ -1,1 +1,4 @@
 season,round,date,opponent,venue,goals_for,goals_against,outcome,note,source_url
+2025,準決勝,2025-12-07,RB大宮アルディージャ,ホーム,4,3,勝,,https://data.j-league.or.jp/SFMS01/search?competition_years=2025&competition_frame_ids=20&team_ids=2&home_away_select=0&tv_relay_station_name=
+2025,決勝,2025-12-13,徳島ヴォルティス,ホーム,1,0,勝,,https://data.j-league.or.jp/SFMS01/search?competition_years=2025&competition_frame_ids=20&team_ids=2&home_away_select=0&tv_relay_station_name=
+2023,準決勝,2023-11-26,東京ヴェルディ,アウェイ,1,2,敗,,https://data.j-league.or.jp/SFMS01/search?competition_years=2023&competition_frame_ids=20&team_ids=2&home_away_select=0&tv_relay_station_name=
