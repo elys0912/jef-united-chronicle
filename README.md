@@ -1,43 +1,42 @@
-# Astro Starter Kit: Minimal
+# ジェフ千葉 記録帳
 
-```sh
-npm create astro@latest -- --template minimal
+ジェフユナイテッド市原・千葉のトップチームの記録を、サポーターが個人でまとめた非公式のサイトです。クラブおよびJリーグとは関係がありません。
+
+記録はすべて公開の情報から手で起こし、出典を行ごとにリンクで示しています。誤りや権利に関するご指摘はこのリポジトリの Issue へお寄せください。
+
+## 載せているもの
+
+- 年度別の成績：シーズンごとの所属リーグ、順位、勝敗、得失点、監督
+- 昇格プレーオフ：出た年ごとの、リーグ戦の順位、各回戦の相手とスコア、結果
+
+所属選手、背番号の推移、移籍は準備中です。ページは公開していません。
+
+## データ
+
+記録は `data/` の CSV に置いています。ビルドのときに CSV どうしの参照を確かめ、参照先の行が無ければビルドを止めます。
+
+| ファイル | 中身 |
+| --- | --- |
+| `seasons.csv` | 年度別の成績 |
+| `playoffs.csv` | 昇格プレーオフに出た年ごとの結果 |
+| `playoff_games.csv` | 昇格プレーオフの各試合 |
+| `players.csv` | 選手（準備中） |
+| `numbers.csv` | 背番号（準備中） |
+| `transfers.csv` | 移籍（準備中） |
+
+## 手元で動かす
+
+Node.js 22.23.4 以上が要ります。
+
+```bash
+npm ci
+npm run dev    # 開発用のサーバーを起動する
+npm run build  # 型を検査してから dist/ に書き出す
 ```
 
-> 🧑‍🚀 **Seasoned astronaut?** Delete this file. Have fun!
+## リポジトリの構成
 
-## 🚀 Project Structure
-
-Inside of your Astro project, you'll see the following folders and files:
-
-```text
-/
-├── public/
-├── src/
-│   └── pages/
-│       └── index.astro
-└── package.json
-```
-
-Astro looks for `.astro` or `.md` files in the `src/pages/` directory. Each page is exposed as a route based on its file name.
-
-There's nothing special about `src/components/`, but that's where we like to put any Astro/React/Vue/Svelte/Preact components.
-
-Any static assets, like images, can be placed in the `public/` directory.
-
-## 🧞 Commands
-
-All commands are run from the root of the project, from a terminal:
-
-| Command                   | Action                                           |
-| :------------------------ | :----------------------------------------------- |
-| `npm install`             | Installs dependencies                            |
-| `npm run dev`             | Starts local dev server at `localhost:4321`      |
-| `npm run build`           | Build your production site to `./dist/`          |
-| `npm run preview`         | Preview your build locally, before deploying     |
-| `npm run astro ...`       | Run CLI commands like `astro add`, `astro check` |
-| `npm run astro -- --help` | Get help using the Astro CLI                     |
-
-## 👀 Want to learn more?
-
-Feel free to check [our documentation](https://docs.astro.build) or jump into our [Discord server](https://astro.build/chat).
+- `src/`：ページ（Astro）
+- `data/`：記録の CSV
+- `infra/`：配信の環境（AWS CDK。S3 と CloudFront）
+- `.github/workflows/`：CI と、main への push でビルドしたサイトを S3 に置くデプロイ
