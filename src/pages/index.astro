@@ -7,6 +7,8 @@ const { seasons } = await loadAll();
 const latest = seasons[0];
 const entries = [
   { href: '/seasons/', title: '年度別記録', text: 'シーズンごとの所属リーグ、順位、勝敗、得失点。年度のページに昇格プレーオフの試合' },
+  { href: '/players/', title: '選手一覧', text: '在籍した選手。在籍年、ポジション、加入元と移籍先' },
+  { href: '/numbers/', title: '背番号変遷', text: '番号ごとに、歴代で背負った選手を年度順に' },
 ];
 ---
 
@@ -14,7 +16,7 @@ const entries = [
   <section class="hero">
     <p class="eyebrow">TOP TEAM RECORDS</p>
     <h1>シーズン成績</h1>
-    <p class="lead">シーズンごとの成績と昇格プレーオフの結果をまとめた記録帳です。記録はすべて公開の情報から起こし、出典をリンクで示しています。</p>
+    <p class="lead">シーズンごとの成績、昇格プレーオフの結果、所属選手、背番号の移り変わりをまとめた記録帳です。記録はすべて公開の情報から起こし、出典をリンクで示しています。</p>
   </section>
 
   {

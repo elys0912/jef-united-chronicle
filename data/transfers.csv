@@ -1,4 +1,42 @@
 date,player_id,direction,club,contract,note,source_url
-2026-07-01,p0001,加入,クラブ C,完全,,https://example.com/transfers/1
-2026-07-01,p0003,加入,クラブ D,期限付き,,https://example.com/transfers/2
-2026-12-01,p0002,退団,クラブ E,期限付き,ダミー。行き先を club に書く,https://example.com/transfers/3
+2019-12-24,p0018,加入,ガンバ大阪,完全,期限付き移籍から完全移籍に移行,https://ja.wikipedia.org/wiki/%E9%88%B4%E6%9C%A8%E6%A4%8B%E5%A4%A7
+2019-12-27,p0009,加入,ガンバ大阪,完全,,https://ja.wikipedia.org/wiki/%E7%B1%B3%E5%80%89%E6%81%92%E8%B2%B4
+2019-12-28,p0003,加入,ジュビロ磐田,,,https://ja.wikipedia.org/wiki/%E7%94%B0%E5%8F%A3%E6%B3%B0%E5%A3%AB
+2020-12-28,p0010,加入,浦和レッズ,完全,,https://ja.wikipedia.org/wiki/%E9%88%B4%E6%9C%A8%E5%A4%A7%E8%BC%94_(%E3%82%B5%E3%83%83%E3%82%AB%E3%83%BC%E9%81%B8%E6%89%8B)
+2021-01-06,p0004,加入,柏レイソル,完全,,https://ja.wikipedia.org/wiki/%E5%B0%8F%E6%9E%97%E7%A5%90%E4%BB%8B_(%E3%82%B5%E3%83%83%E3%82%AB%E3%83%BC%E9%81%B8%E6%89%8B)
+2022-11-26,p0038,加入,いわきＦＣ,完全,,https://jefunited.co.jp/news/detail/1034
+2022-12-01,p0008,加入,大分トリニータ,完全,,https://jefunited.co.jp/news/detail/1047
+2022-12-02,p0011,加入,横浜Ｆ・マリノス,完全,,https://jefunited.co.jp/news/detail/1048
+2023-02-17,p0002,加入,立教大,,2024 年の加入内定と 2023 年の特別指定の発表,https://jefunited.co.jp/news/detail/1269
+2023-12-12,p0006,加入,京都サンガF.C.,完全,期限付き移籍から完全移籍に移行,https://jefunited.co.jp/news/detail/2225
+2024-01-06,p0005,加入,ジュビロ磐田,完全,,https://jefunited.co.jp/news/detail/2298
+2024-12-17,p0015,加入,ロアッソ熊本,完全,,https://jefunited.co.jp/news/detail/3416
+2024-12-21,p0019,加入,セレッソ大阪,完全,,https://jefunited.co.jp/news/detail/3431
+2024-12-24,p0012,加入,レノファ山口ＦＣ,完全,,https://jefunited.co.jp/news/detail/3440
+2024-12-24,p0022,加入,ブラウブリッツ秋田,完全,,https://jefunited.co.jp/news/detail/3441
+2024-12-25,p0032,加入,ＦＣ東京,完全,,https://jefunited.co.jp/news/detail/3437
+2024-12-29,p0016,加入,松本山雅ＦＣ,完全,,https://jefunited.co.jp/news/detail/3463
+2025-01-05,p0013,加入,ガンバ大阪,完全,,https://jefunited.co.jp/news/detail/3473
+2025-01-05,p0021,加入,京都サンガF.C.,期限付き,育成型期限付き移籍,https://jefunited.co.jp/news/detail/3474
+2025-02-06,p0014,加入,徳島ヴォルティス,,,https://jefunited.co.jp/news/detail/3573
+2025-07-17,p0031,加入,モンテディオ山形,完全,,https://jefunited.co.jp/news/detail/4132
+2025-08-22,p0026,加入,ジェフユナイテッド千葉Ｕ－１５,2 種登録,,https://jefunited.co.jp/news/detail/4255
+2025-12-18,p0024,加入,拓殖大,,,https://jefunited.co.jp/news/detail/4602
+2025-12-30,p0028,加入,ベガルタ仙台,完全,,https://jefunited.co.jp/news/detail/4632
+2026-01-03,p0027,加入,大分トリニータ,完全,,https://jefunited.co.jp/news/detail/4641
+2026-01-05,p0007,加入,ＲＢ大宮アルディージャ,完全,,https://jefunited.co.jp/news/detail/4649
+2026-01-08,p0030,加入,ＦＣ今治,期限付き満了,期限付き移籍先から復帰,https://jefunited.co.jp/news/detail/4670
+2026-06-24,p0039,加入,川崎フロンターレ,完全,,https://jefunited.co.jp/news/detail/5220
+2026-06-25,p0025,加入,テゲバジャーロ宮崎,期限付き満了,期限付き移籍先から復帰,https://jefunited.co.jp/news/detail/5228
+2026-06-26,p0037,加入,オークランドＦＣ／ニュージーランド,完全,,https://jefunited.co.jp/news/detail/5237
+2026-07-04,p0033,加入,ラコフ チェンストホヴァ／ポーランド,完全,,https://jefunited.co.jp/news/detail/5252
+2026-07-20,p0023,加入,藤枝ＭＹＦＣ,完全,,https://jefunited.co.jp/news/detail/5324
+2026-07-28,p0020,加入,アトレチコ ゴイアニエンセ／ブラジル,,,https://jefunited.co.jp/news/detail/5363
+2026-07-31,p0017,加入,水戸ホーリーホック,完全,,https://jefunited.co.jp/news/detail/5387
+2026-07-31,p0034,加入,ＦＣラルクヴェール千葉,2 種登録,,https://jefunited.co.jp/news/detail/5383
+2026-07-31,p0035,加入,ジェフユナイテッド千葉Ｕ－１５,2 種登録,,https://jefunited.co.jp/news/detail/5383
+2026-08-06,p0029,加入,専修大,特別指定,2027 年の加入内定,https://jefunited.co.jp/news/detail/5402
+2026-08-25,p0036,加入,セレッソ大阪,完全,,https://jefunited.co.jp/news/detail/5463
+2026-09-16,p0001,加入,ヴィッセル神戸,期限付き,,https://jefunited.co.jp/news/detail/5545
+2026-12-04,p0021,退団,京都サンガF.C.,期限付き満了,期間の途中で解除,https://jefunited.co.jp/news/detail/5822
+2026-12-04,p0024,退団,ガイナーレ鳥取,期限付き,育成型期限付き移籍,https://jefunited.co.jp/news/detail/5823

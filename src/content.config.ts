@@ -95,7 +95,8 @@ const players = defineCollection({
     name: z.string().min(1),
     name_en: z.string().regex(/^[A-Za-z][A-Za-z .'-]*$/, 'ローマ字で書く'),
     position: z.enum(['GK', 'DF', 'MF', 'FW']),
-    youth: z.enum(['0', '1']).transform((v) => v === '1'),
+    // ユース出身かどうかを決めていない間は空にする（ADR 0021）
+    youth: z.enum(['0', '1', '']).transform((v) => (v === '' ? undefined : v === '1')),
     source_url: source,
   }),
 });
@@ -120,7 +121,8 @@ const transfers = defineCollection({
     player_id: z.string().min(1),
     direction: z.enum(['加入', '退団']),
     club: z.string().min(1),
-    contract: z.enum(['完全', '期限付き', '期限付き満了']),
+    // 出典に完全か期限付きかが書かれていない加入は空にする（ADR 0021）
+    contract: z.enum(['完全', '期限付き', '期限付き満了', '2 種登録', '特別指定', '']).transform((s) => s || undefined),
     note,
     source_url: source,
   }),
