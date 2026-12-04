@@ -4,6 +4,19 @@ import Points from '../../components/Points.astro';
 import { loadAll, seasonSlug } from '../../lib/data';
 
 const { seasons } = await loadAll();
+
+// 末尾の出典に出すサイトの名前とリンク。行の source_url のホスト名から引く（ADR 0017）
+const sourceSites: Record<string, { name: string; href: string }> = {
+  'data.j-league.or.jp': { name: 'Jリーグ データサイト', href: 'https://data.j-league.or.jp/' },
+  'www.jleague.jp': { name: 'Jリーグ公式サイト', href: 'https://www.jleague.jp/' },
+  'ja.wikipedia.org': { name: 'Wikipedia', href: 'https://ja.wikipedia.org/' },
+};
+// 行に実際に出てくるサイトだけを、初めて出てきた順に並べる。名前の無いサイトがあればビルドを止める
+const usedSites = [...new Set(seasons.map((s) => new URL(s.source_url).hostname))].map((host) => {
+  const site = sourceSites[host];
+  if (!site) throw new Error(`seasons.csv の出典 ${host} の名前が、年度別記録の sourceSites に無い`);
+  return site;
+});
 ---
 
 <Base title="年度別記録" section="seasons">
@@ -11,7 +24,7 @@ const { seasons } = await loadAll();
   <p class="lead">1 行が 1 シーズンです。2026-27 シーズンからは秋春制のため、年度を「2026-27」のように書きます。</p>
 
   <div class="table-wrap">
-    <table class="num" style="min-width: 800px">
+    <table class="num" style="min-width: 640px">
       <thead>
         <tr>
           <th scope="col">年度</th>
@@ -24,8 +37,6 @@ const { seasons } = await loadAll();
           <th scope="col" class="r">得点</th>
           <th scope="col" class="r">失点</th>
           <th scope="col" class="r">勝点</th>
-          <th scope="col">翌年</th>
-          <th scope="col">出典</th>
         </tr>
       </thead>
       <tbody>
@@ -34,7 +45,6 @@ const { seasons } = await loadAll();
             <tr>
               <th scope="row">
                 <a href={`/seasons/${seasonSlug(s.season)}/`}>{s.season}</a>
-                {s.note && <div class="small">{s.note}</div>}
               </th>
               <td>{s.competition}</td>
               <td class="r b">{s.rank}</td>
@@ -45,21 +55,24 @@ const { seasons } = await loadAll();
               <td class="r">{s.goals_for}</td>
               <td class="r">{s.goals_against}</td>
               <td class="r b"><Points points={s.points} won={s.won} /></td>
-              <td>
-                <span class="tag">{s.next}</span>
-              </td>
-              <td>
-                <a href={s.source_url} rel="noopener">
-                  リンク
-                </a>
-              </td>
             </tr>
           ))
         }
       </tbody>
     </table>
   </div>
-  <p class="small">「翌年」は、次のシーズンの所属の変化を文字で示します。色だけで区別しません。</p>
-  <p class="small">特別大会の行は、リーグ戦と形式が違います。値の意味は行の注記に書きます。</p>
+  <p class="small">特別大会の行は、リーグ戦と形式が違います。値の意味は年度のページに書きます。</p>
   <p class="small">勝点に「参考」と付いた年は、勝ち数で順位を決めていて公式の勝点がありません。勝ち × 3 で計算した値を薄い色で示します。</p>
+  <p class="small">
+    出典：{
+      usedSites.map((site, i) => (
+        <>
+          {i > 0 && '、'}
+          <a href={site.href} rel="noopener">
+            {site.name}
+          </a>
+        </>
+      ))
+    }
+  </p>
 </Base>
