@@ -1,0 +1,34 @@
+---
+// 勝点を出す。公式の勝点が無い年は「勝ち × 3」を薄い色で出し、参考の値だと分かるようにする（ADR 0016）
+interface Props {
+  points: number | undefined;
+  won: number;
+}
+const { points, won } = Astro.props;
+---
+
+{
+  points === undefined ? (
+    <span class="reference" title="公式の勝点が無い年のため、勝ち × 3 で計算した参考の値">
+      {won * 3}
+      <span class="label">参考</span>
+    </span>
+  ) : (
+    points
+  )
+}
+
+<style>
+  .reference {
+    color: var(--faint);
+    font-weight: 400;
+  }
+  .label {
+    margin-left: 4px;
+    font-size: 11px;
+    padding: 0 4px;
+    border: 1px solid var(--input);
+    border-radius: 3px;
+    white-space: nowrap;
+  }
+</style>

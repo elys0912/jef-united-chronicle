@@ -1,6 +1,7 @@
 ---
 // 年度ごとのページ。seasons.csv の 1 行から 1 ページを作り、その年に昇格プレーオフがあれば試合も並べる
 import Base from '../../layouts/Base.astro';
+import Points from '../../components/Points.astro';
 import { loadAll, seasonSlug } from '../../lib/data';
 
 export async function getStaticPaths() {
@@ -31,7 +32,7 @@ const { record, playoff, games } = Astro.props;
         <tr><th scope="row">試合</th><td>{record.played}</td></tr>
         <tr><th scope="row">勝・分・敗</th><td>{record.won}・{record.drawn}・{record.lost}</td></tr>
         <tr><th scope="row">得点・失点</th><td>{record.goals_for}・{record.goals_against}</td></tr>
-        <tr><th scope="row">勝点</th><td class="b">{record.points}</td></tr>
+        <tr><th scope="row">勝点</th><td class="b"><Points points={record.points} won={record.won} /></td></tr>
         <tr><th scope="row">翌年</th><td><span class="tag">{record.next}</span></td></tr>
         <tr><th scope="row">出典</th><td><a href={record.source_url} rel="noopener">リンク</a></td></tr>
       </tbody>
