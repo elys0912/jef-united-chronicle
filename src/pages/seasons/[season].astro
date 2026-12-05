@@ -1,22 +1,34 @@
 ---
-// 年度ごとのページ。seasons.csv の 1 行から 1 ページを作り、その年に昇格プレーオフがあれば試合も並べる
+// 年度ごとのページ。seasons.csv の 1 行から 1 ページを作り、その年に昇格プレーオフがあれば試合も並べる。
+// 選手（背番号の行がある年度だけ）と、その年度の加入と退団も出す（ADR 0023）
 import Base from '../../layouts/Base.astro';
 import Points from '../../components/Points.astro';
 import { loadAll, seasonSlug } from '../../lib/data';
 
 export async function getStaticPaths() {
-  const { seasons, playoffs, playoffGames } = await loadAll();
-  return seasons.map((s) => ({
-    params: { season: seasonSlug(s.season) },
-    props: {
-      record: s,
-      playoff: playoffs.find((p) => p.season === s.season),
-      games: playoffGames.filter((g) => g.season === s.season),
-    },
-  }));
+  const { seasons, playoffs, playoffGames, players, numbers, transfers } = await loadAll();
+  const playerOf = new Map(players.map((p) => [p.id, p]));
+  return seasons.map((s) => {
+    // 加入と退団は、この年度の始まりの月から、次の年度の始まりの月の前まで
+    const next = seasons.filter((x) => x.start > s.start).sort((a, b) => a.start.localeCompare(b.start))[0];
+    const inPeriod = (date: string) => date.slice(0, 7) >= s.start && (!next || date.slice(0, 7) < next.start);
+    return {
+      params: { season: seasonSlug(s.season) },
+      props: {
+        record: s,
+        playoff: playoffs.find((p) => p.season === s.season),
+        games: playoffGames.filter((g) => g.season === s.season),
+        squad: numbers
+          .filter((n) => n.season === s.season)
+          .sort((a, b) => a.number - b.number)
+          .map((n) => ({ ...n, player: playerOf.get(n.player_id)! })),
+        moves: transfers.filter((t) => inPeriod(t.date)).map((t) => ({ ...t, player: playerOf.get(t.player_id)! })),
+      },
+    };
+  });
 }
 
-const { record, playoff, games } = Astro.props;
+const { record, playoff, games, squad, moves } = Astro.props;
 ---
 
 <Base title={record.season} section="seasons" isSectionTop={false}>
@@ -33,6 +45,7 @@ const { record, playoff, games } = Astro.props;
         <tr><th scope="row">勝・分・敗</th><td>{record.won}・{record.drawn}・{record.lost}</td></tr>
         <tr><th scope="row">得点・失点</th><td>{record.goals_for}・{record.goals_against}</td></tr>
         <tr><th scope="row">勝点</th><td class="b"><Points points={record.points} won={record.won} /></td></tr>
+        <tr><th scope="row">監督</th><td>{record.manager}</td></tr>
         <tr><th scope="row">翌年</th><td><span class="tag">{record.next}</span></td></tr>
         <tr><th scope="row">出典</th><td><a href={record.source_url} rel="noopener">リンク</a></td></tr>
       </tbody>
@@ -78,6 +91,78 @@ const { record, playoff, games } = Astro.props;
                   </td>
                   <td>
                     <a href={g.source_url} rel="noopener">
+                      リンク
+                    </a>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
+    )
+  }
+
+  {
+    squad.length > 0 && (
+      <section aria-labelledby="squad">
+        <h2 id="squad">選手</h2>
+        <div class="table-wrap">
+          <table class="num" style="min-width: 480px">
+            <thead>
+              <tr>
+                <th scope="col" class="r">番号</th>
+                <th scope="col">名前</th>
+                <th scope="col">ポジション</th>
+                <th scope="col">備考</th>
+              </tr>
+            </thead>
+            <tbody>
+              {squad.map((n) => (
+                <tr>
+                  <td class="r b">{n.number}</td>
+                  <th scope="row">{n.player.name}</th>
+                  <td>{n.player.position}</td>
+                  <td>{n.note ?? '—'}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
+    )
+  }
+
+  {
+    moves.length > 0 && (
+      <section aria-labelledby="moves">
+        <h2 id="moves">加入と退団</h2>
+        <p class="small">この年度の始まりの月から、次の年度の始まりの前までの日付の分です。</p>
+        <div class="table-wrap">
+          <table class="num" style="min-width: 640px">
+            <thead>
+              <tr>
+                <th scope="col">日付</th>
+                <th scope="col">名前</th>
+                <th scope="col">加入・退団</th>
+                <th scope="col">加入元・行き先</th>
+                <th scope="col">契約</th>
+                <th scope="col">出典</th>
+              </tr>
+            </thead>
+            <tbody>
+              {moves.map((t) => (
+                <tr>
+                  <td>{t.date}</td>
+                  <th scope="row">{t.player.name}</th>
+                  <td>{t.direction}</td>
+                  <td>{t.club}</td>
+                  <td>
+                    {t.contract ?? '—'}
+                    {t.note && <div class="small">{t.note}</div>}
+                  </td>
+                  <td>
+                    <a href={t.source_url} rel="noopener">
                       リンク
                     </a>
                   </td>
