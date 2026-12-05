@@ -23,6 +23,9 @@ jobs:
       - run: npm ci
       # 型の検査と CSV の検証をしてからページを作る。壊れた行があればここで落ちる
       - run: npm run build
+      # E2E テスト。上のビルドの出力（dist/）を配り、Chromium と Firefox で開いて確かめる。すべての PR で流す
+      - run: npx playwright install --with-deps chromium firefox
+      - run: npm run test:e2e
 
   infra:
     runs-on: ubuntu-latest
