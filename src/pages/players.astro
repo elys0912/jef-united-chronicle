@@ -11,7 +11,7 @@ const rows = players.map((p) => {
   const lastIn = moves.findLast((t) => t.direction === '加入');
   const lastOut = moves.findLast((t) => t.direction === '退団');
   const left = lastOut && (!lastIn || lastOut.date > lastIn.date);
-  const label = (t: (typeof moves)[number]) => (t.contract === '完全' ? t.club : `${t.club}（${t.contract}）`);
+  const label = (t: (typeof moves)[number]) => (!t.contract || t.contract === '完全' ? t.club : `${t.club}（${t.contract}）`);
   return {
     ...p,
     seasons: [...new Set(own.map((n) => n.season))],
@@ -22,11 +22,13 @@ const rows = players.map((p) => {
 });
 const seasonOptions = seasons.filter((s) => rows.some((r) => r.seasons.includes(s.season))).map((s) => s.season);
 const positions = ['すべて', 'GK', 'DF', 'MF', 'FW'];
+// ユース出身かどうかが 1 人も決まっていなければ、列ごと出さない
+const showYouth = rows.some((r) => r.youth !== undefined);
 ---
 
 <Base title="選手一覧" section="players">
   <h1>選手一覧</h1>
-  <p class="lead">トップチームに在籍した選手です。写真は載せません。並びは名前のローマ字の ABC 順です。</p>
+  <p class="lead">トップチームに在籍した選手です。2026-27 年から載せています。写真は載せません。並びは名前のローマ字の ABC 順です。</p>
 
   <div class="filters">
     <div class="field grow">
@@ -64,7 +66,7 @@ const positions = ['すべて', 'GK', 'DF', 'MF', 'FW'];
           <th scope="col">背番号</th>
           <th scope="col">加入元</th>
           <th scope="col">移籍先</th>
-          <th scope="col">ユース出身</th>
+          {showYouth && <th scope="col">ユース出身</th>}
           <th scope="col">出典</th>
         </tr>
       </thead>
@@ -85,7 +87,7 @@ const positions = ['すべて', 'GK', 'DF', 'MF', 'FW'];
               <td class="num b">{r.numbers || '—'}</td>
               <td>{r.from}</td>
               <td>{r.to}</td>
-              <td>{r.youth ? 'ユース出身' : '—'}</td>
+              {showYouth && <td>{r.youth ? 'ユース出身' : '—'}</td>}
               <td>
                 <a href={r.source_url} rel="noopener">
                   リンク
