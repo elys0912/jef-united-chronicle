@@ -32,6 +32,7 @@ Node.js 22.23.4 以上が要ります。
 npm ci
 npm run dev    # 開発用のサーバーを起動する
 npm run build  # 型を検査してから dist/ に書き出す
+npm run test:e2e  # dist/ をブラウザで開いて確かめる（先に build と npx playwright install chromium firefox）
 ```
 
 ## リポジトリの構成
