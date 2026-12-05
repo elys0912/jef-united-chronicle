@@ -1,9 +1,19 @@
 ---
 import Base from '../../layouts/Base.astro';
 import Points from '../../components/Points.astro';
+import RankChart from '../../components/RankChart.astro';
 import { loadAll, seasonSlug } from '../../lib/data';
 
 const { seasons } = await loadAll();
+
+// 順位のグラフのカテゴリ。1993〜1998 年の Jリーグ（1 部制）は J1 と同じグラフに入れ、特別大会は入れない（ADR 0023）
+const chartCategory: Record<string, 'J1' | 'J2'> = { Jリーグ: 'J1', J1: 'J1', J2: 'J2' };
+const leagueSeasons = seasons.filter((s) => s.kind === 'リーグ戦').reverse();
+for (const s of leagueSeasons) {
+  if (!chartCategory[s.competition]) throw new Error(`seasons.csv の所属 ${s.competition} が、年度別記録の chartCategory に無い`);
+}
+const chartPoints = (category: 'J1' | 'J2') =>
+  leagueSeasons.map((s) => ({ season: s.season, rank: chartCategory[s.competition] === category ? s.rank : undefined }));
 
 // 末尾の出典に出すサイトの名前とリンク。行の source_url のホスト名から引く（ADR 0017）
 const sourceSites: Record<string, { name: string; href: string }> = {
@@ -22,6 +32,12 @@ const usedSites = [...new Set(seasons.map((s) => new URL(s.source_url).hostname)
 <Base title="年度別記録" section="seasons">
   <h1>年度別記録</h1>
   <p class="lead">1 行が 1 シーズンです。2026-27 シーズンからは秋春制のため、年度を「2026-27」のように書きます。</p>
+
+  <section aria-label="年間順位のグラフ" class="charts">
+    <RankChart title="J1 の年間順位（1993〜1998 年の Jリーグを含む）" points={chartPoints('J1')} />
+    <RankChart title="J2 の年間順位" points={chartPoints('J2')} />
+    <p class="small">リーグ戦の年間順位です。特別大会は入れていません。点にポインターを合わせると年度と順位が出ます。</p>
+  </section>
 
   <div class="table-wrap">
     <table class="num" style="min-width: 640px">
@@ -76,3 +92,11 @@ const usedSites = [...new Set(seasons.map((s) => new URL(s.source_url).hostname)
     }
   </p>
 </Base>
+
+<style>
+  .charts {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+</style>

@@ -1,0 +1,108 @@
+---
+// リーグ戦の年間順位の折れ線グラフ。ビルドで SVG を書き出し、ブラウザの JavaScript は使わない（ADR 0023）。
+// 横軸は全リーグ戦の年度を古い順に並べ、ほかのグラフと位置をそろえる。このカテゴリでない年度は線を切る
+interface Props {
+  title: string;
+  /** 全リーグ戦の年度（古い順）。rank はこのカテゴリの年度だけ持つ */
+  points: { season: string; rank: number | undefined }[];
+}
+const { title, points } = Astro.props;
+
+const WIDTH = 720;
+const HEIGHT = 220;
+const PAD = { left: 40, right: 16, top: 16, bottom: 32 };
+// 横軸の目盛りは、始まりの年が 5 の倍数の年度に付ける
+const YEAR_TICK_STEP = 5;
+const RANK_TICK_STEP = 5;
+
+const ranks = points.flatMap((p) => (p.rank === undefined ? [] : [p.rank]));
+const maxRank = Math.max(2, ...ranks);
+const xOf = (i: number) => PAD.left + (i * (WIDTH - PAD.left - PAD.right)) / Math.max(1, points.length - 1);
+const yOf = (rank: number) => PAD.top + ((rank - 1) * (HEIGHT - PAD.top - PAD.bottom)) / (maxRank - 1);
+
+// 続いている年度ごとに 1 本の線にする
+const segments: string[] = [];
+let current: string[] = [];
+points.forEach((p, i) => {
+  if (p.rank === undefined) {
+    if (current.length > 0) segments.push(current.join(' '));
+    current = [];
+    return;
+  }
+  current.push(`${xOf(i)},${yOf(p.rank)}`);
+});
+if (current.length > 0) segments.push(current.join(' '));
+
+const rankTicks = [1, ...Array.from({ length: Math.floor(maxRank / RANK_TICK_STEP) }, (_, i) => (i + 1) * RANK_TICK_STEP)];
+const yearTicks = points.flatMap((p, i) => (Number(p.season.slice(0, 4)) % YEAR_TICK_STEP === 0 ? [{ x: xOf(i), label: p.season.slice(0, 4) }] : []));
+const plotted = points.flatMap((p, i) => (p.rank === undefined ? [] : [{ ...p, rank: p.rank, x: xOf(i), y: yOf(p.rank) }]));
+const summary = `${title}。${plotted.length} シーズン、最高 ${Math.min(...ranks)} 位、最低 ${Math.max(...ranks)} 位`;
+---
+
+<figure class="rank-chart">
+  <figcaption>{title}</figcaption>
+  <svg viewBox={`0 0 ${WIDTH} ${HEIGHT}`} role="img" aria-label={summary}>
+    {
+      rankTicks.map((r) => (
+        <g>
+          <line class="grid" x1={PAD.left} x2={WIDTH - PAD.right} y1={yOf(r)} y2={yOf(r)} />
+          <text class="tick" x={PAD.left - 8} y={yOf(r)} text-anchor="end" dominant-baseline="middle">
+            {r} 位
+          </text>
+        </g>
+      ))
+    }
+    {
+      yearTicks.map((t) => (
+        <text class="tick" x={t.x} y={HEIGHT - 8} text-anchor="middle">
+          {t.label}
+        </text>
+      ))
+    }
+    {segments.map((s) => <polyline class="line" points={s} />)}
+    {
+      plotted.map((p) => (
+        <circle class="dot" cx={p.x} cy={p.y} r="4">
+          <title>
+            {p.season}：{p.rank} 位
+          </title>
+        </circle>
+      ))
+    }
+  </svg>
+</figure>
+
+<style>
+  .rank-chart {
+    margin: 0;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 16px;
+  }
+  figcaption {
+    font-weight: 700;
+    margin-bottom: 8px;
+  }
+  svg {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  .grid {
+    stroke: var(--line);
+    stroke-width: 1;
+  }
+  .tick {
+    fill: var(--faint);
+    font-size: 12px;
+  }
+  .line {
+    fill: none;
+    stroke: var(--yellow);
+    stroke-width: 2;
+  }
+  .dot {
+    fill: var(--yellow);
+  }
+</style>
