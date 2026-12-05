@@ -31,6 +31,7 @@ export async function loadAll() {
   seasons.sort((a, b) => b.start.localeCompare(a.start));
   const order = (season: string) => seasons.findIndex((s) => s.season === season);
   playoffs.sort((a, b) => order(a.season) - order(b.season));
+  playoffGames.sort((a, b) => a.date.localeCompare(b.date));
   players.sort((a, b) => a.name_en.localeCompare(b.name_en));
   transfers.sort((a, b) => a.date.localeCompare(b.date));
 
