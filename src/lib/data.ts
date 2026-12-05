@@ -33,7 +33,11 @@ export async function loadAll() {
   playoffs.sort((a, b) => order(a.season) - order(b.season));
   playoffGames.sort((a, b) => a.date.localeCompare(b.date));
   players.sort((a, b) => a.name_en.localeCompare(b.name_en));
-  transfers.sort((a, b) => a.date.localeCompare(b.date));
+  // 移籍は日付が空の行があるので、日付でなく CSV の行の順（古い順に書く）で並べる。日付のある行の順が逆になっていたら止める
+  transfers.sort((a, b) => a.row - b.row);
+  const dated = transfers.filter((t) => t.date !== undefined);
+  const reversed = dated.findIndex((t, i) => i > 0 && t.date! < dated[i - 1].date!);
+  if (reversed > 0) throw new Error(`transfers.csv：${dated[reversed].player_id} の ${dated[reversed].date} の行が、前の行より古い`);
 
   return { seasons, playoffs, playoffGames, players, numbers, transfers };
 }
