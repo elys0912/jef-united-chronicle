@@ -140,7 +140,7 @@ date,player_id,direction,club,contract,note,source_url
 ,p0260,退団,水戸ホーリーホック,,データサイトの次の所属。日付の出典なし,https://data.j-league.or.jp/SFIX04/?player_id=9177
 ,p0268,退団,ファジアーノ岡山,,2008 年途中に移籍（Wikipedia の経歴の表）,https://ja.wikipedia.org/wiki/%E7%AB%B9%E7%94%B0%E5%BF%A0%E5%97%A3
 2008-07-24,p0248,退団,サンフレッチェ広島,期限付き,日付は中国新聞の報道,https://ja.wikipedia.org/wiki/%E6%A5%BD%E5%B1%B1%E5%AD%9D%E5%BF%97
-,p0239,加入,グアラチンゲタ／ブラジル,完全,2008 年 8 月に完全移籍。コリチーバへ期限付き移籍中だった（Wikipedia の経歴の表）,https://ja.wikipedia.org/wiki/%E3%83%9F%E3%82%B7%E3%82%A7%E3%82%A6%E3%83%BB%E3%82%B8%E3%82%A7%E3%83%95%E3%82%A1%E3%83%BC%E3%82%BD%E3%83%B3%E3%83%BB%E3%83%8A%E3%82%B7%E3%83%A1%E3%83%B3%E3%83%88
+,p0239,加入,グアラチンゲタ／ブラジル,完全,2008 年 8 月に完全移籍で加入。コリチーバへ期限付き移籍中だった（Wikipedia の経歴の表）,https://ja.wikipedia.org/wiki/%E3%83%9F%E3%82%B7%E3%82%A7%E3%82%A6%E3%83%BB%E3%82%B8%E3%82%A7%E3%83%95%E3%82%A1%E3%83%BC%E3%82%BD%E3%83%B3%E3%83%BB%E3%83%8A%E3%82%B7%E3%83%A1%E3%83%B3%E3%83%88
 2008-12-26,p0242,退団,,,現役引退,https://ja.wikipedia.org/wiki/%E7%AB%8B%E7%9F%B3%E6%99%BA%E7%B4%80
 2009-01-05,p0197,加入,名古屋グランパス,完全,期限付き移籍から完全移籍に移行,https://ja.wikipedia.org/wiki/%E6%B7%B1%E4%BA%95%E6%AD%A3%E6%A8%B9
 2009-01-10,p0247,退団,セレッソ大阪,,期限付き移籍の期間満了,https://ja.wikipedia.org/wiki/%E8%8B%94%E5%8F%A3%E5%8D%93%E4%B9%9F
@@ -293,8 +293,8 @@ date,player_id,direction,club,contract,note,source_url
 2014-08-11,p0194,加入,ＦＣ東京,期限付き,,https://ja.wikipedia.org/wiki/%E5%B9%B8%E9%87%8E%E5%BF%97%E6%9C%89%E4%BA%BA
 2014-09-12,p0090,加入,ジェフユナイテッド千葉Ｕ－１８,2 種登録,,https://ja.wikipedia.org/wiki/%E5%B2%A1%E9%87%8E%E6%B4%B5
 2014-11-21,p0134,加入,専修大,,2015 年の加入内定,https://ja.wikipedia.org/wiki/%E5%8C%97%E7%88%AA%E5%81%A5%E5%90%BE
-,p0176,加入,ヴァンフォーレ甲府,,2014 年 12 月に復帰の発表。トライアウトを経た加入,https://ja.wikipedia.org/wiki/%E6%B0%B4%E9%87%8E%E6%99%83%E6%A8%B9
-2014-12-11,p0184,退団,京都サンガF.C.,,契約満了。日付は千葉日報の報道、行き先はデータサイトの次の所属,https://ja.wikipedia.org/wiki/%E5%B1%B1%E5%8F%A3%E6%99%BA_(%E3%82%B5%E3%83%83%E3%82%AB%E3%83%BC%E9%81%B8%E6%89%8B)
+,p0176,加入,ヴァンフォーレ甲府,,2014 年 12 月に復帰の発表。合同トライアウトを経て加入,https://ja.wikipedia.org/wiki/%E6%B0%B4%E9%87%8E%E6%99%83%E6%A8%B9
+2014-12-11,p0184,退団,京都サンガF.C.,,契約満了。日付は千葉日報の報道。行き先はデータサイトの次の所属,https://ja.wikipedia.org/wiki/%E5%B1%B1%E5%8F%A3%E6%99%BA_(%E3%82%B5%E3%83%83%E3%82%AB%E3%83%BC%E9%81%B8%E6%89%8B)
 2014-12-17,p0119,加入,桐生第一高,,2015 年の加入内定,https://ja.wikipedia.org/wiki/%E4%B9%BE%E8%B2%B4%E5%93%89
 2014-12-25,p0187,退団,,,現役引退,https://ja.wikipedia.org/wiki/%E5%B1%B1%E5%8F%A3%E6%85%B6
 2014-12-26,p0166,加入,レッドスター・ベオグラード／セルビア,,,https://ja.wikipedia.org/wiki/%E3%83%8D%E3%82%A4%E3%83%84%E3%83%BB%E3%83%9A%E3%83%81%E3%83%A5%E3%83%8B%E3%82%AF
