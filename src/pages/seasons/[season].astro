@@ -11,7 +11,8 @@ export async function getStaticPaths() {
   return seasons.map((s) => {
     // 加入と退団は、この年度の始まりの月から、次の年度の始まりの月の前まで
     const next = seasons.filter((x) => x.start > s.start).sort((a, b) => a.start.localeCompare(b.start))[0];
-    const inPeriod = (date: string) => date.slice(0, 7) >= s.start && (!next || date.slice(0, 7) < next.start);
+    // 日付が空の行（ADR 0024）は、どの年度か決まらないので出さない
+    const inPeriod = (date: string | undefined) => !!date && date.slice(0, 7) >= s.start && (!next || date.slice(0, 7) < next.start);
     return {
       params: { season: seasonSlug(s.season) },
       props: {
@@ -156,7 +157,7 @@ const { record, playoff, games, squad, moves } = Astro.props;
                   <td>{t.date}</td>
                   <th scope="row">{t.player.name}</th>
                   <td>{t.direction}</td>
-                  <td>{t.club}</td>
+                  <td>{t.club ?? '—'}</td>
                   <td>
                     {t.contract ?? '—'}
                     {t.note && <div class="small">{t.note}</div>}

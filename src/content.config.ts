@@ -20,7 +20,8 @@ function csv(fileName: string, idOf: (row: Record<string, string>) => string): L
       for (const [i, row] of rows.entries()) {
         const id = idOf(row);
         if (store.has(id)) throw new Error(`${fileName} の ${i + 2} 行目：${id} が重なっている`);
-        store.set({ id, data: await parseData({ id, data: row }) });
+        // getCollection は CSV の順を保たないので、行の番号（ヘッダーの次を 0）を持たせる。使わない表の schema は捨てる
+        store.set({ id, data: await parseData({ id, data: { ...row, row: String(i) } }) });
       }
     },
   };
@@ -113,14 +114,17 @@ const numbers = defineCollection({
   }),
 });
 
-// 期限付きの加入と移籍、その満了による復帰と帰還も 1 行ずつ書く。club は加入元または行き先
+// 期限付きの加入と移籍、その満了による復帰と帰還も 1 行ずつ書く。club は加入元または行き先。
+// 行は古い順に書く。日付の出典が無い行は日付を空にし、前後の行のあいだの位置に置く（ADR 0024）
 const transfers = defineCollection({
   loader: csv('data/transfers.csv', (r) => `${r.player_id}/${r.date}/${r.direction}`),
   schema: z.object({
-    date,
+    date: z.union([z.literal(''), date]).transform((s) => s || undefined),
     player_id: z.string().min(1),
     direction: z.enum(['加入', '退団']),
-    club: z.string().min(1),
+    // 行き先が発表に無い退団（契約満了、引退）は空にする
+    club: z.string().transform((s) => s || undefined),
+    row: count,
     // 出典に完全か期限付きかが書かれていない加入は空にする（ADR 0021）
     contract: z.enum(['完全', '期限付き', '期限付き満了', '2 種登録', '特別指定', '']).transform((s) => s || undefined),
     note,
