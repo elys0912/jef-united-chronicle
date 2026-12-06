@@ -30,7 +30,7 @@ date,player_id,direction,club,contract,note,source_url
 ,p0295,加入,浦和レッズ,期限付き,2001 年 6 月に期限付き移籍で加入,https://ja.wikipedia.org/wiki/%E7%94%B0%E7%95%91%E6%98%AD%E5%AE%8F
 2001-11-19,p0140,加入,筑波大,,2002 年の加入内定,https://ja.wikipedia.org/wiki/%E7%BE%BD%E7%94%9F%E7%9B%B4%E5%89%9B
 ,p0106,退団,セレッソ大阪,,2002 年に移籍,https://ja.wikipedia.org/wiki/%E4%BD%90%E8%97%A4%E5%AF%BF%E4%BA%BA
-,p0149,加入,ジェフユナイテッド市原ユース,,トップチームへ昇格（年の出典なし）,https://ja.wikipedia.org/wiki/%E5%B2%A1%E6%9C%AC%E6%98%8C%E5%BC%98
+,p0149,加入,ジェフユナイテッド市原ユース,,2002 年にトップチームへ昇格（Wikipedia の経歴の表）,https://ja.wikipedia.org/wiki/%E5%B2%A1%E6%9C%AC%E6%98%8C%E5%BC%98
 ,p0243,加入,早稲田大,,2002 年に入団,https://ja.wikipedia.org/wiki/%E7%B5%90%E5%9F%8E%E8%80%95%E9%80%A0
 ,p0258,加入,ジェフユナイテッド市原ユース,,2002 年にトップチームへ昇格,https://ja.wikipedia.org/wiki/%E5%B1%B1%E5%B2%B8%E6%99%BA
 ,p0235,加入,セレッソ大阪,,2002 年 5 月に移籍,https://ja.wikipedia.org/wiki/%E6%96%8E%E8%97%A4%E5%A4%A7%E8%BC%94
@@ -49,7 +49,7 @@ date,player_id,direction,club,contract,note,source_url
 ,p0279,加入,水戸ホーリーホック,,2003 年に加入。データサイトの前の所属。日付の出典なし,https://data.j-league.or.jp/SFIX04/?player_id=273
 ,p0285,加入,ヴィッセル神戸,,2003 年に移籍（Wikipedia の経歴の表）,https://ja.wikipedia.org/wiki/%E6%9C%9B%E6%9C%88%E9%87%8D%E8%89%AF
 ,p0290,退団,ＦＣニトラ／スロバキア,,2003 年に移籍（Wikipedia の経歴の表）,https://ja.wikipedia.org/wiki/%E3%83%AA%E3%83%A5%E3%83%9C%E3%83%9F%E3%83%BC%E3%83%AB%E3%83%BB%E3%83%A2%E3%83%A9%E3%83%95%E3%83%81%E3%82%AF
-,p0291,退団,ヴィッセル神戸,,2002 年限りで期限付き移籍の終了（Wikipedia の経歴の表）,https://ja.wikipedia.org/wiki/%E5%92%8C%E5%A4%9A%E7%94%B0%E5%85%85%E5%AF%BF
+,p0291,退団,ヴィッセル神戸,,2003 年にヴィッセル神戸へ戻る（Wikipedia の経歴の表）,https://ja.wikipedia.org/wiki/%E5%92%8C%E5%A4%9A%E7%94%B0%E5%85%85%E5%AF%BF
 ,p0292,退団,柏レイソル,,2003 年に移籍（Wikipedia の経歴の表）,https://ja.wikipedia.org/wiki/%E5%A2%97%E7%94%B0%E5%BF%A0%E4%BF%8A
 ,p0293,退団,,,2002 年限りで退団（Wikipedia の経歴の表）,https://ja.wikipedia.org/wiki/%E4%B8%8A%E6%9D%91%E5%B4%87%E5%A3%AB
 ,p0294,退団,ヴァンフォーレ甲府,,2002 年限りで退団,https://ja.wikipedia.org/wiki/%E5%B1%B1%E6%9C%AC%E8%8B%B1%E8%87%A3
@@ -77,7 +77,7 @@ date,player_id,direction,club,contract,note,source_url
 ,p0271,加入,水原三星ブルーウィングス／韓国,,2005 年に移籍,https://ja.wikipedia.org/wiki/%E3%82%AC%E3%83%96%E3%83%AA%E3%82%A8%E3%83%AB%E3%83%BB%E3%83%9D%E3%83%9A%E3%82%B9%E3%82%AF
 ,p0273,加入,大宮アルディージャ,,2005 年に移籍,https://ja.wikipedia.org/wiki/%E9%AB%98%E6%A9%8B%E6%B3%B0
 ,p0274,退団,ＬＡＳＫリンツ／オーストリア,,2005 年に移籍（Wikipedia の経歴の表）,https://ja.wikipedia.org/wiki/%E3%82%B8%E3%82%A7%E3%83%AA%E3%82%B3%E3%83%BB%E3%83%9F%E3%83%AA%E3%83%8E%E3%83%93%E3%83%83%E3%83%81
-,p0275,退団,東京ヴェルディ1969,,2004 年限りで期限付き移籍の終了（Wikipedia の経歴の表）,https://ja.wikipedia.org/wiki/%E3%83%9E%E3%83%AB%E3%82%B3%E3%82%B9%E3%83%BB%E3%82%B4%E3%83%A1%E3%82%B9%E3%83%BB%E3%83%87%E3%83%BB%E3%82%A2%E3%83%A9%E3%82%A6%E3%83%BC%E3%82%B8%E3%83%A7
+,p0275,退団,東京ヴェルディ1969,,2005 年に東京ヴェルディ1969へ戻る（Wikipedia の経歴の表）,https://ja.wikipedia.org/wiki/%E3%83%9E%E3%83%AB%E3%82%B3%E3%82%B9%E3%83%BB%E3%82%B4%E3%83%A1%E3%82%B9%E3%83%BB%E3%83%87%E3%83%BB%E3%82%A2%E3%83%A9%E3%82%A6%E3%83%BC%E3%82%B8%E3%83%A7
 ,p0276,退団,水原三星ブルーウィングス／韓国,,2005 年に移籍（Wikipedia の経歴の表）,https://ja.wikipedia.org/wiki/%E3%82%B5%E3%83%B3%E3%83%89%E3%83%AD%E3%83%BB%E3%82%AB%E3%83%AB%E3%83%89%E3%82%BD%E3%83%BB%E3%83%89%E3%82%B9%E3%83%BB%E3%82%B5%E3%83%B3%E3%83%88%E3%82%B9
 ,p0277,退団,京都パープルサンガ,,2005 年に移籍（Wikipedia の経歴の表）,https://ja.wikipedia.org/wiki/%E9%B7%B2%E7%94%B0%E9%9B%85%E4%B8%80
 ,p0284,退団,ジュビロ磐田,,2005 年に移籍（Wikipedia の経歴の表）,https://ja.wikipedia.org/wiki/%E5%B4%94%E9%BE%8D%E6%B4%99
@@ -111,7 +111,7 @@ date,player_id,direction,club,contract,note,source_url
 ,p0264,退団,シュトゥルム・グラーツ／オーストリア,,2007 年に移籍（Wikipedia の経歴の表）,https://ja.wikipedia.org/wiki/%E3%83%9E%E3%83%AA%E3%82%AA%E3%83%BB%E3%83%8F%E3%83%BC%E3%82%B9
 ,p0265,退団,ＡＣ長野パルセイロ,,2007 年に移籍（Wikipedia の経歴の表）,https://ja.wikipedia.org/wiki/%E8%A6%81%E7%94%B0%E5%8B%87%E4%B8%80
 ,p0266,退団,サガン鳥栖,期限付き,2007 年に期限付き移籍（Wikipedia の経歴の表）,https://ja.wikipedia.org/wiki/%E7%94%B0%E4%B8%AD%E6%B7%B3%E4%B9%9F
-,p0270,退団,清水エスパルス,,2006 年限りで期限付き移籍の終了,https://ja.wikipedia.org/wiki/%E9%BB%92%E6%B2%B3%E8%B2%B4%E7%9F%A2
+,p0270,退団,清水エスパルス,,2007 年に清水エスパルスへ戻る,https://ja.wikipedia.org/wiki/%E9%BB%92%E6%B2%B3%E8%B2%B4%E7%9F%A2
 2007-01-12,p0262,退団,浦和レッズ,,,https://ja.wikipedia.org/wiki/%E9%98%BF%E9%83%A8%E5%8B%87%E6%A8%B9
 ,p0140,退団,ＦＣ東京,完全,2008 年に完全移籍,https://ja.wikipedia.org/wiki/%E7%BE%BD%E7%94%9F%E7%9B%B4%E5%89%9B
 ,p0176,退団,セルティック／スコットランド,,2008 年 1 月に移籍,https://ja.wikipedia.org/wiki/%E6%B0%B4%E9%87%8E%E6%99%83%E6%A8%B9
@@ -140,7 +140,7 @@ date,player_id,direction,club,contract,note,source_url
 ,p0260,退団,水戸ホーリーホック,,データサイトの次の所属。日付の出典なし,https://data.j-league.or.jp/SFIX04/?player_id=9177
 ,p0268,退団,ファジアーノ岡山,,2008 年途中に移籍（Wikipedia の経歴の表）,https://ja.wikipedia.org/wiki/%E7%AB%B9%E7%94%B0%E5%BF%A0%E5%97%A3
 2008-07-24,p0248,退団,サンフレッチェ広島,期限付き,日付は中国新聞の報道,https://ja.wikipedia.org/wiki/%E6%A5%BD%E5%B1%B1%E5%AD%9D%E5%BF%97
-,p0239,加入,グアラチンゲタ／ブラジル,完全,2008 年 8 月に完全移籍。コリチーバへ期限付き移籍中だった（Wikipedia の経歴の表）,https://ja.wikipedia.org/wiki/%E3%83%9F%E3%82%B7%E3%82%A7%E3%82%A6%E3%83%BB%E3%82%B8%E3%82%A7%E3%83%95%E3%82%A1%E3%83%BC%E3%82%BD%E3%83%B3%E3%83%BB%E3%83%8A%E3%82%B7%E3%83%A1%E3%83%B3%E3%83%88
+,p0239,加入,グアラチンゲタ／ブラジル,完全,2008 年 8 月に完全移籍で加入。コリチーバへ期限付き移籍中だった（Wikipedia の経歴の表）,https://ja.wikipedia.org/wiki/%E3%83%9F%E3%82%B7%E3%82%A7%E3%82%A6%E3%83%BB%E3%82%B8%E3%82%A7%E3%83%95%E3%82%A1%E3%83%BC%E3%82%BD%E3%83%B3%E3%83%BB%E3%83%8A%E3%82%B7%E3%83%A1%E3%83%B3%E3%83%88
 2008-12-26,p0242,退団,,,現役引退,https://ja.wikipedia.org/wiki/%E7%AB%8B%E7%9F%B3%E6%99%BA%E7%B4%80
 2009-01-05,p0197,加入,名古屋グランパス,完全,期限付き移籍から完全移籍に移行,https://ja.wikipedia.org/wiki/%E6%B7%B1%E4%BA%95%E6%AD%A3%E6%A8%B9
 2009-01-10,p0247,退団,セレッソ大阪,,期限付き移籍の期間満了,https://ja.wikipedia.org/wiki/%E8%8B%94%E5%8F%A3%E5%8D%93%E4%B9%9F
@@ -156,7 +156,7 @@ date,player_id,direction,club,contract,note,source_url
 ,p0246,退団,サンフレッチェ広島,,データサイトの次の所属。日付の出典なし,https://data.j-league.or.jp/SFIX04/?player_id=2357
 ,p0248,退団,サンフレッチェ広島,,2009 年に期限付き移籍先へ移籍（Wikipedia の経歴の表）,https://ja.wikipedia.org/wiki/%E6%A5%BD%E5%B1%B1%E5%AD%9D%E5%BF%97
 ,p0249,退団,栃木ＳＣ,,データサイトの次の所属。日付の出典なし,https://data.j-league.or.jp/SFIX04/?player_id=8617
-,p0251,退団,サンフレッチェ広島,,2008 年限りで期限付き移籍の終了,https://ja.wikipedia.org/wiki/%E6%88%B8%E7%94%B0%E5%92%8C%E5%B9%B8
+,p0251,退団,サンフレッチェ広島,,2009 年にサンフレッチェ広島へ戻る,https://ja.wikipedia.org/wiki/%E6%88%B8%E7%94%B0%E5%92%8C%E5%B9%B8
 ,p0252,退団,ツエーゲン金沢,,2009 年に移籍（Wikipedia の経歴の表）,https://ja.wikipedia.org/wiki/%E6%A0%B9%E6%9C%AC%E8%A3%95%E4%B8%80
 ,p0253,退団,横浜ＦＣ,,2009 年に横浜ＦＣへ戻る,https://ja.wikipedia.org/wiki/%E6%97%A9%E5%B7%9D%E7%9F%A5%E4%BC%B8
 ,p0257,退団,,,2008 年限りで退団（Wikipedia の経歴の表）,https://ja.wikipedia.org/wiki/%E5%B8%82%E5%8E%9F%E5%85%85%E5%96%9C
@@ -213,7 +213,7 @@ date,player_id,direction,club,contract,note,source_url
 2011-07-30,p0150,加入,ジェフユナイテッド千葉Ｕ－１８,,トップチーム登録,https://ja.wikipedia.org/wiki/%E4%BA%95%E5%87%BA%E9%81%A5%E4%B9%9F
 2011-07-30,p0175,加入,ジェフユナイテッド千葉Ｕ－１８,,トップチーム登録,https://ja.wikipedia.org/wiki/%E4%BA%95%E5%87%BA%E9%81%A5%E4%B9%9F
 ,p0224,加入,アルビレックス新潟,期限付き,2011 年 8 月に期限付き移籍で加入,https://ja.wikipedia.org/wiki/%E5%A4%A7%E5%B3%B6%E7%A7%80%E5%A4%AB
-2011-12-04,p0214,退団,ＦＣエドモントン／カナダ,,期限付き移籍の終了,https://ja.wikipedia.org/wiki/%E3%83%9E%E3%83%83%E3%83%88%E3%83%BB%E3%83%A9%E3%83%A0
+2011-12-04,p0214,退団,ＦＣエドモントン／カナダ,,期限付き移籍の期間満了,https://ja.wikipedia.org/wiki/%E3%83%9E%E3%83%83%E3%83%88%E3%83%BB%E3%83%A9%E3%83%A0
 2011-12-10,p0228,退団,東京ヴェルディ,,契約満了。行き先はデータサイトの次の所属,https://ja.wikipedia.org/wiki/%E4%B8%AD%E5%BE%8C%E9%9B%85%E5%96%9C
 ,p0127,加入,専修大,,2012 年に加入,https://ja.wikipedia.org/wiki/%E7%94%BA%E7%94%B0%E4%B9%9F%E7%9C%9F%E4%BA%BA
 2012-01-06,p0184,加入,ガンバ大阪,完全,日付はガンバ大阪の発表,https://ja.wikipedia.org/wiki/%E5%B1%B1%E5%8F%A3%E6%99%BA_(%E3%82%B5%E3%83%83%E3%82%AB%E3%83%BC%E9%81%B8%E6%89%8B)
@@ -227,7 +227,7 @@ date,player_id,direction,club,contract,note,source_url
 ,p0204,加入,,,2012 年に加入。日付と前所属の出典なし,https://data.j-league.or.jp/SFIX04/?player_id=11202
 ,p0215,退団,徳島ヴォルティス,完全,2012 年に完全移籍,https://ja.wikipedia.org/wiki/%E5%A4%AA%E7%94%B0%E5%9C%AD%E8%BC%94
 ,p0216,退団,徳島ヴォルティス,,2011 年限りで契約満了。行き先はデータサイトの次の所属,https://ja.wikipedia.org/wiki/%E7%A6%8F%E5%85%83%E6%B4%8B%E5%B9%B3
-,p0217,退団,BECテロ・サーサナＦＣ／タイ,,2011 年限りで退団,https://ja.wikipedia.org/wiki/%E6%9E%97%E4%B8%88%E7%B5%B1
+,p0217,退団,ＢＥＣテロ・サーサナＦＣ／タイ,,2011 年限りで退団,https://ja.wikipedia.org/wiki/%E6%9E%97%E4%B8%88%E7%B5%B1
 ,p0218,退団,ヴァンフォーレ甲府,期限付き,2012 年に期限付き移籍,https://ja.wikipedia.org/wiki/%E9%9D%92%E6%9C%A8%E5%AD%9D%E5%A4%AA
 ,p0219,退団,大分トリニータ,,データサイトの次の所属。日付の出典なし,https://data.j-league.or.jp/SFIX04/?player_id=1143
 ,p0220,退団,松本山雅ＦＣ,期限付き,2012 年に期限付き移籍,https://ja.wikipedia.org/wiki/%E7%9B%8A%E5%B1%B1%E5%8F%B8
@@ -246,14 +246,14 @@ date,player_id,direction,club,contract,note,source_url
 2012-08-14,p0164,加入,ＦＣ東京,完全,日付は東京中日スポーツの報道,https://ja.wikipedia.org/wiki/%E8%B0%B7%E6%BE%A4%E9%81%94%E4%B9%9F
 2012-08-16,p0211,加入,早稲田大,特別指定,,https://ja.wikipedia.org/wiki/%E6%9D%BE%E6%BE%A4%E9%A6%99%E8%BC%9D
 2012-09-21,p0174,加入,専修大,,2013 年の加入内定,https://ja.wikipedia.org/wiki/%E6%A0%97%E5%B1%B1%E7%9B%B4%E6%A8%B9
-,p0212,退団,柏レイソル,,2012 年のシーズン途中に期限付き移籍の満了,https://ja.wikipedia.org/wiki/%E3%83%AA%E3%82%AB%E3%83%AB%E3%83%89%E3%83%BB%E3%83%AD%E3%83%9C
+,p0212,退団,柏レイソル,,2012 年途中に柏レイソルへ戻る,https://ja.wikipedia.org/wiki/%E3%83%AA%E3%82%AB%E3%83%AB%E3%83%89%E3%83%BB%E3%83%AD%E3%83%9C
 2012-11-30,p0220,退団,ＦＣ岐阜,,契約満了。行き先は 2012-12-24 の発表,https://ja.wikipedia.org/wiki/%E7%9B%8A%E5%B1%B1%E5%8F%B8
 2012-12-10,p0201,退団,,,現役引退,https://ja.wikipedia.org/wiki/%E5%9D%82%E6%9C%AC%E5%B0%87%E8%B2%B4
 2012-12-15,p0203,退団,,,契約満了,https://ja.wikipedia.org/wiki/%E3%83%88%E3%83%AB%E3%83%BB%E3%83%9B%E3%82%B0%E3%83%8D%E3%83%BB%E3%82%AA%E3%83%BC%E3%83%AD%E3%82%A4
 ,p0205,退団,ファジアーノ岡山,,データサイトの次の所属。日付の出典なし,https://data.j-league.or.jp/SFIX04/?player_id=9726
 2012-12-30,p0221,加入,ガイナーレ鳥取,期限付き満了,,https://ja.wikipedia.org/wiki/%E8%97%A4%E6%9C%AC%E4%BF%AE%E5%8F%B8
 ,p0190,加入,清水エスパルス,完全,2013 年に完全移籍で加入,https://ja.wikipedia.org/wiki/%E7%A2%93%E4%BA%95%E5%81%A5%E5%B9%B3
-,p0209,退団,横浜Ｆ・マリノス,,2012 年限りで期限付き移籍の満了,https://ja.wikipedia.org/wiki/%E6%AD%A6%E7%94%B0%E8%8B%B1%E4%BA%8C%E9%83%8E
+,p0209,退団,横浜Ｆ・マリノス,,2013 年に横浜Ｆ・マリノスへ戻る,https://ja.wikipedia.org/wiki/%E6%AD%A6%E7%94%B0%E8%8B%B1%E4%BA%8C%E9%83%8E
 ,p0189,退団,藤枝ＭＹＦＣ,期限付き,2013 年に期限付き移籍（Wikipedia の経歴の表）,https://ja.wikipedia.org/wiki/%E6%88%B8%E5%B3%B6%E7%AB%A0
 ,p0192,加入,,,2013 年に加入。日付と前所属の出典なし,https://data.j-league.or.jp/SFIX04/?player_id=11372
 ,p0207,退団,横浜Ｆ・マリノス,,データサイトの次の所属。日付の出典なし,https://data.j-league.or.jp/SFIX04/?player_id=8628
@@ -277,7 +277,7 @@ date,player_id,direction,club,contract,note,source_url
 ,p0183,加入,横浜Ｆ・マリノス,,2014 年に加入。データサイトの前の所属。日付の出典なし,https://data.j-league.or.jp/SFIX04/?player_id=7070
 ,p0196,退団,大分トリニータ,,データサイトの次の所属。日付の出典なし,https://data.j-league.or.jp/SFIX04/?player_id=7508
 ,p0208,退団,ファジアーノ岡山,完全,2014 年に期限付き移籍先の鳥取から移籍,https://ja.wikipedia.org/wiki/%E4%B9%85%E4%BF%9D%E8%A3%95%E4%B8%80
-,p0199,退団,鹿島アントラーズ,,2013 年限りで期限付き移籍の満了,https://ja.wikipedia.org/wiki/%E9%88%B4%E6%9C%A8%E9%9A%86%E9%9B%85
+,p0199,退団,鹿島アントラーズ,,2014 年に鹿島アントラーズへ戻る,https://ja.wikipedia.org/wiki/%E9%88%B4%E6%9C%A8%E9%9A%86%E9%9B%85
 ,p0172,加入,川崎フロンターレ,期限付き,2014 年に期限付き移籍で加入,https://ja.wikipedia.org/wiki/%E9%AB%98%E6%9C%A8%E9%A7%BF
 ,p0200,退団,ヴィッセル神戸,,データサイトの次の所属。日付の出典なし,https://data.j-league.or.jp/SFIX04/?player_id=8746
 ,p0189,加入,藤枝ＭＹＦＣ,期限付き満了,2014 年に復帰（Wikipedia の経歴の表）,https://ja.wikipedia.org/wiki/%E6%88%B8%E5%B3%B6%E7%AB%A0
@@ -293,8 +293,8 @@ date,player_id,direction,club,contract,note,source_url
 2014-08-11,p0194,加入,ＦＣ東京,期限付き,,https://ja.wikipedia.org/wiki/%E5%B9%B8%E9%87%8E%E5%BF%97%E6%9C%89%E4%BA%BA
 2014-09-12,p0090,加入,ジェフユナイテッド千葉Ｕ－１８,2 種登録,,https://ja.wikipedia.org/wiki/%E5%B2%A1%E9%87%8E%E6%B4%B5
 2014-11-21,p0134,加入,専修大,,2015 年の加入内定,https://ja.wikipedia.org/wiki/%E5%8C%97%E7%88%AA%E5%81%A5%E5%90%BE
-,p0176,加入,ヴァンフォーレ甲府,,2014 年 12 月に復帰の発表。トライアウトを経た加入,https://ja.wikipedia.org/wiki/%E6%B0%B4%E9%87%8E%E6%99%83%E6%A8%B9
-2014-12-11,p0184,退団,京都サンガF.C.,,契約満了。日付は千葉日報の報道、行き先はデータサイトの次の所属,https://ja.wikipedia.org/wiki/%E5%B1%B1%E5%8F%A3%E6%99%BA_(%E3%82%B5%E3%83%83%E3%82%AB%E3%83%BC%E9%81%B8%E6%89%8B)
+,p0176,加入,ヴァンフォーレ甲府,,2014 年 12 月に復帰の発表。合同トライアウトを経て加入,https://ja.wikipedia.org/wiki/%E6%B0%B4%E9%87%8E%E6%99%83%E6%A8%B9
+2014-12-11,p0184,退団,京都サンガF.C.,,契約満了。日付は千葉日報の報道。行き先はデータサイトの次の所属,https://ja.wikipedia.org/wiki/%E5%B1%B1%E5%8F%A3%E6%99%BA_(%E3%82%B5%E3%83%83%E3%82%AB%E3%83%BC%E9%81%B8%E6%89%8B)
 2014-12-17,p0119,加入,桐生第一高,,2015 年の加入内定,https://ja.wikipedia.org/wiki/%E4%B9%BE%E8%B2%B4%E5%93%89
 2014-12-25,p0187,退団,,,現役引退,https://ja.wikipedia.org/wiki/%E5%B1%B1%E5%8F%A3%E6%85%B6
 2014-12-26,p0166,加入,レッドスター・ベオグラード／セルビア,,,https://ja.wikipedia.org/wiki/%E3%83%8D%E3%82%A4%E3%83%84%E3%83%BB%E3%83%9A%E3%83%81%E3%83%A5%E3%83%8B%E3%82%AF
