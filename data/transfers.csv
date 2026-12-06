@@ -104,7 +104,7 @@ date,player_id,direction,club,contract,note,source_url
 2019-08-14,p0121,退団,松本山雅ＦＣ,期限付き,,https://ja.wikipedia.org/wiki/%E5%B1%B1%E6%9C%AC%E7%9C%9F%E5%B8%8C
 2019-08-19,p0120,退団,ヴィアティン三重,期限付き,育成型期限付き移籍,https://ja.wikipedia.org/wiki/%E5%8F%A4%E5%B7%9D%E5%A4%A7%E6%82%9F
 2019-10-13,p0117,退団,,,現役引退,https://ja.wikipedia.org/wiki/%E4%BD%90%E8%97%A4%E5%8B%87%E4%BA%BA
-2019-12-16,p0088,加入,ジェフユナイテッド千葉Ｕ－１８,,トップチーム昇格,https://ja.wikipedia.org/wiki/%E6%AB%BB%E5%B7%9D%E3%82%BD%E3%83%AD%E3%83%A2%E3%83%B3
+2019-12-16,p0088,加入,ジェフユナイテッド千葉Ｕ－１８,,2020 年にトップチームへ昇格,https://ja.wikipedia.org/wiki/%E6%AB%BB%E5%B7%9D%E3%82%BD%E3%83%AD%E3%83%A2%E3%83%B3
 2019-12-17,p0111,加入,レノファ山口ＦＣ,完全,,https://ja.wikipedia.org/wiki/%E5%B1%B1%E4%B8%8B%E6%95%AC%E5%A4%A7
 2019-12-18,p0081,加入,漢陽大学校／韓国,,,https://ja.wikipedia.org/wiki/%E3%83%81%E3%83%A3%E3%83%B3%E3%83%BB%E3%83%9F%E3%83%B3%E3%82%AE%E3%83%A5
 2019-12-24,p0018,加入,ガンバ大阪,完全,期限付き移籍から完全移籍に移行,https://ja.wikipedia.org/wiki/%E9%88%B4%E6%9C%A8%E6%A4%8B%E5%A4%A7
@@ -119,7 +119,7 @@ date,player_id,direction,club,contract,note,source_url
 ,p0040,加入,モンテディオ山形,期限付き満了,2020 年に復帰,https://ja.wikipedia.org/wiki/%E9%AB%98%E6%A9%8B%E5%A3%B1%E6%99%9F
 2020-01-04,p0119,退団,水戸ホーリーホック,期限付き,,https://ja.wikipedia.org/wiki/%E4%B9%BE%E8%B2%B4%E5%93%89
 ,p0090,加入,大分トリニータ,期限付き満了,2020 年に復帰,https://ja.wikipedia.org/wiki/%E5%B2%A1%E9%87%8E%E6%B4%B5
-2020-10-01,p0076,加入,修徳高,,2021 年の加入内定の発表,https://ja.wikipedia.org/wiki/%E3%83%96%E3%83%AF%E3%83%8B%E3%82%AB%E5%95%93%E5%A4%AA
+2020-10-01,p0076,加入,修徳高,,2021 年の加入内定,https://ja.wikipedia.org/wiki/%E3%83%96%E3%83%AF%E3%83%8B%E3%82%AB%E5%95%93%E5%A4%AA
 2020-10-01,p0074,加入,流通経済大学付属柏高,,2021 年の加入内定と 2020 年の特別指定の発表,https://ja.wikipedia.org/wiki/%E6%9D%BE%E5%8E%9F%E9%A2%AF%E6%B1%B0
 2020-12-04,p0110,退団,ロアッソ熊本,,契約満了。行き先はデータサイトの次の所属,https://ja.wikipedia.org/wiki/%E4%BD%90%E8%97%A4%E5%84%AA%E4%B9%9F
 2020-12-10,p0102,退団,,,契約満了（のちに現役引退）,https://ja.wikipedia.org/wiki/%E5%A2%97%E5%B6%8B%E7%AB%9C%E4%B9%9F
@@ -136,10 +136,10 @@ date,player_id,direction,club,contract,note,source_url
 2020-12-29,p0107,退団,セレッソ大阪,完全,,https://ja.wikipedia.org/wiki/%E7%82%BA%E7%94%B0%E5%A4%A7%E8%B2%B4
 2020-12-29,p0019,退団,セレッソ大阪,完全,,https://ja.wikipedia.org/wiki/%E9%B3%A5%E6%B5%B7%E6%99%83%E5%8F%B8
 ,p0082,加入,ＥＣバイーア／ブラジル,,2021 年に加入。日付の出典なし,https://jefunited.co.jp/news/detail/711
-,p0072,加入,三菱養和ＳＣユース,,2021 年 8 月に 2022 年の加入決定の発表,https://ja.wikipedia.org/wiki/%E8%A5%BF%E4%B9%85%E4%BF%9D%E9%A7%BF%E4%BB%8B
+,p0072,加入,三菱養和ＳＣユース,,2022 年の加入決定（2021 年 8 月の発表）,https://ja.wikipedia.org/wiki/%E8%A5%BF%E4%B9%85%E4%BF%9D%E9%A7%BF%E4%BB%8B
 2021-01-05,p0112,退団,ギラヴァンツ北九州,期限付き,,https://ja.wikipedia.org/wiki/%E6%9C%AC%E6%9D%91%E6%AD%A6%E6%8F%9A
 2021-01-06,p0004,加入,柏レイソル,完全,,https://ja.wikipedia.org/wiki/%E5%B0%8F%E6%9E%97%E7%A5%90%E4%BB%8B_(%E3%82%B5%E3%83%83%E3%82%AB%E3%83%BC%E9%81%B8%E6%89%8B)
-2021-01-06,p0098,加入,栃木ＳＣ,期限付き満了,2020-01-05 に期限付き移籍先を栃木ＳＣへ変更していた,https://ja.wikipedia.org/wiki/%E6%BA%9D%E6%B8%95%E9%9B%84%E5%BF%97
+2021-01-06,p0098,加入,栃木ＳＣ,期限付き満了,2020-01-05 に期限付き移籍先を栃木ＳＣへ変更,https://ja.wikipedia.org/wiki/%E6%BA%9D%E6%B8%95%E9%9B%84%E5%BF%97
 2021-01-11,p0130,退団,ＦＣ岐阜,完全,,https://ja.wikipedia.org/wiki/%E5%A4%A7%E9%87%8E%E5%93%B2%E7%85%A5
 ,p0104,退団,モンテディオ山形,期限付き,2021 年に期限付き移籍,https://ja.wikipedia.org/wiki/%E5%A0%80%E7%B1%B3%E5%8B%87%E8%BC%9D
 ,p0119,退団,ギラヴァンツ北九州,,2021 年に移籍,https://ja.wikipedia.org/wiki/%E4%B9%BE%E8%B2%B4%E5%93%89
@@ -216,7 +216,7 @@ date,player_id,direction,club,contract,note,source_url
 2023-12-15,p0071,退団,ファジアーノ岡山,完全,期限付き移籍先へ完全移籍,https://jefunited.co.jp/news/detail/2235
 2023-12-15,p0053,加入,栃木ＳＣ,期限付き,アルビレックス新潟から（データサイトの前の所属は期限付き移籍先の栃木）,https://jefunited.co.jp/news/detail/2233
 2023-12-18,p0046,加入,藤枝ＭＹＦＣ,完全,,https://jefunited.co.jp/news/detail/2241
-2023-12-26,p0082,退団,パルチザン・ベオグラード／セルビア,完全,2023-07-30 に期限付き移籍先をパルチザンに変更,https://jefunited.co.jp/news/detail/2264
+2023-12-26,p0082,退団,パルチザン・ベオグラード／セルビア,完全,2023-07-30 に期限付き移籍先をパルチザンへ変更,https://jefunited.co.jp/news/detail/2264
 2023-12-27,p0074,退団,ＡＣ長野パルセイロ,期限付き,,https://jefunited.co.jp/news/detail/2274
 2023-12-28,p0076,退団,いわきＦＣ,完全,,https://jefunited.co.jp/news/detail/2271
 2023-12-29,p0075,退団,ザスパクサツ群馬,完全,,https://jefunited.co.jp/news/detail/2272
