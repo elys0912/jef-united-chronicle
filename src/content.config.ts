@@ -102,7 +102,8 @@ const players = defineCollection({
   }),
 });
 
-// 1 行は「年度・選手・番号」。シーズンの途中で番号が変わったら 2 行にして、変わった日を note に書く
+// 1 行は「年度・選手・番号」。シーズンの途中で番号が変わったら 2 行にして、変わった日を note に書く。
+// シーズンの途中の加入と移籍、2 種登録と特別指定も note に書く
 const numbers = defineCollection({
   loader: csv('data/numbers.csv', (r) => `${r.season}/${r.player_id}/${r.number}`),
   schema: z.object({
