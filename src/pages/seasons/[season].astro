@@ -8,9 +8,9 @@ import { loadAll, seasonSlug } from '../../lib/data';
 export async function getStaticPaths() {
   const { seasons, playoffs, playoffGames, players, numbers, transfers } = await loadAll();
   const playerOf = new Map(players.map((p) => [p.id, p]));
-  return seasons.map((s) => {
-    // 加入と退団は、この年度の始まりの月から、次の年度の始まりの月の前まで
-    const next = seasons.filter((x) => x.start > s.start).sort((a, b) => a.start.localeCompare(b.start))[0];
+  return seasons.map((s, i) => {
+    // 加入と退団は、この年度の始まりの月から、次の年度の始まりの月の前まで。seasons は新しい年度が先なので、次の年度は 1 つ前
+    const next = seasons[i - 1];
     // 日付が空の行（ADR 0024）は、どの年度か決まらないので出さない
     const inPeriod = (date: string | undefined) => !!date && date.slice(0, 7) >= s.start && (!next || date.slice(0, 7) < next.start);
     return {
