@@ -38,7 +38,7 @@ date,player_id,direction,club,contract,note,source_url
 ,p0140,加入,ＦＣ東京,,2017 年に復帰,https://ja.wikipedia.org/wiki/%E7%BE%BD%E7%94%9F%E7%9B%B4%E5%89%9B
 ,p0148,加入,,,2017 年に加入。日付と前所属の出典なし,https://data.j-league.or.jp/SFIX04/?player_id=23524
 ,p0128,加入,,,2017 年に加入。日付と前所属の出典なし,https://data.j-league.or.jp/SFIX04/?player_id=23242
-2017-01-18,p0126,加入,バニーヤースSC／アラブ首長国連邦,,,https://ja.wikipedia.org/wiki/%E3%83%9B%E3%82%A2%E3%82%AD%E3%83%B3%E3%83%BB%E3%83%A9%E3%83%AA%E3%83%99%E3%82%A4
+2017-01-18,p0126,加入,バニーヤースＳＣ／アラブ首長国連邦,,,https://ja.wikipedia.org/wiki/%E3%83%9B%E3%82%A2%E3%82%AD%E3%83%B3%E3%83%BB%E3%83%A9%E3%83%AA%E3%83%99%E3%82%A4
 2017-02-25,p0120,加入,ジェフユナイテッド千葉Ｕ－１８,2 種登録,,https://ja.wikipedia.org/wiki/%E5%8F%A4%E5%B7%9D%E5%A4%A7%E6%82%9F
 2017-03-05,p0133,加入,アルビレックス新潟,完全,,https://ja.wikipedia.org/wiki/%E6%8C%87%E5%AE%BF%E6%B4%8B%E5%8F%B2
 2017-03-12,p0143,退団,ヴァンフォーレ甲府,期限付き,,https://ja.wikipedia.org/wiki/%E9%98%BF%E9%83%A8%E7%BF%94%E5%B9%B3
@@ -66,7 +66,7 @@ date,player_id,direction,club,contract,note,source_url
 2017-12-30,p0143,退団,ヴァンフォーレ甲府,完全,期限付き移籍先へ完全移籍,https://ja.wikipedia.org/wiki/%E9%98%BF%E9%83%A8%E7%BF%94%E5%B9%B3
 ,p0139,退団,東京ヴェルディ,,2018 年に移籍,https://ja.wikipedia.org/wiki/%E8%8B%A5%E7%8B%AD%E5%A4%A7%E5%BF%97
 ,p0137,退団,東京ヴェルディ,期限付き満了,2018 年に東京ヴェルディへ戻る,https://ja.wikipedia.org/wiki/%E8%8F%85%E5%B6%8B%E5%BC%98%E5%B8%8C
-,p0141,退団,江原FC／韓国,,2018 年に移籍,https://ja.wikipedia.org/wiki/%E6%9D%8E%E5%91%A8%E6%B3%B3
+,p0141,退団,江原ＦＣ／韓国,,2018 年に移籍,https://ja.wikipedia.org/wiki/%E6%9D%8E%E5%91%A8%E6%B3%B3
 ,p0144,退団,横浜ＦＣ,期限付き,2018 年に期限付き移籍,https://ja.wikipedia.org/wiki/%E5%B1%B1%E6%9C%AC%E6%B5%B7%E4%BA%BA
 ,p0123,加入,,,2018 年に加入。日付と前所属の出典なし,https://data.j-league.or.jp/SFIX04/?player_id=29324
 ,p0116,加入,,,2018 年に加入。日付と前所属の出典なし,https://data.j-league.or.jp/SFIX04/?player_id=29338
@@ -104,13 +104,13 @@ date,player_id,direction,club,contract,note,source_url
 2019-08-14,p0121,退団,松本山雅ＦＣ,期限付き,,https://ja.wikipedia.org/wiki/%E5%B1%B1%E6%9C%AC%E7%9C%9F%E5%B8%8C
 2019-08-19,p0120,退団,ヴィアティン三重,期限付き,育成型期限付き移籍,https://ja.wikipedia.org/wiki/%E5%8F%A4%E5%B7%9D%E5%A4%A7%E6%82%9F
 2019-10-13,p0117,退団,,,現役引退,https://ja.wikipedia.org/wiki/%E4%BD%90%E8%97%A4%E5%8B%87%E4%BA%BA
-2019-12-16,p0088,加入,ジェフユナイテッド千葉Ｕ－１８,,トップチーム昇格,https://ja.wikipedia.org/wiki/%E6%AB%BB%E5%B7%9D%E3%82%BD%E3%83%AD%E3%83%A2%E3%83%B3
+2019-12-16,p0088,加入,ジェフユナイテッド千葉Ｕ－１８,,2020 年にトップチームへ昇格,https://ja.wikipedia.org/wiki/%E6%AB%BB%E5%B7%9D%E3%82%BD%E3%83%AD%E3%83%A2%E3%83%B3
 2019-12-17,p0111,加入,レノファ山口ＦＣ,完全,,https://ja.wikipedia.org/wiki/%E5%B1%B1%E4%B8%8B%E6%95%AC%E5%A4%A7
 2019-12-18,p0081,加入,漢陽大学校／韓国,,,https://ja.wikipedia.org/wiki/%E3%83%81%E3%83%A3%E3%83%B3%E3%83%BB%E3%83%9F%E3%83%B3%E3%82%AE%E3%83%A5
 2019-12-24,p0018,加入,ガンバ大阪,完全,期限付き移籍から完全移籍に移行,https://ja.wikipedia.org/wiki/%E9%88%B4%E6%9C%A8%E6%A4%8B%E5%A4%A7
 2019-12-24,p0068,加入,名古屋グランパス,完全,期限付き移籍から完全移籍に移行,https://ja.wikipedia.org/wiki/%E6%96%B0%E4%BA%95%E4%B8%80%E8%80%80
 2019-12-25,p0118,退団,サンフレッチェ広島,期限付き満了,,https://ja.wikipedia.org/wiki/%E8%8C%B6%E5%B3%B6%E9%9B%84%E4%BB%8B
-2019-12-27,p0009,加入,ガンバ大阪,完全,,https://ja.wikipedia.org/wiki/%E7%B1%B3%E5%80%89%E6%81%92%E8%B2%B4
+2019-12-27,p0009,加入,ガンバ大阪,完全,期限付き移籍から完全移籍に移行,https://ja.wikipedia.org/wiki/%E7%B1%B3%E5%80%89%E6%81%92%E8%B2%B4
 2019-12-28,p0003,加入,ジュビロ磐田,,,https://ja.wikipedia.org/wiki/%E7%94%B0%E5%8F%A3%E6%B3%B0%E5%A3%AB
 2019-12-29,p0121,退団,松本山雅ＦＣ,完全,期限付き移籍先へ完全移籍,https://ja.wikipedia.org/wiki/%E5%B1%B1%E6%9C%AC%E7%9C%9F%E5%B8%8C
 2019-12-31,p0102,加入,柏レイソル,完全,期限付き移籍から完全移籍に移行,https://ja.wikipedia.org/wiki/%E5%A2%97%E5%B6%8B%E7%AB%9C%E4%B9%9F
@@ -119,7 +119,7 @@ date,player_id,direction,club,contract,note,source_url
 ,p0040,加入,モンテディオ山形,期限付き満了,2020 年に復帰,https://ja.wikipedia.org/wiki/%E9%AB%98%E6%A9%8B%E5%A3%B1%E6%99%9F
 2020-01-04,p0119,退団,水戸ホーリーホック,期限付き,,https://ja.wikipedia.org/wiki/%E4%B9%BE%E8%B2%B4%E5%93%89
 ,p0090,加入,大分トリニータ,期限付き満了,2020 年に復帰,https://ja.wikipedia.org/wiki/%E5%B2%A1%E9%87%8E%E6%B4%B5
-2020-10-01,p0076,加入,修徳高,,2021 年の加入内定の発表,https://ja.wikipedia.org/wiki/%E3%83%96%E3%83%AF%E3%83%8B%E3%82%AB%E5%95%93%E5%A4%AA
+2020-10-01,p0076,加入,修徳高,,2021 年の加入内定,https://ja.wikipedia.org/wiki/%E3%83%96%E3%83%AF%E3%83%8B%E3%82%AB%E5%95%93%E5%A4%AA
 2020-10-01,p0074,加入,流通経済大学付属柏高,,2021 年の加入内定と 2020 年の特別指定の発表,https://ja.wikipedia.org/wiki/%E6%9D%BE%E5%8E%9F%E9%A2%AF%E6%B1%B0
 2020-12-04,p0110,退団,ロアッソ熊本,,契約満了。行き先はデータサイトの次の所属,https://ja.wikipedia.org/wiki/%E4%BD%90%E8%97%A4%E5%84%AA%E4%B9%9F
 2020-12-10,p0102,退団,,,契約満了（のちに現役引退）,https://ja.wikipedia.org/wiki/%E5%A2%97%E5%B6%8B%E7%AB%9C%E4%B9%9F
@@ -136,10 +136,10 @@ date,player_id,direction,club,contract,note,source_url
 2020-12-29,p0107,退団,セレッソ大阪,完全,,https://ja.wikipedia.org/wiki/%E7%82%BA%E7%94%B0%E5%A4%A7%E8%B2%B4
 2020-12-29,p0019,退団,セレッソ大阪,完全,,https://ja.wikipedia.org/wiki/%E9%B3%A5%E6%B5%B7%E6%99%83%E5%8F%B8
 ,p0082,加入,ＥＣバイーア／ブラジル,,2021 年に加入。日付の出典なし,https://jefunited.co.jp/news/detail/711
-,p0072,加入,三菱養和ＳＣユース,,2021 年 8 月に 2022 年の加入決定の発表,https://ja.wikipedia.org/wiki/%E8%A5%BF%E4%B9%85%E4%BF%9D%E9%A7%BF%E4%BB%8B
+,p0072,加入,三菱養和ＳＣユース,,2022 年の加入決定（2021 年 8 月の発表）,https://ja.wikipedia.org/wiki/%E8%A5%BF%E4%B9%85%E4%BF%9D%E9%A7%BF%E4%BB%8B
 2021-01-05,p0112,退団,ギラヴァンツ北九州,期限付き,,https://ja.wikipedia.org/wiki/%E6%9C%AC%E6%9D%91%E6%AD%A6%E6%8F%9A
 2021-01-06,p0004,加入,柏レイソル,完全,,https://ja.wikipedia.org/wiki/%E5%B0%8F%E6%9E%97%E7%A5%90%E4%BB%8B_(%E3%82%B5%E3%83%83%E3%82%AB%E3%83%BC%E9%81%B8%E6%89%8B)
-2021-01-06,p0098,加入,栃木ＳＣ,期限付き満了,2020-01-05 に期限付き移籍先を栃木ＳＣへ変更していた,https://ja.wikipedia.org/wiki/%E6%BA%9D%E6%B8%95%E9%9B%84%E5%BF%97
+2021-01-06,p0098,加入,栃木ＳＣ,期限付き満了,2020-01-05 に期限付き移籍先を栃木ＳＣへ変更,https://ja.wikipedia.org/wiki/%E6%BA%9D%E6%B8%95%E9%9B%84%E5%BF%97
 2021-01-11,p0130,退団,ＦＣ岐阜,完全,,https://ja.wikipedia.org/wiki/%E5%A4%A7%E9%87%8E%E5%93%B2%E7%85%A5
 ,p0104,退団,モンテディオ山形,期限付き,2021 年に期限付き移籍,https://ja.wikipedia.org/wiki/%E5%A0%80%E7%B1%B3%E5%8B%87%E8%BC%9D
 ,p0119,退団,ギラヴァンツ北九州,,2021 年に移籍,https://ja.wikipedia.org/wiki/%E4%B9%BE%E8%B2%B4%E5%93%89
@@ -216,7 +216,7 @@ date,player_id,direction,club,contract,note,source_url
 2023-12-15,p0071,退団,ファジアーノ岡山,完全,期限付き移籍先へ完全移籍,https://jefunited.co.jp/news/detail/2235
 2023-12-15,p0053,加入,栃木ＳＣ,期限付き,アルビレックス新潟から（データサイトの前の所属は期限付き移籍先の栃木）,https://jefunited.co.jp/news/detail/2233
 2023-12-18,p0046,加入,藤枝ＭＹＦＣ,完全,,https://jefunited.co.jp/news/detail/2241
-2023-12-26,p0082,退団,パルチザン・ベオグラード／セルビア,完全,2023-07-30 に期限付き移籍先をパルチザンに変更,https://jefunited.co.jp/news/detail/2264
+2023-12-26,p0082,退団,パルチザン・ベオグラード／セルビア,完全,2023-07-30 に期限付き移籍先をパルチザンへ変更,https://jefunited.co.jp/news/detail/2264
 2023-12-27,p0074,退団,ＡＣ長野パルセイロ,期限付き,,https://jefunited.co.jp/news/detail/2274
 2023-12-28,p0076,退団,いわきＦＣ,完全,,https://jefunited.co.jp/news/detail/2271
 2023-12-29,p0075,退団,ザスパクサツ群馬,完全,,https://jefunited.co.jp/news/detail/2272
@@ -247,7 +247,7 @@ date,player_id,direction,club,contract,note,source_url
 2024-12-23,p0063,退団,ＦＣティアモ枚方,期限付き,,https://jefunited.co.jp/news/detail/3436
 2024-12-24,p0012,加入,レノファ山口ＦＣ,完全,,https://jefunited.co.jp/news/detail/3440
 2024-12-24,p0022,加入,ブラウブリッツ秋田,完全,,https://jefunited.co.jp/news/detail/3441
-2024-12-25,p0032,加入,ＦＣ東京,完全,,https://jefunited.co.jp/news/detail/3437
+2024-12-25,p0032,加入,ＦＣ東京,完全,期限付き移籍から完全移籍に移行,https://jefunited.co.jp/news/detail/3437
 2024-12-25,p0061,退団,沖縄ＳＶ,期限付き,,https://jefunited.co.jp/news/detail/3444
 2024-12-26,p0053,退団,アルビレックス新潟,期限付き満了,,https://jefunited.co.jp/news/detail/3443
 2024-12-27,p0049,加入,カマタマーレ讃岐,完全,,https://jefunited.co.jp/news/detail/3451
@@ -257,8 +257,8 @@ date,player_id,direction,club,contract,note,source_url
 2024-12-29,p0044,加入,Ｖ・ファーレン長崎,完全,京都サンガF.C.から（データサイトの前の所属は期限付き移籍先の長崎）,https://jefunited.co.jp/news/detail/3460
 2024-12-29,p0052,加入,アトレチコ ゴイアニエンセ／ブラジル,期限付き,,https://jefunited.co.jp/news/detail/3464
 2024-12-29,p0065,退団,ジュビロ磐田,期限付き満了,,https://jefunited.co.jp/news/detail/3461
-2025-01-04,p0062,退団,VONDS市原ＦＣ,,契約満了。行き先は 2025-05-30 の発表,https://jefunited.co.jp/news/detail/3472
-2025-01-05,p0013,加入,ガンバ大阪,完全,,https://jefunited.co.jp/news/detail/3473
+2025-01-04,p0062,退団,ＶＯＮＤＳ市原ＦＣ,,契約満了。行き先は 2025-05-30 の発表,https://jefunited.co.jp/news/detail/3472
+2025-01-05,p0013,加入,ガンバ大阪,完全,期限付き移籍から完全移籍に移行,https://jefunited.co.jp/news/detail/3473
 2025-01-05,p0021,加入,京都サンガF.C.,期限付き,育成型期限付き移籍,https://jefunited.co.jp/news/detail/3474
 2025-01-05,p0030,加入,ＦＣ町田ゼルビア,完全,,https://jefunited.co.jp/news/detail/3476
 2025-01-05,p0054,退団,東京ヴェルディ,期限付き満了,,https://jefunited.co.jp/news/detail/3475
@@ -267,7 +267,7 @@ date,player_id,direction,club,contract,note,source_url
 2025-02-27,p0041,加入,清水エスパルス,,,https://jefunited.co.jp/news/detail/3652
 2025-04-02,p0051,退団,鹿児島ユナイテッドＦＣ,期限付き,育成型期限付き移籍,https://jefunited.co.jp/news/detail/3766
 2025-06-05,p0055,退団,浦和レッズ,完全,期限付き移籍先のシント＝トロイデンから,https://jefunited.co.jp/news/detail/4008
-2025-06-16,p0045,退団,BGタンピネス・ローバーズ／シンガポール,,,https://jefunited.co.jp/news/detail/4039
+2025-06-16,p0045,退団,ＢＧタンピネス・ローバーズ／シンガポール,,,https://jefunited.co.jp/news/detail/4039
 2025-06-27,p0050,加入,横浜ＦＣ,期限付き,,https://jefunited.co.jp/news/detail/4073
 2025-07-17,p0031,加入,モンテディオ山形,完全,,https://jefunited.co.jp/news/detail/4132
 2025-08-01,p0047,退団,松本山雅ＦＣ,期限付き,,https://jefunited.co.jp/news/detail/4180
@@ -287,7 +287,7 @@ date,player_id,direction,club,contract,note,source_url
 2026-01-05,p0007,加入,ＲＢ大宮アルディージャ,完全,,https://jefunited.co.jp/news/detail/4649
 2026-01-06,p0050,退団,横浜ＦＣ,期限付き満了,,https://jefunited.co.jp/news/detail/4654
 2026-01-06,p0063,退団,東京ユナイテッドＦＣ,,契約満了。行き先は 2026-01-27 の発表,https://jefunited.co.jp/news/detail/4656
-2026-01-07,p0061,退団,VONDS市原ＦＣ,,契約満了。行き先は 2026-01-16 の発表,https://jefunited.co.jp/news/detail/4661
+2026-01-07,p0061,退団,ＶＯＮＤＳ市原ＦＣ,,契約満了。行き先は 2026-01-16 の発表,https://jefunited.co.jp/news/detail/4661
 2026-01-08,p0030,加入,ＦＣ今治,期限付き満了,期限付き移籍先から復帰,https://jefunited.co.jp/news/detail/4670
 2026-02-06,p0034,加入,ＦＣラルクヴェール千葉,2 種登録,,https://jefunited.co.jp/news/detail/4789
 2026-02-06,p0035,加入,ジェフユナイテッド千葉Ｕ－１５,2 種登録,,https://jefunited.co.jp/news/detail/4789
