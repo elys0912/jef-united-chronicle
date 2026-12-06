@@ -117,7 +117,8 @@ const numbers = defineCollection({
 // 期限付きの加入と移籍、その満了による復帰と帰還も 1 行ずつ書く。club は加入元または行き先。
 // 行は古い順に書く。日付の出典が無い行は日付を空にし、前後の行のあいだの位置に置く（ADR 0024）
 const transfers = defineCollection({
-  loader: csv('data/transfers.csv', (r) => `${r.player_id}/${r.date}/${r.direction}`),
+  // 日付が空の行は、同じ選手・同じ向きで 2 行になることがあるので、日付の代わりに note で見分ける
+  loader: csv('data/transfers.csv', (r) => `${r.player_id}/${r.date || r.note}/${r.direction}`),
   schema: z.object({
     date: z.union([z.literal(''), date]).transform((s) => s || undefined),
     player_id: z.string().min(1),
