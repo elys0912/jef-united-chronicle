@@ -86,7 +86,7 @@ const playoffGames = defineCollection({
     round: z.string().min(1),
     date,
     opponent: z.string().min(1),
-    venue: z.enum(['ホーム', 'アウェイ', '中立']),
+    venue: z.enum(['ホーム', 'アウェイ']),
     goals_for: count,
     goals_against: count,
     outcome: z.enum(['勝', '分', '敗']),
@@ -106,7 +106,7 @@ const matches = defineCollection({
     round: z.string().min(1),
     date,
     opponent: z.string().min(1),
-    venue: z.enum(['ホーム', 'アウェイ', '中立']),
+    venue: z.enum(['ホーム', 'アウェイ']),
     // 正式名称。命名権の名前は試合の当時の名前
     stadium: z.string().min(1),
     // 延長の試合は延長を含めたスコア
