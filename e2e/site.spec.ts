@@ -18,8 +18,8 @@ const PAGE_PATHS = readdirSync(DIST_DIR, { recursive: true, encoding: 'utf8' })
 
 // 試合の表に試合の行がある年度のページと、試合をまだ載せていない年度のページ
 const seasonPageHtml = (pagePath: string) => readFileSync(path.join(DIST_DIR, pagePath, 'index.html'), 'utf8');
-const SEASON_WITH_MATCHES = PAGE_PATHS.find((p) => p.startsWith('/seasons/') && p !== '/seasons/' && !seasonPageHtml(p).includes('試合は '));
-const SEASON_WITHOUT_MATCHES = PAGE_PATHS.find((p) => p.startsWith('/seasons/') && seasonPageHtml(p).includes('試合は '));
+const SEASON_WITH_MATCHES = PAGE_PATHS.find((p) => p.startsWith('/seasons/') && p !== '/seasons/' && !seasonPageHtml(p).includes('年から載せています'));
+const SEASON_WITHOUT_MATCHES = PAGE_PATHS.find((p) => p.startsWith('/seasons/') && seasonPageHtml(p).includes('年から載せています'));
 
 // 戦績と選手のタブがある年度のページ。選手のデータがある年度だけにタブが出るので、書き出した HTML から探す
 const SEASON_WITH_TABS = PAGE_PATHS.find(
