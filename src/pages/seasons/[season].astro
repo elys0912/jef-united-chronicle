@@ -8,8 +8,6 @@ import { loadAll, seasonSlug } from '../../lib/data';
 export async function getStaticPaths() {
   const { seasons, playoffs, playoffGames, matches, players, numbers, transfers } = await loadAll();
   const playerOf = new Map(players.map((p) => [p.id, p]));
-  // 試合を載せている最も古い年度。試合の無い年度に「試合は○年から載せています」と出す（ADR 0027）
-  const matchesFrom = seasons.findLast((s) => matches.some((m) => m.season === s.season))?.season;
   return seasons.map((s, i) => {
     // 加入と退団は、この年度の始まりの月から、次の年度の始まりの月の前まで。seasons は新しい年度が先なので、次の年度は 1 つ前
     const next = seasons[i - 1];
@@ -27,8 +25,6 @@ export async function getStaticPaths() {
             .filter((g) => g.season === s.season)
             .map((g) => ({ ...g, competition: '昇格プレーオフ', stadium: undefined })),
         ].sort((a, b) => a.date.localeCompare(b.date)),
-        hasMatches: matches.some((m) => m.season === s.season),
-        matchesFrom,
         squad: numbers
           .filter((n) => n.season === s.season)
           .sort((a, b) => a.number - b.number)
@@ -39,7 +35,7 @@ export async function getStaticPaths() {
   });
 }
 
-const { record, playoff, games, hasMatches, matchesFrom, squad, moves } = Astro.props;
+const { record, playoff, games, squad, moves } = Astro.props;
 // 勝敗の文字に添える色（ADR 0028）。PK 戦で決まった試合は薄くする
 const outcomeClass: Record<string, string> = { 勝: 'win', 敗: 'loss', 'PK 勝': 'win pk', 'PK 負': 'loss pk' };
 // 選手も加入と退団も無い年度は、タブを出さずに戦績だけにする（ADR 0027）
@@ -83,7 +79,6 @@ const hasPlayers = squad.length > 0 || moves.length > 0;
 
     <section aria-labelledby="games">
       <h2 id="games">試合</h2>
-      {!hasMatches && matchesFrom && <p class="small">試合は {matchesFrom} 年から載せています。</p>}
       {
         games.length > 0 && (
           <div class="table-wrap">
