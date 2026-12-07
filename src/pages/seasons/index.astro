@@ -18,7 +18,6 @@ const chartPoints = (category: 'J1' | 'J2') =>
 // 末尾の出典に出すサイトの名前とリンク。行の source_url のホスト名から引く（ADR 0017）
 const sourceSites: Record<string, { name: string; href: string }> = {
   'data.j-league.or.jp': { name: 'Jリーグ データサイト', href: 'https://data.j-league.or.jp/' },
-  'www.jleague.jp': { name: 'Jリーグ公式サイト', href: 'https://www.jleague.jp/' },
   'ja.wikipedia.org': { name: 'Wikipedia', href: 'https://ja.wikipedia.org/' },
 };
 // 行に実際に出てくるサイトだけを、初めて出てきた順に並べる。名前の無いサイトがあればビルドを止める
