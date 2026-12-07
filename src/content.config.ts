@@ -66,8 +66,10 @@ const playoffs = defineCollection({
   loader: csv('data/playoffs.csv', (r) => r.season),
   schema: z.object({
     season,
+    // 昇格プレーオフのほか、1998 年の J1 参入決定戦も入れる（ADR 0030）
+    name: z.enum(['昇格プレーオフ', 'J1 参入決定戦']),
     league_rank: count,
-    result: z.enum(['昇格', '敗退']),
+    result: z.enum(['昇格', '敗退', '残留']),
     format_note: z.string().min(1),
     source_url: source,
   }),
