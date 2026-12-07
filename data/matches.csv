@@ -1,10 +1,10 @@
 season,competition,round,date,opponent,venue,stadium,goals_for,goals_against,outcome,note,source_url
-1997,リーグカップ,A グループ 第 1 節,1997-03-08,ブランメル仙台,ホーム,市原臨海競技場,4,0,勝,,https://data.j-league.or.jp/SFMS02/?match_card_id=3143
-1997,リーグカップ,A グループ 第 2 節,1997-03-15,ベルマーレ平塚,アウェイ,平塚競技場,2,1,勝,,https://data.j-league.or.jp/SFMS02/?match_card_id=3146
-1997,リーグカップ,A グループ 第 3 節,1997-03-19,清水エスパルス,アウェイ,日本平スタジアム,0,2,敗,,https://data.j-league.or.jp/SFMS02/?match_card_id=3148
-1997,リーグカップ,A グループ 第 4 節,1997-03-22,ベルマーレ平塚,ホーム,市原臨海競技場,3,1,勝,,https://data.j-league.or.jp/SFMS02/?match_card_id=3149
-1997,リーグカップ,A グループ 第 5 節,1997-03-26,清水エスパルス,ホーム,市原臨海競技場,3,0,勝,,https://data.j-league.or.jp/SFMS02/?match_card_id=3152
-1997,リーグカップ,A グループ 第 6 節,1997-03-29,ブランメル仙台,アウェイ,宮城陸上競技場,3,1,勝,,https://data.j-league.or.jp/SFMS02/?match_card_id=3153
+1997,リーグカップ,予選 A グループ 第 1 節,1997-03-08,ブランメル仙台,ホーム,市原臨海競技場,4,0,勝,,https://data.j-league.or.jp/SFMS02/?match_card_id=3143
+1997,リーグカップ,予選 A グループ 第 2 節,1997-03-15,ベルマーレ平塚,アウェイ,平塚競技場,2,1,勝,,https://data.j-league.or.jp/SFMS02/?match_card_id=3146
+1997,リーグカップ,予選 A グループ 第 3 節,1997-03-19,清水エスパルス,アウェイ,日本平スタジアム,0,2,敗,,https://data.j-league.or.jp/SFMS02/?match_card_id=3148
+1997,リーグカップ,予選 A グループ 第 4 節,1997-03-22,ベルマーレ平塚,ホーム,市原臨海競技場,3,1,勝,,https://data.j-league.or.jp/SFMS02/?match_card_id=3149
+1997,リーグカップ,予選 A グループ 第 5 節,1997-03-26,清水エスパルス,ホーム,市原臨海競技場,3,0,勝,,https://data.j-league.or.jp/SFMS02/?match_card_id=3152
+1997,リーグカップ,予選 A グループ 第 6 節,1997-03-29,ブランメル仙台,アウェイ,宮城陸上競技場,3,1,勝,,https://data.j-league.or.jp/SFMS02/?match_card_id=3153
 1997,リーグ戦,1st ステージ 第 1 節,1997-04-12,ヴェルディ川崎,アウェイ,等々力陸上競技場,2,0,勝,,https://data.j-league.or.jp/SFMS02/?match_card_id=2874
 1997,リーグ戦,1st ステージ 第 2 節,1997-04-16,京都パープルサンガ,ホーム,市原臨海競技場,2,4,敗,,https://data.j-league.or.jp/SFMS02/?match_card_id=2875
 1997,リーグ戦,1st ステージ 第 4 節,1997-04-23,ベルマーレ平塚,アウェイ,平塚競技場,0,1,敗,,https://data.j-league.or.jp/SFMS02/?match_card_id=2893
@@ -51,10 +51,10 @@ season,competition,round,date,opponent,venue,stadium,goals_for,goals_against,out
 1998,リーグ戦,1st ステージ 第 10 節,1998-05-02,サンフレッチェ広島,アウェイ,広島スタジアム,1,3,敗,,https://data.j-league.or.jp/SFMS02/?match_card_id=3711
 1998,リーグ戦,1st ステージ 第 11 節,1998-05-05,アビスパ福岡,ホーム,市原臨海競技場,4,2,勝,,https://data.j-league.or.jp/SFMS02/?match_card_id=3715
 1998,リーグ戦,1st ステージ 第 12 節,1998-05-09,コンサドーレ札幌,アウェイ,室蘭市入江運動公園陸上競技場,2,3,敗,延長 V ゴール,https://data.j-league.or.jp/SFMS02/?match_card_id=3722
-1998,リーグカップ,D グループ 第 1 節,1998-05-16,ベルマーレ平塚,ホーム,市原臨海競技場,3,2,勝,,https://data.j-league.or.jp/SFMS02/?match_card_id=3963
-1998,リーグカップ,D グループ 第 2 節,1998-05-23,京都パープルサンガ,アウェイ,京都市西京極総合運動公園陸上競技場,3,3,分,,https://data.j-league.or.jp/SFMS02/?match_card_id=3965
-1998,リーグカップ,D グループ 第 4 節,1998-06-03,ヴィッセル神戸,ホーム,市原臨海競技場,4,1,勝,,https://data.j-league.or.jp/SFMS02/?match_card_id=3969
-1998,リーグカップ,D グループ 第 5 節,1998-06-06,名古屋グランパスエイト,アウェイ,名古屋市瑞穂陸上競技場,4,1,勝,,https://data.j-league.or.jp/SFMS02/?match_card_id=3972
+1998,リーグカップ,予選 D グループ 第 1 節,1998-05-16,ベルマーレ平塚,ホーム,市原臨海競技場,3,2,勝,,https://data.j-league.or.jp/SFMS02/?match_card_id=3963
+1998,リーグカップ,予選 D グループ 第 2 節,1998-05-23,京都パープルサンガ,アウェイ,京都市西京極総合運動公園陸上競技場,3,3,分,,https://data.j-league.or.jp/SFMS02/?match_card_id=3965
+1998,リーグカップ,予選 D グループ 第 4 節,1998-06-03,ヴィッセル神戸,ホーム,市原臨海競技場,4,1,勝,,https://data.j-league.or.jp/SFMS02/?match_card_id=3969
+1998,リーグカップ,予選 D グループ 第 5 節,1998-06-06,名古屋グランパスエイト,アウェイ,名古屋市瑞穂陸上競技場,4,1,勝,,https://data.j-league.or.jp/SFMS02/?match_card_id=3972
 1998,リーグカップ,準決勝,1998-07-15,鹿島アントラーズ,ホーム,市原臨海競技場,3,2,勝,,https://data.j-league.or.jp/SFMS02/?match_card_id=3974
 1998,リーグカップ,決勝,1998-07-19,ジュビロ磐田,アウェイ,国立霞ヶ丘競技場,0,4,敗,,https://data.j-league.or.jp/SFMS02/?match_card_id=3975
 1998,リーグ戦,1st ステージ 第 13 節,1998-07-25,清水エスパルス,ホーム,市原臨海競技場,0,1,敗,,https://data.j-league.or.jp/SFMS02/?match_card_id=3731
