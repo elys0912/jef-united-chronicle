@@ -89,6 +89,30 @@ const playoffGames = defineCollection({
   }),
 });
 
+// 昇格プレーオフと入れ替え戦のほかの公式戦（ADR 0027・0028）。得点と失点は千葉から見た数
+const matches = defineCollection({
+  loader: csv('data/matches.csv', (r) => `${r.season}/${r.competition}/${r.round}`),
+  schema: z.object({
+    season,
+    // 年ごとの大会の名前（ナビスコ杯、ルヴァン杯など）は持たず、この 4 つのどれかにする
+    competition: z.enum(['リーグ戦', 'リーグカップ', '天皇杯', '国際大会']),
+    // 2 ステージ制や百年構想リーグの区切りも書く（例：1st ステージ 第 3 節）
+    round: z.string().min(1),
+    date,
+    opponent: z.string().min(1),
+    venue: z.enum(['ホーム', 'アウェイ', '中立']),
+    // 正式名称。命名権の名前は試合の当時の名前
+    stadium: z.string().min(1),
+    // 延長の試合は延長を含めたスコア
+    goals_for: count,
+    goals_against: count,
+    // PK 戦で決まった試合は「PK 勝」「PK 負」にし、スコアは PK 戦の前のまま、note に PK 戦のスコアを書く
+    outcome: z.enum(['勝', '分', '敗', 'PK 勝', 'PK 負']),
+    note,
+    source_url: source,
+  }),
+});
+
 const players = defineCollection({
   loader: csv('data/players.csv', (r) => r.id),
   schema: z.object({
@@ -134,4 +158,4 @@ const transfers = defineCollection({
   }),
 });
 
-export const collections = { seasons, playoffs, playoffGames, players, numbers, transfers };
+export const collections = { seasons, playoffs, playoffGames, matches, players, numbers, transfers };
