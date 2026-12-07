@@ -30,6 +30,8 @@ export async function getStaticPaths() {
 }
 
 const { record, playoff, games, squad, moves } = Astro.props;
+// 選手も加入と退団も無い年度は、タブを出さずに戦績だけにする（ADR 0027）
+const hasPlayers = squad.length > 0 || moves.length > 0;
 ---
 
 <Base title={record.season} section="seasons" isSectionTop={false}>
@@ -37,147 +39,249 @@ const { record, playoff, games, squad, moves } = Astro.props;
   <h1>{record.season}</h1>
   {record.note && <p class="lead">{record.note}</p>}
 
-  <div class="table-wrap">
-    <table class="num">
-      <tbody>
-        <tr><th scope="row">所属</th><td>{record.competition}</td></tr>
-        <tr><th scope="row">順位</th><td class="b">{record.rank} 位</td></tr>
-        <tr><th scope="row">試合</th><td>{record.played}</td></tr>
-        <tr><th scope="row">勝・分・敗</th><td>{record.won}・{record.drawn}・{record.lost}</td></tr>
-        <tr><th scope="row">得点・失点</th><td>{record.goals_for}・{record.goals_against}</td></tr>
-        <tr><th scope="row">勝点</th><td class="b"><Points points={record.points} won={record.won} /></td></tr>
-        <tr><th scope="row">監督</th><td>{record.manager}</td></tr>
-        <tr><th scope="row">翌年</th><td><span class="tag">{record.next}</span></td></tr>
-        <tr><th scope="row">出典</th><td><a href={record.source_url} rel="noopener">リンク</a></td></tr>
-      </tbody>
-    </table>
+  {
+    hasPlayers && (
+      <div role="tablist" aria-label="ページの中身" class="tabs" hidden>
+        <button type="button" role="tab" id="tab-record" aria-controls="record" aria-selected="true">
+          戦績
+        </button>
+        <button type="button" role="tab" id="tab-players" aria-controls="players" aria-selected="false" tabindex="-1">
+          選手
+        </button>
+      </div>
+    )
+  }
+
+  <div id="record" class="panel">
+    <div class="table-wrap">
+      <table class="num">
+        <tbody>
+          <tr><th scope="row">所属</th><td>{record.competition}</td></tr>
+          <tr><th scope="row">順位</th><td class="b">{record.rank} 位</td></tr>
+          <tr><th scope="row">試合</th><td>{record.played}</td></tr>
+          <tr><th scope="row">勝・分・敗</th><td>{record.won}・{record.drawn}・{record.lost}</td></tr>
+          <tr><th scope="row">得点・失点</th><td>{record.goals_for}・{record.goals_against}</td></tr>
+          <tr><th scope="row">勝点</th><td class="b"><Points points={record.points} won={record.won} /></td></tr>
+          <tr><th scope="row">監督</th><td>{record.manager}</td></tr>
+          <tr><th scope="row">翌年</th><td><span class="tag">{record.next}</span></td></tr>
+          <tr><th scope="row">出典</th><td><a href={record.source_url} rel="noopener">リンク</a></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    {
+      playoff && (
+        <section class="playoff">
+          <div class="head">
+            <h2>昇格プレーオフ</h2>
+            <span class="result">結果：{playoff.result}</span>
+          </div>
+          <p class="small">
+            リーグ戦 {playoff.league_rank} 位で出場。{playoff.format_note}（<a href={playoff.source_url} rel="noopener">出典</a>）
+          </p>
+          <div class="table-wrap">
+            <table class="num" style="min-width: 560px">
+              <thead>
+                <tr>
+                  <th scope="col">回戦</th>
+                  <th scope="col">日付</th>
+                  <th scope="col">相手</th>
+                  <th scope="col">会場</th>
+                  <th scope="col" class="r">スコア</th>
+                  <th scope="col">勝敗</th>
+                  <th scope="col">出典</th>
+                </tr>
+              </thead>
+              <tbody>
+                {games.map((g) => (
+                  <tr>
+                    <th scope="row">{g.round}</th>
+                    <td>{g.date}</td>
+                    <td>{g.opponent}</td>
+                    <td>{g.venue}</td>
+                    <td class="r b">
+                      {g.goals_for}–{g.goals_against}
+                    </td>
+                    <td>
+                      {g.outcome}
+                      {g.note && <div class="small">{g.note}</div>}
+                    </td>
+                    <td>
+                      <a href={g.source_url} rel="noopener">
+                        リンク
+                      </a>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      )
+    }
   </div>
 
   {
-    playoff && (
-      <section class="playoff">
-        <div class="head">
-          <h2>昇格プレーオフ</h2>
-          <span class="result">結果：{playoff.result}</span>
-        </div>
-        <p class="small">
-          リーグ戦 {playoff.league_rank} 位で出場。{playoff.format_note}（<a href={playoff.source_url} rel="noopener">出典</a>）
-        </p>
-        <div class="table-wrap">
-          <table class="num" style="min-width: 560px">
-            <thead>
-              <tr>
-                <th scope="col">回戦</th>
-                <th scope="col">日付</th>
-                <th scope="col">相手</th>
-                <th scope="col">会場</th>
-                <th scope="col" class="r">スコア</th>
-                <th scope="col">勝敗</th>
-                <th scope="col">出典</th>
-              </tr>
-            </thead>
-            <tbody>
-              {games.map((g) => (
-                <tr>
-                  <th scope="row">{g.round}</th>
-                  <td>{g.date}</td>
-                  <td>{g.opponent}</td>
-                  <td>{g.venue}</td>
-                  <td class="r b">
-                    {g.goals_for}–{g.goals_against}
-                  </td>
-                  <td>
-                    {g.outcome}
-                    {g.note && <div class="small">{g.note}</div>}
-                  </td>
-                  <td>
-                    <a href={g.source_url} rel="noopener">
-                      リンク
-                    </a>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </section>
-    )
-  }
+    hasPlayers && (
+      <div id="players" class="panel">
+        {
+          squad.length > 0 && (
+            <section aria-labelledby="squad">
+              <h2 id="squad">選手</h2>
+              <div class="table-wrap">
+                <table class="num" style="min-width: 480px">
+                  <thead>
+                    <tr>
+                      <th scope="col" class="r">番号</th>
+                      <th scope="col">名前</th>
+                      <th scope="col">ポジション</th>
+                      <th scope="col">備考</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {squad.map((n) => (
+                      <tr>
+                        <td class="r b">{n.number}</td>
+                        <th scope="row">{n.player.name}</th>
+                        <td>{n.player.position}</td>
+                        <td>{n.note ?? '—'}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </section>
+          )
+        }
 
-  {
-    squad.length > 0 && (
-      <section aria-labelledby="squad">
-        <h2 id="squad">選手</h2>
-        <div class="table-wrap">
-          <table class="num" style="min-width: 480px">
-            <thead>
-              <tr>
-                <th scope="col" class="r">番号</th>
-                <th scope="col">名前</th>
-                <th scope="col">ポジション</th>
-                <th scope="col">備考</th>
-              </tr>
-            </thead>
-            <tbody>
-              {squad.map((n) => (
-                <tr>
-                  <td class="r b">{n.number}</td>
-                  <th scope="row">{n.player.name}</th>
-                  <td>{n.player.position}</td>
-                  <td>{n.note ?? '—'}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </section>
-    )
-  }
-
-  {
-    moves.length > 0 && (
-      <section aria-labelledby="moves">
-        <h2 id="moves">加入と退団</h2>
-        <p class="small">この年度が始まった月から、次の年度が始まる前の月までの加入と退団です。</p>
-        <div class="table-wrap">
-          <table class="num" style="min-width: 640px">
-            <thead>
-              <tr>
-                <th scope="col">日付</th>
-                <th scope="col">名前</th>
-                <th scope="col">加入・退団</th>
-                <th scope="col">加入元・行き先</th>
-                <th scope="col">契約</th>
-                <th scope="col">出典</th>
-              </tr>
-            </thead>
-            <tbody>
-              {moves.map((t) => (
-                <tr>
-                  <td>{t.date}</td>
-                  <th scope="row">{t.player.name}</th>
-                  <td>{t.direction}</td>
-                  <td>{t.club ?? '—'}</td>
-                  <td>
-                    {t.contract ?? '—'}
-                    {t.note && <div class="small">{t.note}</div>}
-                  </td>
-                  <td>
-                    <a href={t.source_url} rel="noopener">
-                      リンク
-                    </a>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </section>
+        {
+          moves.length > 0 && (
+            <section aria-labelledby="moves">
+              <h2 id="moves">加入と退団</h2>
+              <p class="small">この年度が始まった月から、次の年度が始まる前の月までの加入と退団です。</p>
+              <div class="table-wrap">
+                <table class="num" style="min-width: 640px">
+                  <thead>
+                    <tr>
+                      <th scope="col">日付</th>
+                      <th scope="col">名前</th>
+                      <th scope="col">加入・退団</th>
+                      <th scope="col">加入元・行き先</th>
+                      <th scope="col">契約</th>
+                      <th scope="col">出典</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {moves.map((t) => (
+                      <tr>
+                        <td>{t.date}</td>
+                        <th scope="row">{t.player.name}</th>
+                        <td>{t.direction}</td>
+                        <td>{t.club ?? '—'}</td>
+                        <td>
+                          {t.contract ?? '—'}
+                          {t.note && <div class="small">{t.note}</div>}
+                        </td>
+                        <td>
+                          <a href={t.source_url} rel="noopener">
+                            リンク
+                          </a>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </section>
+          )
+        }
+      </div>
     )
   }
 </Base>
 
+<script>
+  // 戦績と選手のタブ（ADR 0027）。JS が動くときだけタブにし、動かないときは 2 つの中身を縦に並べたままにする
+  const tablist = document.querySelector<HTMLElement>('[role="tablist"]');
+  if (tablist) {
+    const tabs = [...tablist.querySelectorAll<HTMLButtonElement>('[role="tab"]')];
+    const panelOf = (tab: HTMLButtonElement) => document.getElementById(tab.getAttribute('aria-controls')!)!;
+    // 先頭のタブ（戦績）は URL の末尾に何も付けない。ほかのタブは末尾をパネルの id にする（#players）
+    const hashOf = (tab: HTMLButtonElement) => (tab === tabs[0] ? '' : `#${tab.getAttribute('aria-controls')}`);
+    const tabOfHash = () => tabs.find((tab) => hashOf(tab) !== '' && hashOf(tab) === location.hash) ?? tabs[0];
+
+    function show(selected: HTMLButtonElement) {
+      for (const tab of tabs) {
+        const isSelected = tab === selected;
+        tab.setAttribute('aria-selected', String(isSelected));
+        tab.tabIndex = isSelected ? 0 : -1;
+        panelOf(tab).hidden = !isSelected;
+      }
+    }
+
+    // タブを切り替えるたびに履歴を 1 つ積み、ブラウザの戻るで前のタブに戻れるようにする
+    function open(tab: HTMLButtonElement) {
+      if (tab.getAttribute('aria-selected') === 'true') return;
+      show(tab);
+      history.pushState(null, '', hashOf(tab) || location.pathname + location.search);
+    }
+
+    for (const tab of tabs) {
+      const panel = panelOf(tab);
+      panel.setAttribute('role', 'tabpanel');
+      panel.setAttribute('aria-labelledby', tab.id);
+      panel.tabIndex = 0;
+      tab.addEventListener('click', () => open(tab));
+    }
+
+    // 左右の矢印でとなりのタブ、Home と End で端のタブへ移る
+    tablist.addEventListener('keydown', (event) => {
+      const current = tabs.indexOf(document.activeElement as HTMLButtonElement);
+      const target = { ArrowLeft: current - 1, ArrowRight: current + 1, Home: 0, End: tabs.length - 1 }[event.key];
+      if (current < 0 || target === undefined) return;
+      event.preventDefault();
+      const tab = tabs[(target + tabs.length) % tabs.length];
+      open(tab);
+      tab.focus();
+    });
+
+    addEventListener('popstate', () => show(tabOfHash()));
+    show(tabOfHash());
+    tablist.hidden = false;
+  }
+</script>
+
 <style>
+  .tabs {
+    display: flex;
+    gap: 4px;
+    border-bottom: 1px solid var(--line);
+  }
+  [role='tab'] {
+    font: inherit;
+    font-size: 16px;
+    font-weight: 700;
+    min-height: 44px;
+    padding: 0 20px;
+    border: 0;
+    border-bottom: 3px solid transparent;
+    background: none;
+    color: var(--muted);
+    cursor: pointer;
+  }
+  [role='tab'][aria-selected='true'] {
+    border-bottom-color: var(--yellow);
+    color: var(--text);
+  }
+  .panel {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+  }
+  .tabs[hidden],
+  .panel[hidden] {
+    display: none;
+  }
   .playoff {
     background: var(--surface);
     border: 1px solid var(--line);

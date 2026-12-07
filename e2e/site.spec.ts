@@ -1,7 +1,8 @@
-// ページの表示と、選手一覧の絞り込み（src/pages/players.astro の script）をブラウザで確かめる。
+// ページの表示と、選手一覧の絞り込み（src/pages/players.astro の script）、年度のページのタブ
+// （src/pages/seasons/[season].astro の script）をブラウザで確かめる。
 // 選手・年度・ポジションの値は data/ の CSV で変わるので、決め打ちにせず画面に出ているものから読む。
 
-import { readdirSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 
 import { expect, test } from '@playwright/test';
@@ -14,6 +15,13 @@ const PAGE_PATHS = readdirSync(DIST_DIR, { recursive: true, encoding: 'utf8' })
   .filter((file) => path.basename(file) === 'index.html')
   .map((file) => `/${path.dirname(file).split(path.sep).join('/')}/`.replace('/./', '/'))
   .sort();
+
+// 戦績と選手のタブがある年度のページ。選手のデータがある年度だけにタブが出るので、書き出した HTML から探す
+const SEASON_WITH_TABS = PAGE_PATHS.find(
+  (pagePath) =>
+    pagePath.startsWith('/seasons/') &&
+    readFileSync(path.join(DIST_DIR, pagePath, 'index.html'), 'utf8').includes('id="tab-players"'),
+);
 
 // 外の配信（Google Fonts）へ実際に通信しない。テストの結果を外の状態に左右させないため
 test.beforeEach(async ({ page, baseURL }) => {
@@ -55,9 +63,22 @@ test.describe('選手一覧の絞り込み', () => {
     return page.locator('tbody tr');
   }
 
+  test('初めは在籍した年度に最新の年度が選ばれ、その年度に在籍した選手だけが出る', async ({ page }) => {
+    const seasonSelect = page.getByLabel('在籍した年度');
+    // 先頭の「すべて」の次が、最新の年度
+    const latest = (await seasonSelect.locator('option').nth(1).textContent()) ?? '';
+
+    await expect(seasonSelect).toHaveValue(latest);
+    const visible = playerRows(page).filter({ visible: true });
+    await expect(visible.first()).toBeVisible();
+    for (const row of await visible.all()) {
+      await expect(row.locator('td').nth(1)).toContainText(latest);
+    }
+  });
+
   test('ローマ字の名前を小文字で入れると、その名前の選手だけが残る', async ({ page }) => {
-    // 表の 1 行目のローマ字（名前の下の小さい字）を、大文字小文字を変えて入れる
-    const romaji = (await playerRows(page).first().locator('th .small').textContent()) ?? '';
+    // 出ている表の 1 行目のローマ字（名前の下の小さい字）を、大文字小文字を変えて入れる
+    const romaji = (await playerRows(page).filter({ visible: true }).first().locator('th .small').textContent()) ?? '';
     await page.getByLabel('名前で探す').fill(romaji.toLowerCase());
 
     const visible = playerRows(page).filter({ visible: true });
@@ -69,8 +90,8 @@ test.describe('選手一覧の絞り込み', () => {
 
   test('在籍した年度を選ぶと、その年度に在籍した選手だけが残る', async ({ page }) => {
     const seasonSelect = page.getByLabel('在籍した年度');
-    // 先頭の「すべて」の次の、実際の年度
-    const season = (await seasonSelect.locator('option').nth(1).textContent()) ?? '';
+    // 初めに選ばれている最新の年度の、次の年度
+    const season = (await seasonSelect.locator('option').nth(2).textContent()) ?? '';
     await seasonSelect.selectOption(season);
 
     const visible = playerRows(page).filter({ visible: true });
@@ -101,5 +122,87 @@ test.describe('選手一覧の絞り込み', () => {
 
     await expect(playerRows(page).filter({ visible: true })).toHaveCount(0);
     await expect(page.getByText('条件に合う選手はいません。')).toBeVisible();
+  });
+});
+
+test.describe('選手一覧と背番号変遷（JavaScript が動かないとき）', () => {
+  test.use({ javaScriptEnabled: false });
+
+  test('選手一覧は「すべて」が選ばれたまま、全員が出る', async ({ page }) => {
+    await page.goto('/players/');
+
+    await expect(page.getByLabel('在籍した年度')).toHaveValue('');
+    await expect(page.locator('tbody tr').filter({ visible: false })).toHaveCount(0);
+  });
+});
+
+test.describe('背番号変遷', () => {
+  test('前の年度から続けて背負っている番号にも「継続」が出ない', async ({ page }) => {
+    await page.goto('/numbers/');
+
+    await expect(page.locator('tbody td')).not.toHaveCount(0);
+    await expect(page.getByText('継続', { exact: true })).toHaveCount(0);
+  });
+});
+
+test.describe('年度のページのタブ', () => {
+  test.beforeEach(() => {
+    expect(SEASON_WITH_TABS, 'タブのある年度のページが無い').toBeDefined();
+  });
+
+  test('初めは戦績のタブが選ばれ、選手のタブを押すと選手のパネルに変わり、URL の末尾が #players になる。戻ると戦績に戻る', async ({ page }) => {
+    await page.goto(SEASON_WITH_TABS!);
+    const recordTab = page.getByRole('tab', { name: '戦績' });
+    const playersTab = page.getByRole('tab', { name: '選手' });
+
+    await expect(recordTab).toHaveAttribute('aria-selected', 'true');
+    await expect(page.getByRole('tabpanel', { name: '戦績' })).toBeVisible();
+    await expect(page.locator('#players')).toBeHidden();
+
+    await playersTab.click();
+    await expect(playersTab).toHaveAttribute('aria-selected', 'true');
+    await expect(page.getByRole('tabpanel', { name: '選手' })).toBeVisible();
+    await expect(page.locator('#record')).toBeHidden();
+    expect(new URL(page.url()).hash).toBe('#players');
+
+    await page.goBack();
+    await expect(recordTab).toHaveAttribute('aria-selected', 'true');
+    await expect(page.getByRole('tabpanel', { name: '戦績' })).toBeVisible();
+    expect(new URL(page.url()).hash).toBe('');
+  });
+
+  test('#players を付けて開くと、選手のタブが選ばれて選手のパネルが出る', async ({ page }) => {
+    await page.goto(`${SEASON_WITH_TABS}#players`);
+
+    await expect(page.getByRole('tab', { name: '選手' })).toHaveAttribute('aria-selected', 'true');
+    await expect(page.getByRole('tabpanel', { name: '選手' })).toBeVisible();
+    await expect(page.locator('#record')).toBeHidden();
+  });
+
+  test('タブで右の矢印を押すと次のタブへ移って選ばれ、Home で先頭のタブに戻る', async ({ page }) => {
+    await page.goto(SEASON_WITH_TABS!);
+    const recordTab = page.getByRole('tab', { name: '戦績' });
+    const playersTab = page.getByRole('tab', { name: '選手' });
+
+    await recordTab.focus();
+    await page.keyboard.press('ArrowRight');
+    await expect(playersTab).toBeFocused();
+    await expect(playersTab).toHaveAttribute('aria-selected', 'true');
+
+    await page.keyboard.press('Home');
+    await expect(recordTab).toBeFocused();
+    await expect(recordTab).toHaveAttribute('aria-selected', 'true');
+  });
+
+  test.describe('JavaScript が動かないとき', () => {
+    test.use({ javaScriptEnabled: false });
+
+    test('タブが出ず、戦績と選手の両方の中身が出る', async ({ page }) => {
+      await page.goto(SEASON_WITH_TABS!);
+
+      await expect(page.getByRole('tab')).toHaveCount(0);
+      await expect(page.locator('#record')).toBeVisible();
+      await expect(page.locator('#players')).toBeVisible();
+    });
   });
 });
