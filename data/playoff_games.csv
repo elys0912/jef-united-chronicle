@@ -3,9 +3,9 @@ season,round,date,opponent,venue,goals_for,goals_against,outcome,note,source_url
 2025,決勝,2025-12-13,徳島ヴォルティス,ホーム,1,0,勝,,https://data.j-league.or.jp/SFMS01/search?competition_years=2025&competition_frame_ids=20&team_ids=2&home_away_select=0&tv_relay_station_name=
 2023,準決勝,2023-11-26,東京ヴェルディ,アウェイ,1,2,敗,,https://data.j-league.or.jp/SFMS01/search?competition_years=2023&competition_frame_ids=20&team_ids=2&home_away_select=0&tv_relay_station_name=
 2017,準決勝,2017-11-26,名古屋グランパス,アウェイ,2,4,敗,,https://data.j-league.or.jp/SFMS01/search?competition_years=2017&competition_frame_ids=20&team_ids=2&home_away_select=0&tv_relay_station_name=
-2014,決勝,2014-12-07,モンテディオ山形,中立,0,1,敗,,https://data.j-league.or.jp/SFMS01/search?competition_years=2014&competition_frame_ids=20&team_ids=2&home_away_select=0&tv_relay_station_name=
+2014,決勝,2014-12-07,モンテディオ山形,ホーム,0,1,敗,,https://data.j-league.or.jp/SFMS01/search?competition_years=2014&competition_frame_ids=20&team_ids=2&home_away_select=0&tv_relay_station_name=
 2013,準決勝,2013-12-01,徳島ヴォルティス,アウェイ,1,1,分,引き分けで敗退,https://data.j-league.or.jp/SFMS01/search?competition_years=2013&competition_frame_ids=20&team_ids=2&home_away_select=0&tv_relay_station_name=
 2012,準決勝,2012-11-18,横浜FC,アウェイ,4,0,勝,,https://data.j-league.or.jp/SFMS01/search?competition_years=2012&competition_frame_ids=20&team_ids=2&home_away_select=0&tv_relay_station_name=
-2012,決勝,2012-11-23,大分トリニータ,中立,0,1,敗,,https://data.j-league.or.jp/SFMS01/search?competition_years=2012&competition_frame_ids=20&team_ids=2&home_away_select=0&tv_relay_station_name=
+2012,決勝,2012-11-23,大分トリニータ,アウェイ,0,1,敗,,https://data.j-league.or.jp/SFMS01/search?competition_years=2012&competition_frame_ids=20&team_ids=2&home_away_select=0&tv_relay_station_name=
 1998,第 2 節,1998-11-22,アビスパ福岡,アウェイ,2,0,勝,,https://data.j-league.or.jp/SFMS02/?match_card_id=4393
 1998,第 3 節,1998-11-26,アビスパ福岡,ホーム,2,1,勝,,https://data.j-league.or.jp/SFMS02/?match_card_id=4395
