@@ -25,6 +25,8 @@ const rows = players.map((p) => {
   };
 });
 const seasonOptions = seasons.filter((s) => rows.some((r) => r.seasons.includes(s.season))).map((s) => s.season);
+// 初めに選ぶ年度。選手のいる最新の年度（ADR 0027）。JS が選ぶので、JS が動かないときは「すべて」のまま全員を出す
+const latestSeason = seasonOptions[0];
 const positions = ['すべて', 'GK', 'DF', 'MF', 'FW'];
 // ユース出身かどうかが 1 人も決まっていなければ、列ごと出さない
 const showYouth = rows.some((r) => r.youth !== undefined);
@@ -41,7 +43,7 @@ const showYouth = rows.some((r) => r.youth !== undefined);
     </div>
     <div class="field">
       <label for="season">在籍した年度</label>
-      <select id="season">
+      <select id="season" data-default={latestSeason}>
         <option value="">すべて</option>
         {seasonOptions.map((s) => <option>{s}</option>)}
       </select>
@@ -137,6 +139,8 @@ const showYouth = rows.some((r) => r.youth !== undefined);
       apply();
     });
   }
+  season.value = season.dataset.default ?? '';
+  apply();
 </script>
 
 <style>
