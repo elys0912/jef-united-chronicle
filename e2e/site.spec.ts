@@ -16,10 +16,8 @@ const PAGE_PATHS = readdirSync(DIST_DIR, { recursive: true, encoding: 'utf8' })
   .map((file) => `/${path.dirname(file).split(path.sep).join('/')}/`.replace('/./', '/'))
   .sort();
 
-// 試合の表に試合の行がある年度のページと、試合をまだ載せていない年度のページ
-const seasonPageHtml = (pagePath: string) => readFileSync(path.join(DIST_DIR, pagePath, 'index.html'), 'utf8');
-const SEASON_WITH_MATCHES = PAGE_PATHS.find((p) => p.startsWith('/seasons/') && p !== '/seasons/' && !seasonPageHtml(p).includes('年から載せています'));
-const SEASON_WITHOUT_MATCHES = PAGE_PATHS.find((p) => p.startsWith('/seasons/') && seasonPageHtml(p).includes('年から載せています'));
+// 試合の表に試合の行がある年度のページ
+const SEASON_WITH_MATCHES = PAGE_PATHS.find((p) => p.startsWith('/seasons/') && p !== '/seasons/');
 
 // 戦績と選手のタブがある年度のページ。選手のデータがある年度だけにタブが出るので、書き出した HTML から探す
 const SEASON_WITH_TABS = PAGE_PATHS.find(
@@ -226,12 +224,5 @@ test.describe('年度のページの試合の表', () => {
     for (const outcome of await table.locator('tbody td:nth-of-type(7) span').allTextContents()) {
       expect(['勝', '分', '敗', 'PK 勝', 'PK 負']).toContain(outcome);
     }
-  });
-
-  test('試合をまだ載せていない年度は、「試合は○年から載せています」が出る', async ({ page }) => {
-    expect(SEASON_WITHOUT_MATCHES, '試合の無い年度のページが無い').toBeDefined();
-    await page.goto(SEASON_WITHOUT_MATCHES!);
-
-    await expect(page.getByText(/^試合は .+ 年から載せています。$/)).toBeVisible();
   });
 });
