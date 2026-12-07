@@ -1,0 +1,23 @@
+season,competition,round,date,opponent,venue,stadium,goals_for,goals_against,outcome,note,source_url
+2026-27,リーグ戦,第 1 節,2026-08-08,サンフレッチェ広島,アウェイ,エディオンピースウイング広島,0,3,敗,,https://data.j-league.or.jp/SFMS02/?match_card_id=34524
+2026-27,リーグ戦,第 2 節,2026-08-15,ＦＣ町田ゼルビア,ホーム,フクダ電子アリーナ,0,4,敗,,https://data.j-league.or.jp/SFMS02/?match_card_id=34533
+2026-27,リーグ戦,第 3 節,2026-08-21,ＦＣ東京,アウェイ,ＭＵＦＧスタジアム,0,2,敗,,https://data.j-league.or.jp/SFMS02/?match_card_id=34538
+2026-27,天皇杯,2 回戦,2026-08-26,アスルクラロ沼津,ホーム,フクダ電子アリーナ,1,1,PK 勝,延長、PK 8-7,https://www.jfa.jp/match/emperorscup_2026/match_page/m36.html
+2026-27,リーグ戦,第 4 節,2026-08-29,川崎フロンターレ,アウェイ,Ｕｖａｎｃｅとどろきスタジアム ｂｙ Ｆｕｊｉｔｓｕ,2,4,敗,,https://data.j-league.or.jp/SFMS02/?match_card_id=34553
+2026-27,リーグ戦,第 5 節,2026-09-02,ファジアーノ岡山,ホーム,フクダ電子アリーナ,1,2,敗,,https://data.j-league.or.jp/SFMS02/?match_card_id=34558
+2026-27,リーグ戦,第 6 節,2026-09-06,ガンバ大阪,ホーム,フクダ電子アリーナ,2,0,勝,,https://data.j-league.or.jp/SFMS02/?match_card_id=34569
+2026-27,リーグカップ,1st ラウンド 1 回戦,2026-09-09,カマタマーレ讃岐,アウェイ,四国化成ＭＥＧＬＩＯスタジアム,2,0,勝,,https://data.j-league.or.jp/SFMS02/?match_card_id=33722
+2026-27,リーグ戦,第 7 節,2026-09-13,東京ヴェルディ,アウェイ,味の素スタジアム,1,1,分,,https://data.j-league.or.jp/SFMS02/?match_card_id=34583
+2026-27,リーグ戦,第 8 節,2026-09-19,清水エスパルス,アウェイ,ＩＡＩスタジアム日本平,1,2,敗,,https://data.j-league.or.jp/SFMS02/?match_card_id=34588
+2026-27,リーグカップ,1st ラウンド 2 回戦,2026-09-29,ジュビロ磐田,アウェイ,ヤマハスタジアム（磐田）,2,4,敗,,https://data.j-league.or.jp/SFMS02/?match_card_id=33736
+2026-27,天皇杯,3 回戦,2026-10-07,ファジアーノ岡山,アウェイ,フクダ電子アリーナ,0,1,敗,公式記録のホームは岡山,https://www.jfa.jp/match/emperorscup_2026/match_page/m62.html
+2026-27,リーグ戦,第 9 節,2026-10-11,Ｖ・ファーレン長崎,ホーム,フクダ電子アリーナ,1,1,分,,https://data.j-league.or.jp/SFMS02/?match_card_id=34601
+2026-27,リーグ戦,第 10 節,2026-10-17,横浜Ｆ・マリノス,ホーム,フクダ電子アリーナ,0,0,分,,https://data.j-league.or.jp/SFMS02/?match_card_id=34607
+2026-27,リーグ戦,第 11 節,2026-10-21,浦和レッズ,アウェイ,埼玉スタジアム２００２,2,3,敗,,https://data.j-league.or.jp/SFMS02/?match_card_id=34626
+2026-27,リーグ戦,第 12 節,2026-10-25,セレッソ大阪,アウェイ,YANMAR HANASAKA STADIUM,2,2,分,,https://data.j-league.or.jp/SFMS02/?match_card_id=34632
+2026-27,リーグ戦,第 13 節,2026-11-01,アビスパ福岡,ホーム,フクダ電子アリーナ,3,0,勝,,https://data.j-league.or.jp/SFMS02/?match_card_id=34640
+2026-27,リーグ戦,第 14 節,2026-11-08,水戸ホーリーホック,ホーム,フクダ電子アリーナ,1,0,勝,,https://data.j-league.or.jp/SFMS02/?match_card_id=34655
+2026-27,リーグ戦,第 15 節,2026-11-20,柏レイソル,アウェイ,三協フロンテア柏スタジアム,1,0,勝,,https://data.j-league.or.jp/SFMS02/?match_card_id=34896
+2026-27,リーグ戦,第 16 節,2026-11-25,名古屋グランパス,ホーム,フクダ電子アリーナ,1,2,敗,,https://data.j-league.or.jp/SFMS02/?match_card_id=34667
+2026-27,リーグ戦,第 17 節,2026-11-28,ヴィッセル神戸,アウェイ,ノエビアスタジアム神戸,1,3,敗,,https://data.j-league.or.jp/SFMS02/?match_card_id=34685
+2026-27,リーグ戦,第 18 節,2026-12-05,鹿島アントラーズ,ホーム,フクダ電子アリーナ,3,2,勝,,https://data.j-league.or.jp/SFMS02/?match_card_id=34687

@@ -10,6 +10,7 @@ export async function loadAll() {
   const seasons = (await getCollection('seasons')).map((e) => e.data);
   const playoffs = (await getCollection('playoffs')).map((e) => e.data);
   const playoffGames = (await getCollection('playoffGames')).map((e) => e.data);
+  const matches = (await getCollection('matches')).map((e) => e.data);
   const players = (await getCollection('players')).map((e) => e.data);
   const numbers = (await getCollection('numbers')).map((e) => e.data);
   const transfers = (await getCollection('transfers')).map((e) => e.data);
@@ -21,6 +22,7 @@ export async function loadAll() {
     ...seasons.filter((_, i) => slugs.indexOf(slugs[i]) !== i).map((s) => `seasons.csv：年度 ${s.season} のページの URL（/seasons/${seasonSlug(s.season)}/）が重なる`),
     ...playoffs.filter((p) => !seasonIds.has(p.season)).map((p) => `playoffs.csv：年度 ${p.season} が seasons.csv に無い`),
     ...playoffGames.filter((g) => !playoffs.some((p) => p.season === g.season)).map((g) => `playoff_games.csv：年度 ${g.season} が playoffs.csv に無い`),
+    ...matches.filter((m) => !seasonIds.has(m.season)).map((m) => `matches.csv：年度 ${m.season} が seasons.csv に無い`),
     ...numbers.filter((n) => !seasonIds.has(n.season)).map((n) => `numbers.csv：年度 ${n.season} が seasons.csv に無い`),
     ...numbers.filter((n) => !playerIds.has(n.player_id)).map((n) => `numbers.csv：選手 ${n.player_id} が players.csv に無い`),
     ...transfers.filter((t) => !playerIds.has(t.player_id)).map((t) => `transfers.csv：選手 ${t.player_id} が players.csv に無い`),
@@ -39,5 +41,5 @@ export async function loadAll() {
   const reversed = dated.findIndex((t, i) => i > 0 && t.date! < dated[i - 1].date!);
   if (reversed > 0) throw new Error(`transfers.csv：${dated[reversed].player_id} の ${dated[reversed].date} の行が、前の行より古い`);
 
-  return { seasons, playoffs, playoffGames, players, numbers, transfers };
+  return { seasons, playoffs, playoffGames, matches, players, numbers, transfers };
 }
