@@ -42,17 +42,17 @@ const hasPlayers = squad.length > 0 || moves.length > 0;
   {
     hasPlayers && (
       <div role="tablist" aria-label="ページの中身" class="tabs" hidden>
-        <button type="button" role="tab" id="tab-record" aria-controls="record" aria-selected="true">
+        <button type="button" role="tab" id="tab-record" aria-controls="record-panel" aria-selected="true">
           戦績
         </button>
-        <button type="button" role="tab" id="tab-players" aria-controls="players" aria-selected="false" tabindex="-1">
+        <button type="button" role="tab" id="tab-players" aria-controls="players-panel" data-hash="#players" aria-selected="false" tabindex="-1">
           選手
         </button>
       </div>
     )
   }
 
-  <div id="record" class="panel">
+  <div id="record-panel" class="panel">
     <div class="table-wrap">
       <table class="num">
         <tbody>
@@ -123,7 +123,7 @@ const hasPlayers = squad.length > 0 || moves.length > 0;
 
   {
     hasPlayers && (
-      <div id="players" class="panel">
+      <div id="players-panel" class="panel">
         {
           squad.length > 0 && (
             <section aria-labelledby="squad">
@@ -206,8 +206,9 @@ const hasPlayers = squad.length > 0 || moves.length > 0;
   if (tablist) {
     const tabs = [...tablist.querySelectorAll<HTMLButtonElement>('[role="tab"]')];
     const panelOf = (tab: HTMLButtonElement) => document.getElementById(tab.getAttribute('aria-controls')!)!;
-    // 先頭のタブ（戦績）は URL の末尾に何も付けない。ほかのタブは末尾をパネルの id にする（#players）
-    const hashOf = (tab: HTMLButtonElement) => (tab === tabs[0] ? '' : `#${tab.getAttribute('aria-controls')}`);
+    // 先頭のタブ（戦績）は URL の末尾に何も付けない。選手のタブは data-hash の #players を付ける。
+    // #players と同じ id の要素を置かないので、#players 付きで開いても戻る・進むでも、ブラウザがその位置へスクロールしない
+    const hashOf = (tab: HTMLButtonElement) => tab.dataset.hash ?? '';
     const tabOfHash = () => tabs.find((tab) => hashOf(tab) !== '' && hashOf(tab) === location.hash) ?? tabs[0];
 
     function show(selected: HTMLButtonElement) {

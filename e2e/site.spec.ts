@@ -157,12 +157,12 @@ test.describe('年度のページのタブ', () => {
 
     await expect(recordTab).toHaveAttribute('aria-selected', 'true');
     await expect(page.getByRole('tabpanel', { name: '戦績' })).toBeVisible();
-    await expect(page.locator('#players')).toBeHidden();
+    await expect(page.locator('#players-panel')).toBeHidden();
 
     await playersTab.click();
     await expect(playersTab).toHaveAttribute('aria-selected', 'true');
     await expect(page.getByRole('tabpanel', { name: '選手' })).toBeVisible();
-    await expect(page.locator('#record')).toBeHidden();
+    await expect(page.locator('#record-panel')).toBeHidden();
     expect(new URL(page.url()).hash).toBe('#players');
 
     await page.goBack();
@@ -171,12 +171,14 @@ test.describe('年度のページのタブ', () => {
     expect(new URL(page.url()).hash).toBe('');
   });
 
-  test('#players を付けて開くと、選手のタブが選ばれて選手のパネルが出る', async ({ page }) => {
+  test('#players を付けて開くと、選手のタブが選ばれて選手のパネルが出て、ページは先頭のまま', async ({ page }) => {
     await page.goto(`${SEASON_WITH_TABS}#players`);
 
     await expect(page.getByRole('tab', { name: '選手' })).toHaveAttribute('aria-selected', 'true');
     await expect(page.getByRole('tabpanel', { name: '選手' })).toBeVisible();
-    await expect(page.locator('#record')).toBeHidden();
+    await expect(page.locator('#record-panel')).toBeHidden();
+    // ブラウザが #players の位置へスクロールして、タブが画面の上に隠れていないこと
+    expect(await page.evaluate(() => window.scrollY)).toBe(0);
   });
 
   test('タブで右の矢印を押すと次のタブへ移って選ばれ、Home で先頭のタブに戻る', async ({ page }) => {
@@ -201,8 +203,8 @@ test.describe('年度のページのタブ', () => {
       await page.goto(SEASON_WITH_TABS!);
 
       await expect(page.getByRole('tab')).toHaveCount(0);
-      await expect(page.locator('#record')).toBeVisible();
-      await expect(page.locator('#players')).toBeVisible();
+      await expect(page.locator('#record-panel')).toBeVisible();
+      await expect(page.locator('#players-panel')).toBeVisible();
     });
   });
 });
