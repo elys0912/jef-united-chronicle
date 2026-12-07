@@ -135,7 +135,7 @@ const hasPlayers = squad.length > 0 || moves.length > 0;
             <span class="result">結果：{playoff.result}</span>
           </div>
           <p class="small">
-            リーグ戦 {playoff.league_rank} 位で出場。{playoff.format_note}（<a href={playoff.source_url} rel="noopener">出典</a>）
+            {playoff.league_rank !== undefined && `リーグ戦 ${playoff.league_rank} 位で出場。`}{playoff.format_note}（<a href={playoff.source_url} rel="noopener">出典</a>）
           </p>
         </section>
       )

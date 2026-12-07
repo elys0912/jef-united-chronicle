@@ -5,4 +5,4 @@ season,name,league_rank,result,format_note,source_url
 2014,昇格プレーオフ,3,敗退,J2 の 3〜6 位の 4 チームで争う。この年の準決勝は 1 試合だけで、千葉は決勝から出場,https://data.j-league.or.jp/SFMS01/search?competition_years=2014&competition_frame_ids=20&team_ids=2&home_away_select=0&tv_relay_station_name=
 2013,昇格プレーオフ,5,敗退,J2 の 3〜6 位の 4 チームで争い、準決勝と決勝を 1 試合ずつ戦う,https://data.j-league.or.jp/SFMS01/search?competition_years=2013&competition_frame_ids=20&team_ids=2&home_away_select=0&tv_relay_station_name=
 2012,昇格プレーオフ,5,敗退,J2 の 3〜6 位の 4 チームで争い、準決勝と決勝を 1 試合ずつ戦う,https://data.j-league.or.jp/SFMS01/search?competition_years=2012&competition_frame_ids=20&team_ids=2&home_away_select=0&tv_relay_station_name=
-1998,J1 参入決定戦,16,残留,Jリーグの 1997・1998 年の順位から出した順位ポイントの下位 4 チームと、JFL の 1 チームで J1 の 3 枠を争う。千葉は順位ポイント 15 位で、福岡とホームとアウェイで 1 試合ずつ戦い、2 試合の勝点の多いほうが J1 に入る,https://ja.wikipedia.org/wiki/J1%E5%8F%82%E5%85%A5%E6%B1%BA%E5%AE%9A%E6%88%A6
+1998,J1 参入決定戦,,残留,Jリーグの 1997・1998 年の順位から出した順位ポイントの下位 4 チームと、JFL の 1 チームで J1 の 3 枠を争う。千葉は順位ポイント 15 位で、福岡とホームとアウェイで 1 試合ずつ戦い、2 試合の勝点の多いほうが J1 に入る,https://ja.wikipedia.org/wiki/J1%E5%8F%82%E5%85%A5%E6%B1%BA%E5%AE%9A%E6%88%A6

@@ -68,7 +68,11 @@ const playoffs = defineCollection({
     season,
     // 昇格プレーオフのほか、1998 年の J1 参入決定戦も入れる（ADR 0030）
     name: z.enum(['昇格プレーオフ', 'J1 参入決定戦']),
-    league_rank: count,
+    // 出場の条件がリーグ戦の順位でない大会（1998 年の J1 参入決定戦）は空にする（ADR 0032）
+    league_rank: z
+      .string()
+      .regex(/^\d*$/, '0 以上の整数で書くか、空にする')
+      .transform((s) => (s === '' ? undefined : Number(s))),
     result: z.enum(['昇格', '敗退', '残留']),
     format_note: z.string().min(1),
     source_url: source,
