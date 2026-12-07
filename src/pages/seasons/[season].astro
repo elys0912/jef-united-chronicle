@@ -1,5 +1,5 @@
 ---
-// 年度ごとのページ。seasons.csv の 1 行から 1 ページを作り、その年度の試合と、昇格プレーオフがあればその結果も並べる。
+// 年度ごとのページ。seasons.csv の 1 行から 1 ページを作り、その年度の試合と、昇格プレーオフや入れ替え戦があればその結果も並べる。
 // 選手（背番号の行がある年度だけ）と、その年度の加入と退団も出す（ADR 0023）
 import Base from '../../layouts/Base.astro';
 import Points from '../../components/Points.astro';
@@ -15,17 +15,18 @@ export async function getStaticPaths() {
     const next = seasons[i - 1];
     // 日付が空の行（ADR 0024）は、どの年度か決まらないので出さない
     const inPeriod = (date: string | undefined) => !!date && date.slice(0, 7) >= s.start && (!next || date.slice(0, 7) < next.start);
+    const playoff = playoffs.find((p) => p.season === s.season);
     return {
       params: { season: seasonSlug(s.season) },
       props: {
         record: s,
-        playoff: playoffs.find((p) => p.season === s.season),
-        // 試合の表と昇格プレーオフの試合を、日付の順に 1 つの表にする（ADR 0028）
+        playoff,
+        // 試合の表と昇格プレーオフ・入れ替え戦の試合を、日付の順に 1 つの表にする（ADR 0028・0030）
         games: [
           ...matches.filter((m) => m.season === s.season),
           ...playoffGames
             .filter((g) => g.season === s.season)
-            .map((g) => ({ ...g, competition: '昇格プレーオフ', stadium: undefined })),
+            .map((g) => ({ ...g, competition: playoff!.name, stadium: undefined })),
         ].sort((a, b) => a.date.localeCompare(b.date)),
         hasMatches: matches.some((m) => m.season === s.season),
         matchesFrom,
@@ -135,7 +136,7 @@ const hasPlayers = squad.length > 0 || moves.length > 0;
       playoff && (
         <section class="playoff">
           <div class="head">
-            <h2>昇格プレーオフ</h2>
+            <h2>{playoff.name}</h2>
             <span class="result">結果：{playoff.result}</span>
           </div>
           <p class="small">
