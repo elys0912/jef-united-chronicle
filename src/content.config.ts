@@ -4,7 +4,7 @@ import type { Loader } from 'astro/loaders';
 import { z } from 'astro/zod';
 import { parse } from 'csv-parse/sync';
 
-// CSV の 1 行を 1 件にする。id は行の中身から作り、重なったらビルドを止める。
+// CSV の 1 行を 1 件にする。id は行の中身（得点の表は行の番号も）から作り、重なったらビルドを止める。
 // Astro の file ローダーは parser の例外をログに出すだけでビルドを続けるので、自前で読む
 function csv(fileName: string, idOf: (row: Record<string, string>, i: number) => string): Loader {
   return {
