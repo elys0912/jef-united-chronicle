@@ -14,9 +14,18 @@ export async function loadAll() {
   const players = (await getCollection('players')).map((e) => e.data);
   const numbers = (await getCollection('numbers')).map((e) => e.data);
   const transfers = (await getCollection('transfers')).map((e) => e.data);
+  // 得点と交代はページに出さず、つながりと数を確かめるだけ（ADR 0035）
+  const matchGoals = (await getCollection('matchGoals')).map((e) => e.data);
+  const matchSubs = (await getCollection('matchSubs')).map((e) => e.data);
 
   const seasonIds = new Set(seasons.map((s) => s.season));
   const playerIds = new Set(players.map((p) => p.id));
+  const matchKey = (m: { season: string; competition: string; round: string }) => `${m.season}/${m.competition}/${m.round}`;
+  const matchKeys = new Set(matches.map(matchKey));
+  // 得点か交代の行がある試合は、得点の行の数を試合の表のスコアと突き合わせる。延長の得点は数に入り、PK 戦の得点は入らない
+  const recorded = new Set([...matchGoals, ...matchSubs].map(matchKey));
+  const goalCount = (m: (typeof matches)[number], side: '千葉' | '相手') =>
+    matchGoals.filter((g) => matchKey(g) === matchKey(m) && g.side === side).length;
   const slugs = seasons.map((s) => seasonSlug(s.season));
   const broken = [
     ...seasons.filter((_, i) => slugs.indexOf(slugs[i]) !== i).map((s) => `seasons.csv：年度 ${s.season} のページの URL（/seasons/${seasonSlug(s.season)}/）が重なる`),
@@ -26,6 +35,17 @@ export async function loadAll() {
     ...numbers.filter((n) => !seasonIds.has(n.season)).map((n) => `numbers.csv：年度 ${n.season} が seasons.csv に無い`),
     ...numbers.filter((n) => !playerIds.has(n.player_id)).map((n) => `numbers.csv：選手 ${n.player_id} が players.csv に無い`),
     ...transfers.filter((t) => !playerIds.has(t.player_id)).map((t) => `transfers.csv：選手 ${t.player_id} が players.csv に無い`),
+    ...matchGoals.filter((g) => !matchKeys.has(matchKey(g))).map((g) => `match_goals.csv：試合 ${matchKey(g)} が matches.csv に無い`),
+    ...matchGoals.filter((g) => g.player_id !== '' && !playerIds.has(g.player_id)).map((g) => `match_goals.csv：選手 ${g.player_id} が players.csv に無い`),
+    ...matchSubs.filter((s) => !matchKeys.has(matchKey(s))).map((s) => `match_subs.csv：試合 ${matchKey(s)} が matches.csv に無い`),
+    ...matchSubs
+      .flatMap((s) => [s.out_id, s.in_id])
+      .filter((id) => !playerIds.has(id))
+      .map((id) => `match_subs.csv：選手 ${id} が players.csv に無い`),
+    ...matches
+      .filter((m) => recorded.has(matchKey(m)))
+      .filter((m) => goalCount(m, '千葉') !== m.goals_for || goalCount(m, '相手') !== m.goals_against)
+      .map((m) => `match_goals.csv：試合 ${matchKey(m)} の得点の行が ${goalCount(m, '千葉')}-${goalCount(m, '相手')} で、matches.csv の ${m.goals_for}-${m.goals_against} と合わない`),
   ];
   if (broken.length > 0) throw new Error(`表のつながりが切れている：\n${broken.join('\n')}`);
 
