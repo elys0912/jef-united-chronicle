@@ -119,8 +119,9 @@ const matches = defineCollection({
   }),
 });
 
-// 試合ごとの得点と千葉の交代。ページには出さずに持つ（ADR 0035）。試合は season・competition・round で matches.csv の行を指す
-const competition = z.enum(['リーグ戦', 'リーグカップ', '天皇杯', '国際大会']);
+// 試合ごとの得点と千葉の交代。ページには出さずに持つ（ADR 0037）。試合は season・competition・round で、
+// matches.csv の行か、昇格プレーオフの表の試合（competition は playoffs.csv の name）を指す
+const competition = z.enum(['リーグ戦', 'リーグカップ', '天皇杯', '国際大会', '昇格プレーオフ', 'J1 参入決定戦']);
 // 時間は minute と added の 2 列。前半のロスタイムの 45+2 分は minute=45、added=2。延長は 105、120 などをそのまま書く
 const added = z
   .string()
