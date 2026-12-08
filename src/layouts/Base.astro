@@ -12,6 +12,8 @@ const nav = [
   { key: 'seasons', href: '/seasons/', label: '年度' },
   { key: 'players', href: '/players/', label: '選手' },
   { key: 'numbers', href: '/numbers/', label: '背番号' },
+  // ポートフォリオのサイトの座席表（ADR 0036）
+  { key: 'seatmap', href: 'https://elysdev.net/stadium/fukuari/', label: '座席表' },
 ] as const;
 ---
 
@@ -35,10 +37,14 @@ const nav = [
           <span class="brand-name">{siteName}</span>
           <span class="brand-sub">サポーターがまとめた非公式の記録</span>
         </a>
-        <nav aria-label="サイト内">
+        <nav aria-label="メニュー">
           {
             nav.map((n) => (
-              <a href={n.href} aria-current={n.key === section ? (isSectionTop ? 'page' : 'true') : undefined}>
+              <a
+                href={n.href}
+                rel={n.href.startsWith('https://') ? 'noopener' : undefined}
+                aria-current={n.key === section ? (isSectionTop ? 'page' : 'true') : undefined}
+              >
                 {n.label}
               </a>
             ))
