@@ -43,6 +43,7 @@ const entries = [
             <div class="value num"><Points points={latest.points} won={latest.won} /></div>
           </div>
         </div>
+        {latest.note && <p class="small">{latest.note}</p>}
         <a href="/seasons/" class="back">年度別記録を見る →</a>
       </section>
     )
