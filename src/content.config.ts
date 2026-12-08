@@ -119,6 +119,50 @@ const matches = defineCollection({
   }),
 });
 
+// 試合ごとの得点と千葉の交代。ページには出さずに持つ（ADR 0035）。試合は season・competition・round で matches.csv の行を指す
+const competition = z.enum(['リーグ戦', 'リーグカップ', '天皇杯', '国際大会']);
+// 時間は minute と added の 2 列。前半のロスタイムの 45+2 分は minute=45、added=2。延長は 105、120 などをそのまま書く
+const added = z
+  .string()
+  .regex(/^\d*$/, '0 以上の整数で書くか、空にする')
+  .transform((s) => (s === '' ? undefined : Number(s)));
+
+// 1 行 1 得点。PK 戦の得点は入れない。相手の得点者は持たない。オウンゴールは得点の入ったほうの side に書き、選手は持たない
+const matchGoals = defineCollection({
+  loader: csv(
+    'data/match_goals.csv',
+    (r) => `${r.season}/${r.competition}/${r.round}/${r.minute}+${r.added}/${r.side}/${r.player_id}${r.own_goal}`,
+  ),
+  schema: z
+    .object({
+      season,
+      competition,
+      round: z.string().min(1),
+      minute: count,
+      added,
+      side: z.enum(['千葉', '相手']),
+      player_id: z.string(),
+      own_goal: z.enum(['OG', '']).transform((s) => s === 'OG'),
+    })
+    .refine((g) => (g.side === '千葉' && !g.own_goal) === (g.player_id !== ''), {
+      message: '千葉の得点（オウンゴールを除く）だけ player_id を書き、ほかは空にする',
+    }),
+});
+
+// 1 行 1 交代。千葉の交代だけを持つ
+const matchSubs = defineCollection({
+  loader: csv('data/match_subs.csv', (r) => `${r.season}/${r.competition}/${r.round}/${r.out_id}`),
+  schema: z.object({
+    season,
+    competition,
+    round: z.string().min(1),
+    minute: count,
+    added,
+    out_id: z.string().min(1),
+    in_id: z.string().min(1),
+  }),
+});
+
 const players = defineCollection({
   loader: csv('data/players.csv', (r) => r.id),
   schema: z.object({
@@ -164,4 +208,4 @@ const transfers = defineCollection({
   }),
 });
 
-export const collections = { seasons, playoffs, playoffGames, matches, players, numbers, transfers };
+export const collections = { seasons, playoffs, playoffGames, matches, matchGoals, matchSubs, players, numbers, transfers };
