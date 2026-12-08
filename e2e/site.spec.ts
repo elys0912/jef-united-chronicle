@@ -44,7 +44,7 @@ test.describe('ページの表示', () => {
 
       expect(response?.status()).toBe(200);
       await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
-      await expect(page.getByRole('navigation', { name: 'サイト内' })).toBeVisible();
+      await expect(page.getByRole('navigation', { name: 'メニュー' })).toBeVisible();
       expect(errors).toEqual([]);
     });
   }
