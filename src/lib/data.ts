@@ -21,9 +21,13 @@ export async function loadAll() {
   const seasonIds = new Set(seasons.map((s) => s.season));
   const playerIds = new Set(players.map((p) => p.id));
   const matchKey = (m: { season: string; competition: string; round: string }) => `${m.season}/${m.competition}/${m.round}`;
-  // 得点と交代が指す試合。試合の表と、昇格プレーオフの表の試合（大会の名前はその年度の playoffs.csv の name）
+  // 全公式戦の試合。試合の表と、昇格プレーオフの表の試合（大会の名前はその年度の playoffs.csv の name、スタジアムは持たない）。
+  // 得点と交代が指す試合で、年度のページの試合の表にもなる（ADR 0030）
   const playoffName = new Map(playoffs.map((p) => [p.season, p.name]));
-  const games = [...matches, ...playoffGames.map((g) => ({ ...g, competition: playoffName.get(g.season) ?? '' }))];
+  const games = [
+    ...matches,
+    ...playoffGames.map((g) => ({ ...g, competition: playoffName.get(g.season) ?? '', stadium: undefined })),
+  ];
   const matchKeys = new Set(games.map(matchKey));
   // 得点か交代の行がある試合は、得点の行の数を試合のスコアと突き合わせる。延長の得点は数に入り、PK 戦の得点は入らない
   const recorded = new Set([...matchGoals, ...matchSubs].map(matchKey));
@@ -56,7 +60,6 @@ export async function loadAll() {
   seasons.sort((a, b) => b.start.localeCompare(a.start));
   const order = (season: string) => seasons.findIndex((s) => s.season === season);
   playoffs.sort((a, b) => order(a.season) - order(b.season));
-  playoffGames.sort((a, b) => a.date.localeCompare(b.date));
   players.sort((a, b) => a.name_en.localeCompare(b.name_en));
   // 移籍は日付が空の行があるので、日付でなく CSV の行の順（古い順に書く）で並べる。日付のある行の順が逆になっていたら止める
   transfers.sort((a, b) => a.row - b.row);
@@ -64,5 +67,5 @@ export async function loadAll() {
   const reversed = dated.findIndex((t, i) => i > 0 && t.date! < dated[i - 1].date!);
   if (reversed > 0) throw new Error(`transfers.csv：${dated[reversed].player_id} の ${dated[reversed].date} の行が、前の行より古い`);
 
-  return { seasons, playoffs, playoffGames, matches, players, numbers, transfers };
+  return { seasons, playoffs, games, players, numbers, transfers };
 }
