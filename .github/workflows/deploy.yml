@@ -31,6 +31,8 @@ jobs:
           name: dist
           path: dist
           retention-days: 1
+          # 既定では . で始まるファイルを外す。.well-known/security.txt を配るために入れる
+          include-hidden-files: true
 
   # 依存のコード（npm ci のスクリプト、ビルド）は id-token を持たない build で動かし、ここでは動かさない
   publish:
