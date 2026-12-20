@@ -6,7 +6,7 @@ import Points from '../../components/Points.astro';
 import { loadAll, seasonSlug } from '../../lib/data';
 
 export async function getStaticPaths() {
-  const { seasons, playoffs, playoffGames, matches, players, numbers, transfers } = await loadAll();
+  const { seasons, playoffs, games, players, numbers, transfers } = await loadAll();
   const playerOf = new Map(players.map((p) => [p.id, p]));
   return seasons.map((s, i) => {
     // 加入と退団は、この年度の始まりの月から、次の年度の始まりの月の前まで。seasons は新しい年度が先なので、次の年度は 1 つ前
@@ -20,12 +20,7 @@ export async function getStaticPaths() {
         record: s,
         playoff,
         // 試合の表と昇格プレーオフ・入れ替え戦の試合を、日付の順に 1 つの表にする（ADR 0028・0030）
-        games: [
-          ...matches.filter((m) => m.season === s.season),
-          ...playoffGames
-            .filter((g) => g.season === s.season)
-            .map((g) => ({ ...g, competition: playoff!.name, stadium: undefined })),
-        ].sort((a, b) => a.date.localeCompare(b.date)),
+        games: games.filter((g) => g.season === s.season).sort((a, b) => a.date.localeCompare(b.date)),
         squad: numbers
           .filter((n) => n.season === s.season)
           .sort((a, b) => a.number - b.number)

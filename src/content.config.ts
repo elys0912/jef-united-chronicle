@@ -28,11 +28,19 @@ function csv(fileName: string, idOf: (row: Record<string, string>, i: number) =>
 }
 
 const count = z.string().regex(/^\d+$/, '0 以上の整数で書く').transform(Number);
+const optionalCount = z
+  .string()
+  .regex(/^\d*$/, '0 以上の整数で書くか、空にする')
+  .transform((s) => (s === '' ? undefined : Number(s)));
 // 春秋制の年は「2025」、秋春制は「2026-27」、特別な大会は「2026 百年構想リーグ」
 const season = z.string().regex(/^\d{4}(-\d{2}| .+)?$/, '「2025」「2026-27」「2026 大会名」のどれかの形で書く');
 const date = z.iso.date();
 const source = z.url({ protocol: /^https$/ });
 const note = z.string().optional().transform((s) => s || undefined);
+// 試合の表の大会。年ごとの大会の名前（ナビスコ杯、ルヴァン杯など）は持たず、この 4 つのどれかにする
+const matchCompetition = z.enum(['リーグ戦', 'リーグカップ', '天皇杯', '国際大会']);
+// 昇格プレーオフの表の大会。昇格プレーオフのほか、1998 年の J1 参入決定戦も入れる（ADR 0030）
+const playoffName = z.enum(['昇格プレーオフ', 'J1 参入決定戦']);
 
 const seasons = defineCollection({
   loader: csv('data/seasons.csv', (r) => r.season),
@@ -50,10 +58,7 @@ const seasons = defineCollection({
       goals_for: count,
       goals_against: count,
       // 公式の勝点が無い年（1993・1994 年。勝ち数で順位を決めていた）は空にする（ADR 0016）
-      points: z
-        .string()
-        .regex(/^\d*$/, '0 以上の整数で書くか、空にする')
-        .transform((s) => (s === '' ? undefined : Number(s))),
+      points: optionalCount,
       manager: z.string().min(1),
       next: z.enum(['昇格', '残留', '降格', '昇降格なし', '未確定']),
       note,
@@ -66,13 +71,9 @@ const playoffs = defineCollection({
   loader: csv('data/playoffs.csv', (r) => r.season),
   schema: z.object({
     season,
-    // 昇格プレーオフのほか、1998 年の J1 参入決定戦も入れる（ADR 0030）
-    name: z.enum(['昇格プレーオフ', 'J1 参入決定戦']),
+    name: playoffName,
     // 出場の条件がリーグ戦の順位でない大会（1998 年の J1 参入決定戦）は空にする（ADR 0032）
-    league_rank: z
-      .string()
-      .regex(/^\d*$/, '0 以上の整数で書くか、空にする')
-      .transform((s) => (s === '' ? undefined : Number(s))),
+    league_rank: optionalCount,
     result: z.enum(['昇格', '敗退', '残留']),
     format_note: z.string().min(1),
     source_url: source,
@@ -100,8 +101,7 @@ const matches = defineCollection({
   loader: csv('data/matches.csv', (r) => `${r.season}/${r.competition}/${r.round}`),
   schema: z.object({
     season,
-    // 年ごとの大会の名前（ナビスコ杯、ルヴァン杯など）は持たず、この 4 つのどれかにする
-    competition: z.enum(['リーグ戦', 'リーグカップ', '天皇杯', '国際大会']),
+    competition: matchCompetition,
     // 2 ステージ制や百年構想リーグの区切りも書く（例：1st ステージ 第 3 節）
     round: z.string().min(1),
     date,
@@ -121,12 +121,7 @@ const matches = defineCollection({
 
 // 試合ごとの得点と千葉の交代。ページには出さずに持つ（ADR 0037）。試合は season・competition・round で、
 // matches.csv の行か、昇格プレーオフの表の試合（competition は playoffs.csv の name）を指す
-const competition = z.enum(['リーグ戦', 'リーグカップ', '天皇杯', '国際大会', '昇格プレーオフ', 'J1 参入決定戦']);
-// 時間は minute と added の 2 列。前半のロスタイムの 45+2 分は minute=45、added=2。延長は 105、120 などをそのまま書く
-const added = z
-  .string()
-  .regex(/^\d*$/, '0 以上の整数で書くか、空にする')
-  .transform((s) => (s === '' ? undefined : Number(s)));
+const competition = z.enum([...matchCompetition.options, ...playoffName.options]);
 
 // 1 行 1 得点。PK 戦の得点は入れない。相手の得点者は持たない。オウンゴールは得点の入ったほうの side に書き、選手は持たない
 const matchGoals = defineCollection({
@@ -140,8 +135,9 @@ const matchGoals = defineCollection({
       season,
       competition,
       round: z.string().min(1),
+      // 時間は minute と added の 2 列（交代の表も同じ）。前半のロスタイムの 45+2 分は minute=45、added=2。延長は 105、120 などをそのまま書く
       minute: count,
-      added,
+      added: optionalCount,
       side: z.enum(['千葉', '相手']),
       player_id: z.string(),
       own_goal: z.enum(['OG', '']).transform((s) => s === 'OG'),
@@ -159,7 +155,7 @@ const matchSubs = defineCollection({
     competition,
     round: z.string().min(1),
     minute: count,
-    added,
+    added: optionalCount,
     out_id: z.string().min(1),
     in_id: z.string().min(1),
   }),
