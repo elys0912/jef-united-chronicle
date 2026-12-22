@@ -5,12 +5,18 @@ date,player_id,direction,club,contract,note,source_url
 ,p0242,加入,堀越高,,1993 年に入団,https://ja.wikipedia.org/wiki/%E7%AB%8B%E7%9F%B3%E6%99%BA%E7%B4%80
 ,p0225,加入,市立船橋高,,1995 年に入団,https://ja.wikipedia.org/wiki/%E8%8C%B6%E9%87%8E%E9%9A%86%E8%A1%8C
 ,p0308,加入,市立船橋高,,1995 年に入団,https://ja.wikipedia.org/wiki/%E9%88%B4%E6%9C%A8%E5%92%8C%E8%A3%95
+,p0316,加入,慶應義塾大学,,1995 年に入団（Wikipedia の経歴の表）,https://ja.wikipedia.org/wiki/%E9%87%8E%E3%80%85%E6%9D%91%E8%8A%B3%E5%92%8C
 ,p0184,加入,ジェフユナイテッド市原ユース,,1996 年にトップチームへ昇格（年はデータサイトの年度別の所属）,https://data.j-league.or.jp/SFIX04/?player_id=1416
 ,p0307,加入,習志野高,,1996 年に入団,https://ja.wikipedia.org/wiki/%E5%BB%A3%E5%B1%B1%E6%9C%9B
+,p0320,加入,ジェフユナイテッド市原ユース,,1996 年にトップチームへ昇格,https://ja.wikipedia.org/wiki/%E6%A0%97%E5%8E%9F%E5%85%8B%E5%BF%97
 ,p0206,加入,,,1997 年に入団。日付と前所属の出典なし,https://ja.wikipedia.org/wiki/%E6%AB%9B%E9%87%8E%E4%BA%AE
 ,p0277,加入,丸岡高,,1997 年に入団（Wikipedia の経歴の表）,https://ja.wikipedia.org/wiki/%E9%B7%B2%E7%94%B0%E9%9B%85%E4%B8%80
 ,p0311,加入,ジェフユナイテッド市原ユース,,1997 年にトップチームへ昇格（Wikipedia の経歴の表）,https://ja.wikipedia.org/wiki/%E8%A5%BF%E8%84%87%E8%89%AF%E5%B9%B3
+,p0322,加入,ジェフユナイテッド市原ユース,,1997 年にトップチームへ昇格,https://ja.wikipedia.org/wiki/%E4%BA%95%E4%B8%8A%E5%85%AC%E5%B9%B3
 ,p0305,加入,ジェフユナイテッド市原ユース,,1998 年にトップチームへ昇格（Wikipedia の経歴の表）,https://ja.wikipedia.org/wiki/%E9%85%92%E4%BA%95%E5%8F%8B%E4%B9%8B
+,p0317,加入,,,1998 年に移籍。前所属は Wikipedia の経歴の表から決められない（1997 年はヴェルディ川崎と京都パープルサンガ）,https://ja.wikipedia.org/wiki/%E6%AD%A6%E7%94%B0%E4%BF%AE%E5%AE%8F
+,p0318,加入,大阪商業大学,,1998 年に入団,https://ja.wikipedia.org/wiki/%E6%A8%AA%E5%B1%B1%E5%8D%9A%E6%95%8F
+,p0321,加入,阪南大学,,1998 年に入団,https://ja.wikipedia.org/wiki/%E9%87%91%E6%99%83%E6%AD%A3
 ,p0177,加入,鹿島アントラーズ,期限付き,1998 年 10 月に期限付き移籍で加入,https://ja.wikipedia.org/wiki/%E9%88%B4%E6%9C%A8%E9%9A%86%E8%A1%8C
 ,p0219,加入,ジェフユナイテッド市原ユース,,1998 年にトップチームへ昇格,https://ja.wikipedia.org/wiki/%E6%9D%91%E4%BA%95%E6%85%8E%E4%BA%8C
 ,p0242,退団,アビスパ福岡,期限付き,1998 年に期限付き移籍,https://ja.wikipedia.org/wiki/%E7%AB%8B%E7%9F%B3%E6%99%BA%E7%B4%80
@@ -23,6 +29,13 @@ date,player_id,direction,club,contract,note,source_url
 ,p0294,加入,ジェフユナイテッド市原ユース,,1999 年にトップチームへ昇格,https://ja.wikipedia.org/wiki/%E5%B1%B1%E6%9C%AC%E8%8B%B1%E8%87%A3
 ,p0299,加入,横浜フリューゲルス,,1999 年に移籍（Wikipedia の経歴の表）,https://ja.wikipedia.org/wiki/%E4%BA%95%E4%B8%8A%E9%9B%84%E5%B9%BE
 ,p0306,加入,ヴァンフォーレ甲府,期限付き,1999 年に期限付き移籍で加入し、2000 年に完全移籍（前所属は Wikipedia の経歴の表）,https://ja.wikipedia.org/wiki/%E3%83%9E%E3%83%AB%E3%82%BB%E3%83%AD%E3%83%BB%E3%83%90%E3%83%AD%E3%83%B3%E3%83%BB%E3%83%9D%E3%83%A9%E3%83%B3%E3%82%AF%E3%82%B8%E3%83%83%E3%82%AF
+,p0325,加入,NACブレダ／オランダ,,1999 年途中に再加入（Wikipedia の経歴の表）,https://ja.wikipedia.org/wiki/%E3%83%94%E3%83%BC%E3%82%BF%E3%83%BC%E3%83%BB%E3%83%9C%E3%82%B9
+,p0319,加入,横浜マリノス,,1999 年 1 月に移籍（交通新聞 1999 年 1 月 26 日）,https://ja.wikipedia.org/wiki/%E5%AF%BA%E5%B7%9D%E8%83%BD%E4%BA%BA
+,p0324,加入,ポルトゥゲーザ／ブラジル,,1999 年 2 月に加入（交通新聞 1999 年 2 月 5 日。前所属は Wikipedia の経歴の一覧）,https://ja.wikipedia.org/wiki/%E3%83%91%E3%82%A6%E3%83%AD%E3%83%BB%E3%82%A8%E3%83%B3%E3%83%AA%E3%82%B1%E3%83%BB%E3%83%9F%E3%83%A9%E3%83%B3%E3%83%80
+,p0323,加入,FCウニヴェルシタテア・クラヨーヴァ／ルーマニア,,1999 年 5 月に移籍,https://ja.wikipedia.org/wiki/%E3%83%AD%E3%83%99%E3%83%AB%E3%83%88%E3%83%BB%E3%83%B4%E3%82%A1%E3%83%B3%E3%83%81%E3%83%A3
+,p0324,退団,ベガルタ仙台,期限付き,1999 年 7 月に期限付き移籍し、同年末にブラジルへ帰国,https://ja.wikipedia.org/wiki/%E3%83%91%E3%82%A6%E3%83%AD%E3%83%BB%E3%82%A8%E3%83%B3%E3%83%AA%E3%82%B1%E3%83%BB%E3%83%9F%E3%83%A9%E3%83%B3%E3%83%80
+,p0320,退団,,,1999 年限りで現役を退く（Wikipedia の経歴の表。2000 年は市原の U-12 監督）,https://ja.wikipedia.org/wiki/%E6%A0%97%E5%8E%9F%E5%85%8B%E5%BF%97
+,p0325,退団,,,1999 年限りで退団（Wikipedia の経歴の表）,https://ja.wikipedia.org/wiki/%E3%83%94%E3%83%BC%E3%82%BF%E3%83%BC%E3%83%BB%E3%83%9C%E3%82%B9
 ,p0117,加入,ジェフユナイテッド市原ユース,,2000 年にトップチームへ昇格,https://ja.wikipedia.org/wiki/%E4%BD%90%E8%97%A4%E5%8B%87%E4%BA%BA
 ,p0106,加入,ジェフユナイテッド市原ユース,,2000 年にトップチームへ昇格,https://ja.wikipedia.org/wiki/%E4%BD%90%E8%97%A4%E5%AF%BF%E4%BA%BA
 ,p0201,加入,日本体育大,,2000 年に入団,https://ja.wikipedia.org/wiki/%E5%9D%82%E6%9C%AC%E5%B0%87%E8%B2%B4
@@ -36,6 +49,13 @@ date,player_id,direction,club,contract,note,source_url
 ,p0312,加入,CSエメレク／エクアドル,,2000 年に加入（Wikipedia の経歴の表）,https://ja.wikipedia.org/wiki/%E3%82%AA%E3%83%93%E3%83%87%E3%83%A5%E3%83%BB%E3%83%96%E3%83%AB%E3%82%AB
 ,p0312,退団,ヴァンフォーレ甲府,,2000 年途中に移籍。完全か期限付きかの出典なし（Wikipedia の経歴の表）,https://ja.wikipedia.org/wiki/%E3%82%AA%E3%83%93%E3%83%87%E3%83%A5%E3%83%BB%E3%83%96%E3%83%AB%E3%82%AB
 ,p0313,加入,,期限付き,2000 年途中に期限付き移籍で加入。前所属の出典なし（Wikipedia の経歴の表）,https://ja.wikipedia.org/wiki/%E3%82%B3%E3%82%B9%E3%83%9F%E3%83%B3%E3%83%BB%E3%82%AA%E3%83%A9%E3%83%AD%E3%82%A4
+,p0316,退団,コンサドーレ札幌,,2000 年に移籍（Wikipedia の経歴の表）,https://ja.wikipedia.org/wiki/%E9%87%8E%E3%80%85%E6%9D%91%E8%8A%B3%E5%92%8C
+,p0317,退団,ヴェルディ川崎,,2000 年に移籍（1999 年のシーズン後に戦力外通告）,https://ja.wikipedia.org/wiki/%E6%AD%A6%E7%94%B0%E4%BF%AE%E5%AE%8F
+,p0318,退団,横浜FC,,2000 年に移籍（Wikipedia の経歴の表）,https://ja.wikipedia.org/wiki/%E6%A8%AA%E5%B1%B1%E5%8D%9A%E6%95%8F
+,p0319,退団,アルビレックス新潟,,2000 年に移籍,https://ja.wikipedia.org/wiki/%E5%AF%BA%E5%B7%9D%E8%83%BD%E4%BA%BA
+,p0321,退団,ヴァンフォーレ甲府,,2000 年に移籍,https://ja.wikipedia.org/wiki/%E9%87%91%E6%99%83%E6%AD%A3
+,p0322,退団,アルビレックス新潟,,2000 年に移籍（Wikipedia の経歴の表）,https://ja.wikipedia.org/wiki/%E4%BA%95%E4%B8%8A%E5%85%AC%E5%B9%B3
+,p0323,退団,FCウニヴェルシタテア・クラヨーヴァ／ルーマニア,,2000 年に移籍（Wikipedia の経歴の表）,https://ja.wikipedia.org/wiki/%E3%83%AD%E3%83%99%E3%83%AB%E3%83%88%E3%83%BB%E3%83%B4%E3%82%A1%E3%83%B3%E3%83%81%E3%83%A3
 2000-03-14,p0314,加入,名古屋グランパスエイト,期限付き,2000 年 3 月に期限付き移籍で加入,https://ja.wikipedia.org/wiki/%E5%B0%8F%E5%80%89%E9%9A%86%E5%8F%B2
 2000-03-27,p0315,加入,名古屋グランパスエイト,,2000 年 3 月に加入,https://ja.wikipedia.org/wiki/%E8%A5%BF%E3%83%B6%E8%B0%B7%E9%9A%86%E4%B9%8B
 ,p0297,加入,ジュビロ磐田,期限付き,2000 年 4 月に期限付き移籍で加入,https://ja.wikipedia.org/wiki/%E5%96%9C%E5%A4%9A%E9%9D%96
