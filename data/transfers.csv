@@ -11,17 +11,30 @@ date,player_id,direction,club,contract,note,source_url
 ,p0184,加入,ジェフユナイテッド市原ユース,,1996 年にトップチームへ昇格（年はデータサイトの年度別の所属）,https://data.j-league.or.jp/SFIX04/?player_id=1416
 ,p0307,加入,習志野高,,1996 年に入団,https://ja.wikipedia.org/wiki/%E5%BB%A3%E5%B1%B1%E6%9C%9B
 ,p0320,加入,ジェフユナイテッド市原ユース,,1996 年にトップチームへ昇格,https://ja.wikipedia.org/wiki/%E6%A0%97%E5%8E%9F%E5%85%8B%E5%BF%97
+,p0325,加入,フェイエノールト／オランダ,,1996 年に加入（Wikipedia の経歴の表）,https://ja.wikipedia.org/wiki/%E3%83%94%E3%83%BC%E3%82%BF%E3%83%BC%E3%83%BB%E3%83%9C%E3%82%B9
+,p0336,加入,市立船橋高,,1996 年に加入,https://ja.wikipedia.org/wiki/%E5%BC%8F%E7%94%B0%E9%AB%98%E7%BE%A9
 ,p0206,加入,,,1997 年に入団。日付と前所属の出典なし,https://ja.wikipedia.org/wiki/%E6%AB%9B%E9%87%8E%E4%BA%AE
 ,p0277,加入,丸岡高,,1997 年に入団（Wikipedia の経歴の表）,https://ja.wikipedia.org/wiki/%E9%B7%B2%E7%94%B0%E9%9B%85%E4%B8%80
 ,p0311,加入,ジェフユナイテッド市原ユース,,1997 年にトップチームへ昇格（Wikipedia の経歴の表）,https://ja.wikipedia.org/wiki/%E8%A5%BF%E8%84%87%E8%89%AF%E5%B9%B3
 ,p0322,加入,ジェフユナイテッド市原ユース,,1997 年にトップチームへ昇格,https://ja.wikipedia.org/wiki/%E4%BA%95%E4%B8%8A%E5%85%AC%E5%B9%B3
 ,p0330,加入,コンサドーレ札幌,,1997 年に移籍,https://ja.wikipedia.org/wiki/%E7%99%BD%E4%BA%95%E6%B7%B3
+,p0333,加入,浦項スティーラース／韓国,,1997 年に移籍,https://ja.wikipedia.org/wiki/%E3%83%A9%E3%83%87%E3%83%BB%E3%83%9C%E3%82%B0%E3%83%80%E3%83%8E%E3%83%93%E3%83%83%E3%83%81
+,p0334,加入,ジュビロ磐田,期限付き,1997 年に期限付き移籍で加入（Wikipedia の経歴の一覧）,https://ja.wikipedia.org/wiki/%E6%9D%BE%E5%8E%9F%E8%89%AF%E9%A6%99
+,p0335,加入,東京ガス,,1997 年にプロ契約で移籍,https://ja.wikipedia.org/wiki/%E6%B5%AE%E6%B0%A3%E5%93%B2%E9%83%8E
+,p0331,加入,,,1997 年に加入。前所属の出典なし（データサイトの年度別の所属は 1997 年の市原から）,https://data.j-league.or.jp/SFIX04/?player_id=2116
+,p0337,加入,,,1997 年に加入。前所属の出典なし（データサイトの年度別の所属は 1997 年の市原から）,https://data.j-league.or.jp/SFIX04/?player_id=2277
+,p0333,退団,アトレティコ・マドリード／スペイン,,1997 年に移籍（Wikipedia の経歴の表）,https://ja.wikipedia.org/wiki/%E3%83%A9%E3%83%87%E3%83%BB%E3%83%9C%E3%82%B0%E3%83%80%E3%83%8E%E3%83%93%E3%83%83%E3%83%81
+,p0325,退団,ハンザ・ロストック／ドイツ,,1997 年に移籍（Wikipedia の経歴の表）,https://ja.wikipedia.org/wiki/%E3%83%94%E3%83%BC%E3%82%BF%E3%83%BC%E3%83%BB%E3%83%9C%E3%82%B9
 ,p0326,加入,アヤックス／オランダ,,1997 年 7 月に加入（前所属は Wikipedia の経歴の表）,https://ja.wikipedia.org/wiki/%E3%82%A2%E3%83%BC%E3%83%8E%E3%83%AB%E3%83%89%E3%83%BB%E3%82%B9%E3%82%B3%E3%83%AB%E3%83%86%E3%83%B3
+,p0335,退団,東京ガス,,1997 年限りで退団し、1998 年に東京ガスへ戻る,https://ja.wikipedia.org/wiki/%E6%B5%AE%E6%B0%A3%E5%93%B2%E9%83%8E
+,p0337,退団,,,1997 年限りで退団（データサイトの年度別の所属は 1997 年の市原だけ）,https://data.j-league.or.jp/SFIX04/?player_id=2277
 ,p0305,加入,ジェフユナイテッド市原ユース,,1998 年にトップチームへ昇格（Wikipedia の経歴の表）,https://ja.wikipedia.org/wiki/%E9%85%92%E4%BA%95%E5%8F%8B%E4%B9%8B
 ,p0317,加入,,,1998 年に移籍。前所属は Wikipedia の経歴の表から決められない（1997 年はヴェルディ川崎と京都パープルサンガ）,https://ja.wikipedia.org/wiki/%E6%AD%A6%E7%94%B0%E4%BF%AE%E5%AE%8F
 ,p0318,加入,大阪商業大学,,1998 年に入団,https://ja.wikipedia.org/wiki/%E6%A8%AA%E5%B1%B1%E5%8D%9A%E6%95%8F
 ,p0321,加入,阪南大学,,1998 年に入団,https://ja.wikipedia.org/wiki/%E9%87%91%E6%99%83%E6%AD%A3
 ,p0327,加入,韓一銀行FC／韓国,,1998 年に移籍（Wikipedia の経歴の表）,https://ja.wikipedia.org/wiki/%E9%87%91%E5%A4%A7%E5%84%80
+,p0334,退団,ジュビロ磐田,期限付き満了,1998 年に期限付き移籍の期間が満了（Wikipedia の経歴の一覧）,https://ja.wikipedia.org/wiki/%E6%9D%BE%E5%8E%9F%E8%89%AF%E9%A6%99
+,p0336,退団,中央学院大学,,1998 年に中央学院大学へ進む（Wikipedia の経歴の表）,https://ja.wikipedia.org/wiki/%E5%BC%8F%E7%94%B0%E9%AB%98%E7%BE%A9
 ,p0332,加入,ヴィッセル神戸,,1998 年 8 月に加入（Wikipedia の経歴の一覧）,https://ja.wikipedia.org/wiki/%E3%83%9E%E3%82%B7%E3%83%A5%E3%83%BC%E3%83%BB%E3%83%93%E3%83%B3%E3%82%B0%E3%83%AA%E3%83%BC
 ,p0177,加入,鹿島アントラーズ,期限付き,1998 年 10 月に期限付き移籍で加入,https://ja.wikipedia.org/wiki/%E9%88%B4%E6%9C%A8%E9%9A%86%E8%A1%8C
 ,p0219,加入,ジェフユナイテッド市原ユース,,1998 年にトップチームへ昇格,https://ja.wikipedia.org/wiki/%E6%9D%91%E4%BA%95%E6%85%8E%E4%BA%8C
