@@ -181,7 +181,8 @@ const numbers = defineCollection({
   schema: z.object({
     season,
     player_id: z.string().min(1),
-    number: count,
+    // 背番号が試合ごとで固定でない 1996 年以前は空（ADR 0042）
+    number: optionalCount,
     note,
     source_url: source,
   }),
