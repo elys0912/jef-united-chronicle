@@ -3,13 +3,13 @@ import Base from '../layouts/Base.astro';
 import { loadAll } from '../lib/data';
 
 const { seasons, players, numbers } = await loadAll();
-// 古い年度から右へ並べる。背番号の行がある年度だけ
+// 古い年度から右へ並べる。番号の入った行がある年度だけ（1996 年以前は番号が空）
 const cols = seasons
-  .filter((s) => numbers.some((n) => n.season === s.season))
+  .filter((s) => numbers.some((n) => n.season === s.season && n.number !== undefined))
   .map((s) => s.season)
   .reverse();
 const nameOf = new Map(players.map((p) => [p.id, p.name]));
-const maxNo = Math.max(0, ...numbers.map((n) => n.number));
+const maxNo = Math.max(0, ...numbers.map((n) => n.number ?? 0));
 const at = (no: number, season: string) => numbers.filter((n) => n.number === no && n.season === season);
 
 const rows = Array.from({ length: maxNo }, (_, i) => i + 1).map((no) => ({

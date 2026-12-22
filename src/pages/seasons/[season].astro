@@ -23,7 +23,7 @@ export async function getStaticPaths() {
         games: games.filter((g) => g.season === s.season).sort((a, b) => a.date.localeCompare(b.date)),
         squad: numbers
           .filter((n) => n.season === s.season)
-          .sort((a, b) => a.number - b.number)
+          .sort((a, b) => (a.number ?? 0) - (b.number ?? 0))
           .map((n) => ({ ...n, player: playerOf.get(n.player_id)! })),
         moves: transfers.filter((t) => inPeriod(t.date)).map((t) => ({ ...t, player: playerOf.get(t.player_id)! })),
       },
@@ -157,7 +157,7 @@ const hasPlayers = squad.length > 0 || moves.length > 0;
                   <tbody>
                     {squad.map((n) => (
                       <tr>
-                        <td class="r b">{n.number}</td>
+                        <td class="r b">{n.number ?? '—'}</td>
                         <th scope="row">{n.player.name}</th>
                         <td>{n.player.position}</td>
                         <td>{n.note ?? '—'}</td>
