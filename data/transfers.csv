@@ -1,18 +1,26 @@
 date,player_id,direction,club,contract,note,source_url
 ,p0342,加入,遠野高,,1984 年に古河電工へ入団,https://ja.wikipedia.org/wiki/%E4%BA%94%E5%8D%81%E5%B5%90%E5%92%8C%E4%B9%9F
+,p0356,加入,四日市中央工業高,,1984 年に古河電工へ入部,https://ja.wikipedia.org/wiki/%E8%B6%8A%E5%BE%8C%E5%92%8C%E7%94%B7
+,p0354,加入,中央大学,,1986 年に古河電工へ入団,https://ja.wikipedia.org/wiki/%E5%BE%8C%E8%97%A4%E7%BE%A9%E4%B8%80
 ,p0303,加入,岐阜工業高,,1989 年に古河電工へ入団（Wikipedia の経歴の表）,https://ja.wikipedia.org/wiki/%E4%B8%8B%E5%B7%9D%E5%81%A5%E4%B8%80
 ,p0328,加入,明治大学,,1990 年に古河電工へ入団（Wikipedia の経歴の表）,https://ja.wikipedia.org/wiki/%E6%B1%9F%E5%B0%BB%E7%AF%A4%E5%BD%A6
 ,p0280,加入,四日市中央工業高,,1992 年に入団,https://ja.wikipedia.org/wiki/%E4%B8%AD%E8%A5%BF%E6%B0%B8%E8%BC%94
 ,p0281,加入,仙台育英高,,1992 年に入団,https://ja.wikipedia.org/wiki/%E6%AD%A6%E8%97%A4%E7%9C%9F%E4%B8%80
 ,p0343,加入,茨城大学,,1992 年にテストを受けて加入,https://ja.wikipedia.org/wiki/%E7%9C%9E%E4%B8%AD%E5%B9%B9%E5%A4%AB
 ,p0346,加入,渋谷幕張高,,1992 年に入団（Wikipedia の経歴の一覧）,https://ja.wikipedia.org/wiki/%E3%82%B5%E3%83%B3%E3%83%89%E3%83%AD%E3%83%BB%E3%83%81%E3%83%A3%E3%83%99%E3%82%B9%E3%83%BB%E3%83%87%E3%83%BB%E3%82%A2%E3%82%B7%E3%82%B9%E3%83%BB%E3%83%AD%E3%82%B5
+,p0353,加入,フジタ,,1992 年に移籍,https://ja.wikipedia.org/wiki/%E5%AE%AE%E6%BE%A4%E3%83%9F%E3%82%B7%E3%82%A7%E3%83%AB
+,p0359,加入,朝鮮大学校,,1992 年 4 月に入団テストに合格して入団,https://ja.wikipedia.org/wiki/%E7%94%B3%E5%9C%A8%E7%AF%84
 ,p0242,加入,堀越高,,1993 年に入団,https://ja.wikipedia.org/wiki/%E7%AB%8B%E7%9F%B3%E6%99%BA%E7%B4%80
 ,p0345,加入,国士舘大学,,1993 年に入団（Wikipedia の経歴の一覧）,https://ja.wikipedia.org/wiki/%E6%96%B0%E6%9D%91%E6%B3%B0%E5%BD%A6
+,p0357,加入,青山学院大学,,1993 年に加入（Wikipedia の経歴の表）,https://ja.wikipedia.org/wiki/%E5%B0%8F%E5%B1%8B%E7%A6%8E
+,p0358,加入,中央大学,,1993 年にプロ契約,https://ja.wikipedia.org/wiki/%E5%AE%AE%E6%BE%A4%E6%B5%A9
+,p0360,加入,神戸弘陵学園高,,1993 年に加入,https://ja.wikipedia.org/wiki/%E7%AB%B9%E5%8E%9F%E6%AC%A3%E4%B9%9F
 ,p0347,加入,,,1994 年に加入。前所属の出典なし（データサイトの年度別の所属は 1994 年の市原から）,https://data.j-league.or.jp/SFIX04/?player_id=65
 ,p0348,加入,,,1994 年に加入。前所属の出典なし（データサイトの年度別の所属は 1994 年の市原から）,https://data.j-league.or.jp/SFIX04/?player_id=66
 ,p0349,加入,鹿児島実業高,,1994 年に入団,https://ja.wikipedia.org/wiki/%E5%9F%8E%E5%BD%B0%E4%BA%8C
 ,p0350,加入,市立船橋高,,1994 年に入団,https://ja.wikipedia.org/wiki/%E7%A7%8B%E8%91%89%E5%BF%A0%E5%AE%8F
 ,p0351,加入,習志野高,,1994 年に加入（Wikipedia の経歴の一覧）,https://ja.wikipedia.org/wiki/%E5%A4%A7%E5%A1%9A%E7%9C%9F%E5%8F%B8
+,p0355,加入,NTT関東,,1994 年に復帰（1988〜1992 年にも古河電工・市原に在籍）,https://ja.wikipedia.org/wiki/%E5%B1%B1%E6%9C%AC%E5%81%A5%E4%BA%8C%20%28%E3%82%B5%E3%83%83%E3%82%AB%E3%83%BC%E9%81%B8%E6%89%8B%29
 ,p0329,加入,レッドスター・ベオグラード／ユーゴスラビア,,1994 年 7 月に移籍,https://ja.wikipedia.org/wiki/%E3%83%8D%E3%83%8A%E3%83%89%E3%83%BB%E3%83%9E%E3%82%B9%E3%83%AD%E3%83%90%E3%83%AB
 ,p0225,加入,市立船橋高,,1995 年に入団,https://ja.wikipedia.org/wiki/%E8%8C%B6%E9%87%8E%E9%9A%86%E8%A1%8C
 ,p0308,加入,市立船橋高,,1995 年に入団,https://ja.wikipedia.org/wiki/%E9%88%B4%E6%9C%A8%E5%92%8C%E8%A3%95
@@ -22,12 +30,20 @@ date,player_id,direction,club,contract,note,source_url
 ,p0341,加入,PFCロコモティフ・ソフィア／ブルガリア,,1995 年に加入,https://ja.wikipedia.org/wiki/%E3%82%B4%E3%83%A9%E3%83%B3%E3%83%BB%E3%83%90%E3%82%B7%E3%83%AA%E3%82%A8%E3%83%93%E3%83%83%E3%83%81
 ,p0344,加入,名古屋グランパスエイト,,1995 年に移籍（Wikipedia の経歴の一覧）,https://ja.wikipedia.org/wiki/%E5%BE%8C%E8%97%A4%E5%A4%AA%E9%83%8E
 ,p0352,加入,市立船橋高,,1995 年に入団,https://ja.wikipedia.org/wiki/%E6%A3%AE%E5%B4%8E%E5%98%89%E4%B9%8B
+,p0353,退団,,,1995 年限りで現役引退,https://ja.wikipedia.org/wiki/%E5%AE%AE%E6%BE%A4%E3%83%9F%E3%82%B7%E3%82%A7%E3%83%AB
+,p0355,退団,,,1995 年限りで退団。移籍先の出典なし（データサイトの年度別の所属は 1995 年の市原まで。Wikipedia の所属クラブの一覧は 1994〜1996 年を市原とする）,https://data.j-league.or.jp/SFIX04/?player_id=1577
+,p0360,退団,福島FC,,1995 年限りで退団（1996 年に福島FC へ加入）,https://ja.wikipedia.org/wiki/%E7%AB%B9%E5%8E%9F%E6%AC%A3%E4%B9%9F
 ,p0184,加入,ジェフユナイテッド市原ユース,,1996 年にトップチームへ昇格（年はデータサイトの年度別の所属）,https://data.j-league.or.jp/SFIX04/?player_id=1416
 ,p0307,加入,習志野高,,1996 年に入団,https://ja.wikipedia.org/wiki/%E5%BB%A3%E5%B1%B1%E6%9C%9B
 ,p0320,加入,ジェフユナイテッド市原ユース,,1996 年にトップチームへ昇格,https://ja.wikipedia.org/wiki/%E6%A0%97%E5%8E%9F%E5%85%8B%E5%BF%97
 ,p0325,加入,フェイエノールト／オランダ,,1996 年に加入（Wikipedia の経歴の表）,https://ja.wikipedia.org/wiki/%E3%83%94%E3%83%BC%E3%82%BF%E3%83%BC%E3%83%BB%E3%83%9C%E3%82%B9
 ,p0336,加入,市立船橋高,,1996 年に加入,https://ja.wikipedia.org/wiki/%E5%BC%8F%E7%94%B0%E9%AB%98%E7%BE%A9
 ,p0339,加入,サンフレッチェ広島,,1996 年に移籍,https://ja.wikipedia.org/wiki/%E3%82%A4%E3%83%AF%E3%83%B3%E3%83%BB%E3%83%8F%E3%82%B7%E3%82%A7%E3%83%83%E3%82%AF
+,p0354,退団,コンサドーレ札幌,,1996 年に移籍,https://ja.wikipedia.org/wiki/%E5%BE%8C%E8%97%A4%E7%BE%A9%E4%B8%80
+,p0356,退団,ブランメル仙台,,1996 年に移籍,https://ja.wikipedia.org/wiki/%E8%B6%8A%E5%BE%8C%E5%92%8C%E7%94%B7
+,p0357,退団,ブランメル仙台,,1996 年に移籍（Wikipedia の経歴の表）,https://ja.wikipedia.org/wiki/%E5%B0%8F%E5%B1%8B%E7%A6%8E
+,p0358,退団,ベルマーレ平塚,,1996 年に移籍,https://ja.wikipedia.org/wiki/%E5%AE%AE%E6%BE%A4%E6%B5%A9
+,p0359,退団,富士通川崎FC,,1996 年に移籍（Wikipedia の所属クラブの一覧）,https://ja.wikipedia.org/wiki/%E7%94%B3%E5%9C%A8%E7%AF%84
 ,p0341,退団,PFCロコモティフ・ソフィア／ブルガリア,,1996 年 4 月に退団（Wikipedia の経歴の一覧）,https://ja.wikipedia.org/wiki/%E3%82%B4%E3%83%A9%E3%83%B3%E3%83%BB%E3%83%90%E3%82%B7%E3%83%AA%E3%82%A8%E3%83%93%E3%83%83%E3%83%81
 ,p0339,退団,スパルタ・プラハ／チェコ,,1996 年限りで退団（Wikipedia の経歴の表は市原が 1996 年、スパルタ・プラハが 1996〜1998 年）,https://ja.wikipedia.org/wiki/%E3%82%A4%E3%83%AF%E3%83%B3%E3%83%BB%E3%83%8F%E3%82%B7%E3%82%A7%E3%83%83%E3%82%AF
 ,p0340,退団,,,1996 年限りで退団（Wikipedia の経歴の一覧）,https://ja.wikipedia.org/wiki/%E8%97%A4%E5%B7%9D%E4%B9%85%E5%AD%9D
