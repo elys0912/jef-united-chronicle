@@ -137,6 +137,15 @@ test.describe('選手一覧と背番号変遷（JavaScript が動かないとき
     await expect(page.getByLabel('在籍した年度')).toHaveValue('');
     await expect(page.locator('tbody tr').filter({ visible: false })).toHaveCount(0);
   });
+
+  // 2013〜2014 年だけ在籍した選手。天皇杯の 1993〜2004 年や今季の試合が入っても数が変わらない
+  test('通算得点は、リーグ戦と、カップ戦を含む公式戦に分けて出る', async ({ page }) => {
+    await page.goto('/players/');
+
+    const cells = page.locator('tbody tr', { hasText: 'KEMPES' }).locator('td');
+    await expect(cells.nth(3)).toHaveText('35');
+    await expect(cells.nth(4)).toHaveText('38');
+  });
 });
 
 test.describe('背番号変遷', () => {
