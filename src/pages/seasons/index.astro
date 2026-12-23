@@ -4,7 +4,7 @@ import Points from '../../components/Points.astro';
 import RankChart from '../../components/RankChart.astro';
 import { loadAll, seasonSlug } from '../../lib/data';
 
-const { seasons } = await loadAll();
+const { seasons, playoffs, games, events } = await loadAll();
 
 // 順位のグラフのカテゴリ。1993〜1998 年の Jリーグ（1 部制）は J1 と同じグラフに入れ、特別大会は入れない（ADR 0023）
 const chartCategory: Record<string, 'J1' | 'J2'> = { Jリーグ: 'J1', J1: 'J1', J2: 'J2' };
@@ -15,15 +15,45 @@ for (const s of leagueSeasons) {
 const chartPoints = (category: 'J1' | 'J2') =>
   leagueSeasons.map((s) => ({ season: s.season, rank: chartCategory[s.competition] === category ? s.rank : undefined }));
 
+// 年表（ADR 0045）。手で入れた events.csv の行に、ほかの CSV から作る出来事を足す。日付の無い出来事は、
+// 監督の交代を年度の始まりに、昇格と降格を年度の終わりに置く
+type TimelineEntry = { season: string; date?: string; event: string; sortKey: string };
+const SEASON_END = '9999';
+// seasons は新しい年度が先なので、逆にして古い順に並べる
+const timeline: TimelineEntry[] = [...seasons].reverse().flatMap((s) => {
+  const entries: TimelineEntry[] = events
+    .filter((e) => e.season === s.season)
+    .map((e) => ({ season: s.season, date: e.date, event: e.event, sortKey: e.date }));
+  if (s.manager.includes('→')) {
+    entries.push({ season: s.season, event: `監督の交代：${s.manager}`, sortKey: s.start });
+  }
+  for (const final of games.filter((g) => g.season === s.season && g.competition === 'リーグカップ' && g.round === '決勝')) {
+    const title = final.outcome === '勝' || final.outcome === 'PK 勝' ? '優勝' : '準優勝';
+    const score = `${final.goals_for}-${final.goals_against}${final.outcome.startsWith('PK') ? `、${final.outcome}` : ''}`;
+    entries.push({ season: s.season, date: final.date, event: `リーグカップ${title}（決勝 ${final.opponent} ${score}）`, sortKey: final.date });
+  }
+  const playoff = playoffs.find((p) => p.season === s.season);
+  if (playoff) {
+    // 日付は最後の試合の日
+    const lastDate = games.filter((g) => g.season === s.season && g.competition === playoff.name).map((g) => g.date).sort().at(-1);
+    const rank = playoff.league_rank === undefined ? '' : `（リーグ戦 ${playoff.league_rank} 位）`;
+    entries.push({ season: s.season, date: lastDate, event: `${playoff.name}${rank}：${playoff.result}`, sortKey: lastDate ?? SEASON_END });
+  }
+  if (s.next === '昇格' || s.next === '降格') {
+    entries.push({ season: s.season, event: `${s.next}（${s.competition} ${s.rank} 位）`, sortKey: SEASON_END });
+  }
+  return entries.sort((a, b) => a.sortKey.localeCompare(b.sortKey));
+});
+
 // 末尾の出典に出すサイトの名前とリンク。行の source_url のホスト名から引く（ADR 0017）
 const sourceSites: Record<string, { name: string; href: string }> = {
   'data.j-league.or.jp': { name: 'Jリーグ データサイト', href: 'https://data.j-league.or.jp/' },
   'ja.wikipedia.org': { name: 'Wikipedia', href: 'https://ja.wikipedia.org/' },
 };
 // 行に実際に出てくるサイトだけを、初めて出てきた順に並べる。名前の無いサイトがあればビルドを止める
-const usedSites = [...new Set(seasons.map((s) => new URL(s.source_url).hostname))].map((host) => {
+const usedSites = [...new Set([...seasons, ...events].map((s) => new URL(s.source_url).hostname))].map((host) => {
   const site = sourceSites[host];
-  if (!site) throw new Error(`seasons.csv の出典 ${host} の名前が、年度別記録の sourceSites に無い`);
+  if (!site) throw new Error(`seasons.csv か events.csv の出典 ${host} の名前が、年度別記録の sourceSites に無い`);
   return site;
 });
 ---
@@ -31,6 +61,7 @@ const usedSites = [...new Set(seasons.map((s) => new URL(s.source_url).hostname)
 <Base title="年度別記録" section="seasons">
   <h1>年度別記録</h1>
   <p class="lead">1 行が 1 シーズンです。2026-27 シーズンからは秋春制のため、年度を「2026-27」のように書きます。</p>
+  <p class="small"><a href="#timeline">年表へ</a></p>
 
   <section aria-label="年間順位のグラフ" class="charts">
     <RankChart title="J1 の年間順位（1993〜1998 年の Jリーグを含む）" points={chartPoints('J1')} />
@@ -78,6 +109,36 @@ const usedSites = [...new Set(seasons.map((s) => new URL(s.source_url).hostname)
   </div>
   <p class="small">特別大会の行は、リーグ戦と形式が違います。値の意味は年度のページに書きます。</p>
   <p class="small">勝点に「参考」と付いた年は、勝ち数で順位を決めていて公式の勝点がありません。勝ち × 3 で計算した値を薄い色で示します。</p>
+
+  <section aria-labelledby="timeline">
+    <h2 id="timeline">年表</h2>
+    <p class="small">1993 年からの主な出来事を、古い順に並べます。監督の交代と昇格・降格は、日付を持たないため年度の単位で示します。</p>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">年度</th>
+            <th scope="col">日付</th>
+            <th scope="col">出来事</th>
+          </tr>
+        </thead>
+        <tbody>
+          {
+            timeline.map((t) => (
+              <tr>
+                <th scope="row">
+                  <a href={`/seasons/${seasonSlug(t.season)}/`}>{t.season}</a>
+                </th>
+                <td>{t.date}</td>
+                <td>{t.event}</td>
+              </tr>
+            ))
+          }
+        </tbody>
+      </table>
+    </div>
+  </section>
+
   <p class="small">
     出典：{
       usedSites.map((site, i) => (

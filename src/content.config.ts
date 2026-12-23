@@ -207,4 +207,16 @@ const transfers = defineCollection({
   }),
 });
 
-export const collections = { seasons, playoffs, playoffGames, matches, matchGoals, matchSubs, players, numbers, transfers };
+// 年表のうち、ほかの CSV から作れない出来事（ホームスタジアムの開場など）。年表の残りは CSV から作る（ADR 0045）
+const events = defineCollection({
+  loader: csv('data/events.csv', (r) => `${r.season}/${r.event}`),
+  schema: z.object({
+    season,
+    // 出典に日まで無い出来事は「YYYY」か「YYYY-MM」で書く
+    date: z.string().regex(/^\d{4}(-\d{2}(-\d{2})?)?$/, '「YYYY」「YYYY-MM」「YYYY-MM-DD」のどれかの形で書く'),
+    event: z.string().min(1),
+    source_url: source,
+  }),
+});
+
+export const collections = { seasons, playoffs, playoffGames, matches, matchGoals, matchSubs, players, numbers, transfers, events };

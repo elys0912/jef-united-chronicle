@@ -24,6 +24,7 @@
 | `players.csv` | 選手 |
 | `numbers.csv` | 背番号 |
 | `transfers.csv` | 移籍 |
+| `events.csv` | 年表のうち、ほかの CSV から作れない出来事 |
 
 ## 手元で動かす
 
