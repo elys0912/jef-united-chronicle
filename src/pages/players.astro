@@ -2,7 +2,7 @@
 import Base from '../layouts/Base.astro';
 import { loadAll } from '../lib/data';
 
-const { seasons, players, numbers, transfers } = await loadAll();
+const { seasons, players, numbers, transfers, matchGoals } = await loadAll();
 const seasonOrder = (s: string) => seasons.findIndex((x) => x.season === s);
 
 const rows = players.map((p) => {
@@ -16,12 +16,17 @@ const rows = players.map((p) => {
     const club = t.club ?? '—';
     return !t.contract || t.contract === '完全' ? club : `${club}（${t.contract}）`;
   };
+  // オウンゴールの行は player_id が空なので、選手の得点に入らない（ADR 0046）
+  const goals = matchGoals.filter((g) => g.player_id === p.id);
+
   return {
     ...p,
     seasons: [...new Set(own.map((n) => n.season))],
     numbers: [...new Set(own.flatMap((n) => n.number ?? []))].join('、'),
     from: lastIn ? label(lastIn) : '—',
     to: left ? label(lastOut) : '—',
+    leagueGoals: goals.filter((g) => g.competition === 'リーグ戦').length,
+    allGoals: goals.length,
   };
 });
 const seasonOptions = seasons.filter((s) => rows.some((r) => r.seasons.includes(s.season))).map((s) => s.season);
@@ -34,7 +39,7 @@ const showYouth = rows.some((r) => r.youth !== undefined);
 
 <Base title="選手一覧" section="players">
   <h1>選手一覧</h1>
-  <p class="lead">トップチームに在籍した選手です。1993 年から載せています。写真は載せません。並びは名前のローマ字の ABC 順です。</p>
+  <p class="lead">トップチームに在籍した選手です。1993 年から載せています。写真は載せません。並びは名前のローマ字の ABC 順です。得点は千葉での通算で、公式戦にはリーグ戦・カップ戦・国際大会・プレーオフを含みます。公式戦の得点には、1993〜2004 年の天皇杯の得点が入っていません。</p>
 
   <div class="filters">
     <div class="field grow">
@@ -63,13 +68,15 @@ const showYouth = rows.some((r) => r.youth !== undefined);
   </div>
 
   <div class="table-wrap">
-    <table style="min-width: 820px">
+    <table style="min-width: 960px">
       <thead>
         <tr>
           <th scope="col">名前</th>
           <th scope="col">ポジション</th>
           <th scope="col">在籍</th>
           <th scope="col">背番号</th>
+          <th scope="col">リーグ戦得点</th>
+          <th scope="col">公式戦得点</th>
           <th scope="col">加入元</th>
           <th scope="col">移籍先</th>
           {showYouth && <th scope="col">ユース出身</th>}
@@ -91,6 +98,8 @@ const showYouth = rows.some((r) => r.youth !== undefined);
               <td>{r.position}</td>
               <td class="num">{r.seasons.join('、') || '—'}</td>
               <td class="num b">{r.numbers || '—'}</td>
+              <td class="num">{r.leagueGoals}</td>
+              <td class="num">{r.allGoals}</td>
               <td>{r.from}</td>
               <td>{r.to}</td>
               {showYouth && <td>{r.youth ? 'ユース出身' : '—'}</td>}
