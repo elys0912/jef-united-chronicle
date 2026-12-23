@@ -226,3 +226,24 @@ test.describe('年度のページの試合の表', () => {
     }
   });
 });
+
+test.describe('年表', () => {
+  test('年度別記録のページの年表は、年度が古い順に並ぶ', async ({ page }) => {
+    await page.goto('/seasons/');
+    const seasons = await page.locator('#timeline ~ .table-wrap tbody th').allTextContents();
+
+    expect(seasons.length).toBeGreaterThan(0);
+    // 「2026 百年構想リーグ」と「2026-27」は先頭の 4 桁が同じで、この順に並ぶ
+    const years = seasons.map((s) => Number(s.slice(0, 4)));
+    expect(years).toEqual([...years].sort((a, b) => a - b));
+  });
+
+  test('年表の行の年度を押すと、その年度のページが開く', async ({ page }) => {
+    await page.goto('/seasons/');
+    const link = page.locator('#timeline ~ .table-wrap tbody th a').first();
+    const season = (await link.textContent()) ?? '';
+    await link.click();
+
+    await expect(page.getByRole('heading', { level: 1 })).toContainText(season);
+  });
+});
