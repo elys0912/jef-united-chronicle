@@ -18,6 +18,7 @@ export async function loadAll() {
   // 得点と交代はページに出さず、つながりと数を確かめるだけ（ADR 0037）
   const matchGoals = (await getCollection('matchGoals')).map((e) => e.data);
   const matchSubs = (await getCollection('matchSubs')).map((e) => e.data);
+  const clubNames = (await getCollection('clubNames')).map((e) => e.data);
 
   const seasonIds = new Set(seasons.map((s) => s.season));
   const playerIds = new Set(players.map((p) => p.id));
@@ -35,7 +36,13 @@ export async function loadAll() {
   const goalCount = (m: (typeof games)[number], side: '千葉' | '相手') =>
     matchGoals.filter((g) => matchKey(g) === matchKey(m) && g.side === side).length;
   const slugs = seasons.map((s) => seasonSlug(s.season));
+  // 対応表の名前は、どちらも試合の相手の名前。まとめる先の名前を、さらに別の名前へまとめることはしない
+  const opponents = new Set(games.map((g) => g.opponent));
+  const renamed = new Set(clubNames.map((c) => c.name));
   const broken = [
+    ...clubNames.filter((c) => !opponents.has(c.name)).map((c) => `club_names.csv：${c.name} が試合の相手に無い`),
+    ...clubNames.filter((c) => !opponents.has(c.same_as)).map((c) => `club_names.csv：${c.same_as} が試合の相手に無い`),
+    ...clubNames.filter((c) => renamed.has(c.same_as)).map((c) => `club_names.csv：まとめる先の ${c.same_as} が、前の名前の列にもある`),
     ...seasons.filter((_, i) => slugs.indexOf(slugs[i]) !== i).map((s) => `seasons.csv：年度 ${s.season} のページの URL（/seasons/${seasonSlug(s.season)}/）が重なる`),
     ...playoffs.filter((p) => !seasonIds.has(p.season)).map((p) => `playoffs.csv：年度 ${p.season} が seasons.csv に無い`),
     ...playoffGames.filter((g) => !playoffs.some((p) => p.season === g.season)).map((g) => `playoff_games.csv：年度 ${g.season} が playoffs.csv に無い`),
@@ -69,5 +76,5 @@ export async function loadAll() {
   const reversed = dated.findIndex((t, i) => i > 0 && t.date! < dated[i - 1].date!);
   if (reversed > 0) throw new Error(`transfers.csv：${dated[reversed].player_id} の ${dated[reversed].date} の行が、前の行より古い`);
 
-  return { seasons, playoffs, games, players, numbers, transfers, events };
+  return { seasons, playoffs, games, players, numbers, transfers, events, clubNames };
 }

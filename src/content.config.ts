@@ -219,4 +219,14 @@ const events = defineCollection({
   }),
 });
 
-export const collections = { seasons, playoffs, playoffGames, matches, matchGoals, matchSubs, players, numbers, transfers, events };
+// 名前が変わったクラブの、前の名前と、まとめる先の名前。どちらも試合の表の相手の名前で書く（ADR 0048）
+const clubNames = defineCollection({
+  loader: csv('data/club_names.csv', (r) => r.name),
+  schema: z.object({
+    name: z.string().min(1),
+    same_as: z.string().min(1),
+    source_url: source,
+  }),
+});
+
+export const collections = { seasons, playoffs, playoffGames, matches, matchGoals, matchSubs, players, numbers, transfers, events, clubNames };
