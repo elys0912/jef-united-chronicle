@@ -227,6 +227,43 @@ test.describe('年度のページの試合の表', () => {
   });
 });
 
+test.describe('記録', () => {
+  test.beforeEach(async ({ page }) => {
+    await page.goto('/records/');
+  });
+
+  // スコアの「3–1」を [3, 1] にする
+  const score = (text: string) => text.split('–').map(Number);
+
+  for (const [title, id, outcome, margin] of [
+    ['得点差の大きい勝ち', 'big-wins', '勝', ([f, a]: number[]) => f - a],
+    ['得点差の大きい負け', 'big-losses', '敗', ([f, a]: number[]) => a - f],
+  ] as const) {
+    test(`${title}は 10 試合で、どれも「${outcome}」、得点差は大きい順に並ぶ`, async ({ page }) => {
+      // region を名前で探して中の行をたどると、firefox でページが落ちることがあったので、見出しの id からたどる
+      const rows = page.locator(`#${id} + .table-wrap tbody tr`);
+
+      await expect(rows).toHaveCount(10);
+      // 行の列は、日付・年度・大会・節・相手・ホーム／アウェイ・スコア・勝敗
+      const cells = await rows.evaluateAll((trs) => trs.map((tr) => [...tr.children].map((c) => c.textContent?.trim() ?? '')));
+      const margins = cells.map((c) => margin(score(c[6])));
+      expect(margins).toEqual([...margins].sort((a, b) => b - a));
+      expect(cells.map((c) => c[7])).toEqual(Array(10).fill(outcome));
+    });
+  }
+
+  for (const title of ['連勝', '負けなし', '連敗', '勝ちなし']) {
+    test(`${title}は 5 つまでで、試合数の多い順に並ぶ`, async ({ page }) => {
+      const rows = page.getByRole('region', { name: title, exact: true }).locator('tbody tr');
+      const lengths = (await rows.locator('th').allTextContents()).map(Number);
+
+      expect(lengths.length).toBeGreaterThan(0);
+      expect(lengths.length).toBeLessThanOrEqual(5);
+      expect(lengths).toEqual([...lengths].sort((a, b) => b - a));
+    });
+  }
+});
+
 test.describe('年表', () => {
   test('年度別記録のページの年表は、年度が古い順に並ぶ', async ({ page }) => {
     await page.goto('/seasons/');
