@@ -161,6 +161,17 @@ const matchSubs = defineCollection({
   }),
 });
 
+// 1 行 1 人。千葉の先発の 11 人だけを持つ（控えは持たない）。試合の指し方は得点と交代の表と同じ（ADR 0053）
+const lineups = defineCollection({
+  loader: csv('data/lineups.csv', (r) => `${r.season}/${r.competition}/${r.round}/${r.player_id}`),
+  schema: z.object({
+    season,
+    competition,
+    round: z.string().min(1),
+    player_id: z.string().min(1),
+  }),
+});
+
 const players = defineCollection({
   loader: csv('data/players.csv', (r) => r.id),
   schema: z.object({
@@ -219,4 +230,4 @@ const events = defineCollection({
   }),
 });
 
-export const collections = { seasons, playoffs, playoffGames, matches, matchGoals, matchSubs, players, numbers, transfers, events };
+export const collections = { seasons, playoffs, playoffGames, matches, matchGoals, matchSubs, lineups, players, numbers, transfers, events };
