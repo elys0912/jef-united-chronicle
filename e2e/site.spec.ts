@@ -16,6 +16,10 @@ const PAGE_PATHS = readdirSync(DIST_DIR, { recursive: true, encoding: 'utf8' })
   .map((file) => `/${path.dirname(file).split(path.sep).join('/')}/`.replace('/./', '/'))
   .sort();
 
+// 選手ごとのページ。どれも同じ作りで数が多いので、表示のテストでは先頭と最後だけ開く（ADR 0051）
+const PLAYER_PATHS = PAGE_PATHS.filter((p) => /^\/players\/p\d{4}\/$/.test(p));
+const PATHS_TO_OPEN = PAGE_PATHS.filter((p) => !PLAYER_PATHS.includes(p) || p === PLAYER_PATHS[0] || p === PLAYER_PATHS.at(-1));
+
 // 試合の表に試合の行がある年度のページ
 const SEASON_WITH_MATCHES = PAGE_PATHS.find((p) => p.startsWith('/seasons/') && p !== '/seasons/');
 
@@ -35,7 +39,7 @@ test.beforeEach(async ({ page, baseURL }) => {
 });
 
 test.describe('ページの表示', () => {
-  for (const pagePath of PAGE_PATHS) {
+  for (const pagePath of PATHS_TO_OPEN) {
     test(`${pagePath} を開くと、200 の応答で見出しとメニューが出て、スクリプトのエラーが出ない`, async ({ page }) => {
       const errors: Error[] = [];
       page.on('pageerror', (error) => errors.push(error));
@@ -125,6 +129,31 @@ test.describe('選手一覧の絞り込み', () => {
 
     await expect(playerRows(page).filter({ visible: true })).toHaveCount(0);
     await expect(page.getByText('条件に合う選手はいません。')).toBeVisible();
+  });
+});
+
+test.describe('選手ごとのページ', () => {
+  test('選手一覧で公式戦の得点がいちばん多い選手の名前を押すと、その選手のページが開き、通算の得点が一覧と同じ', async ({ page }) => {
+    await page.goto('/players/');
+    await page.getByLabel('在籍した年度').selectOption('');
+    const headers = (await page.locator('thead th').allTextContents()).map((s) => s.trim());
+    const league = headers.indexOf('リーグ戦得点');
+    const all = headers.indexOf('公式戦得点');
+    // 行の 1 列目は th なので、td の番号は見出しの番号より 1 つ小さい
+    const rows = await page.locator('tbody tr').evaluateAll((trs) =>
+      trs.map((tr) => ({
+        href: tr.querySelector('th a')?.getAttribute('href') ?? '',
+        name: tr.querySelector('th a')?.textContent?.trim() ?? '',
+        cells: [...tr.children].map((c) => c.textContent?.trim() ?? ''),
+      })),
+    );
+    const top = rows.reduce((a, b) => (Number(b.cells[all]) > Number(a.cells[all]) ? b : a));
+
+    await page.locator(`tbody th a[href="${top.href}"]`).click();
+
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(top.name);
+    const totals = await page.locator('tfoot td').allTextContents();
+    expect(totals.slice(1).map(Number)).toEqual([Number(top.cells[league]), Number(top.cells[all])]);
   });
 });
 

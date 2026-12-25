@@ -92,7 +92,7 @@ const showYouth = rows.some((r) => r.youth !== undefined);
               data-seasons={r.seasons.join('|')}
             >
               <th scope="row">
-                {r.name}
+                <a href={`/players/${r.id}/`}>{r.name}</a>
                 <div class="small">{r.name_en}</div>
               </th>
               <td>{r.position}</td>
