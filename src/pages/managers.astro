@@ -1,0 +1,208 @@
+---
+// 監督別と会場別の通算成績（ADR 0052）。数え方は対戦相手別と同じで、リーグ戦と公式戦の 2 つを数え、
+// PK 戦で決まった試合は引き分けに数えて PK 戦の勝ち負けを添える
+import Base from '../layouts/Base.astro';
+import { loadAll, seasonSlug } from '../lib/data';
+
+const { seasons, games, managerSpells } = await loadAll();
+type Game = (typeof games)[number];
+
+// 試合の監督。途中で代わった年度は、その試合の日より前に始まった最後の行の監督。空なら指揮した人が確かめられていない
+function managerOf(g: Game) {
+  const spells = managerSpells.filter((m) => m.season === g.season && m.from <= g.date).sort((a, b) => a.from.localeCompare(b.from));
+  return spells.length > 0 ? spells.at(-1)!.manager : seasons.find((s) => s.season === g.season)!.manager;
+}
+
+function tally(list: Game[]) {
+  const n = (o: string) => list.filter((g) => g.outcome === o).length;
+  return {
+    played: list.length,
+    won: n('勝'),
+    drawn: n('分') + n('PK 勝') + n('PK 負'),
+    lost: n('敗'),
+    pkWon: n('PK 勝'),
+    pkLost: n('PK 負'),
+    goalsFor: list.reduce((s, g) => s + g.goals_for, 0),
+    goalsAgainst: list.reduce((s, g) => s + g.goals_against, 0),
+  };
+}
+
+function groupBy(list: Game[], keyOf: (g: Game) => string) {
+  const groups = new Map<string, Game[]>();
+  for (const g of list) groups.set(keyOf(g), [...(groups.get(keyOf(g)) ?? []), g]);
+  return groups;
+}
+
+const unknown = games.filter((g) => managerOf(g) === '').sort((a, b) => a.date.localeCompare(b.date));
+// 新しく指揮した監督が先。同じ人が 2 度指揮したら 1 行にまとめ、最後に指揮した試合で並べる
+const managers = [...groupBy(games.filter((g) => managerOf(g) !== ''), managerOf).entries()]
+  .map(([name, list]) => ({
+    name,
+    last: list.map((g) => g.date).sort().at(-1)!,
+    seasons: seasons.filter((s) => list.some((g) => g.season === s.season)).map((s) => s.season).reverse(),
+    all: tally(list),
+    league: tally(list.filter((g) => g.competition === 'リーグ戦')),
+  }))
+  .sort((a, b) => b.last.localeCompare(a.last));
+
+// 昇格プレーオフの表の試合はスタジアムを持たないので入れない
+const venues = [...groupBy(games.filter((g) => g.stadium !== undefined), (g) => g.stadium!).entries()]
+  .map(([name, list]) => ({
+    name,
+    home: list.some((g) => g.venue === 'ホーム'),
+    all: tally(list),
+    league: tally(list.filter((g) => g.competition === 'リーグ戦')),
+  }))
+  .sort((a, b) => b.all.played - a.all.played || a.name.localeCompare(b.name, 'ja'));
+
+const pkText = (t: ReturnType<typeof tally>) => (t.pkWon + t.pkLost > 0 ? `うち PK 戦 ${t.pkWon} 勝 ${t.pkLost} 敗` : '');
+const columns = ['試合', '勝', '分', '敗', '得点', '失点'];
+---
+
+<Base title="監督・会場" section="managers">
+  <h1>監督・会場</h1>
+  <p class="lead">監督ごと、会場ごとの公式戦の通算成績です。</p>
+  <ul class="small notes">
+    <li>公式戦は、リーグ戦・リーグカップ・天皇杯・国際大会と、昇格プレーオフ・入れ替え戦の合計です。天皇杯の 1993〜2004 年の試合は入っていません。</li>
+    <li>PK 戦で決まった試合は引き分けに数え、PK 戦の勝ち負けを添えています。</li>
+  </ul>
+
+  <section aria-labelledby="managers">
+    <h2 id="managers">監督別</h2>
+    <p class="small">
+      並びは最後に指揮した試合の新しい順です。シーズンの途中で監督が代わった年度は、交代の前後の試合の公式記録で、どの試合から指揮したかを確かめています。監督代行も 1 人の監督として載せています。
+      {unknown.length > 0 && `${unknown.map((g) => g.date).join('、')} の ${unknown.length} 試合は、公式記録で指揮した人を確かめられていないので、どの監督にも数えていません。`}
+    </p>
+    <div class="table-wrap">
+      <table class="num" style="min-width: 1100px">
+        <thead>
+          <tr>
+            <th scope="col" rowspan="2">監督</th>
+            <th scope="col" rowspan="2">年度</th>
+            <th scope="colgroup" colspan="6" class="group">公式戦</th>
+            <th scope="colgroup" colspan="6" class="group">リーグ戦</th>
+          </tr>
+          <tr>{[0, 1].map(() => columns.map((c) => <th scope="col" class="r">{c}</th>))}</tr>
+        </thead>
+        <tbody>
+          {
+            managers.map((m) => (
+              <tr>
+                <th scope="row" class="nowrap">
+                  {m.name}
+                </th>
+                <td>
+                  {m.seasons.map((s, i) => (
+                    <>
+                      {i > 0 && '、'}
+                      <a href={`/seasons/${seasonSlug(s)}/`} class="nowrap">
+                        {s}
+                      </a>
+                    </>
+                  ))}
+                </td>
+                {[m.all, m.league].map((t) => (
+                  <>
+                    <td class="r b">{t.played || '—'}</td>
+                    <td class="r">{t.played ? t.won : ''}</td>
+                    <td class="r">
+                      {t.played ? t.drawn : ''}
+                      {pkText(t) && <div class="small nowrap">{pkText(t)}</div>}
+                    </td>
+                    <td class="r">{t.played ? t.lost : ''}</td>
+                    <td class="r">{t.played ? t.goalsFor : ''}</td>
+                    <td class="r">{t.played ? t.goalsAgainst : ''}</td>
+                  </>
+                ))}
+              </tr>
+            ))
+          }
+        </tbody>
+      </table>
+    </div>
+    <details class="small">
+      <summary>シーズンの途中の交代の出典</summary>
+      <ul>
+        {
+          managerSpells
+            .toSorted((a, b) => a.from.localeCompare(b.from))
+            .map((m) => (
+              <li>
+                {m.from}〜：{m.manager || '確かめられていない'}
+                {m.note && `（${m.note}）`} <a href={m.source_url} rel="noopener">出典</a>
+              </li>
+            ))
+        }
+      </ul>
+    </details>
+  </section>
+
+  <section aria-labelledby="venues">
+    <h2 id="venues">会場別</h2>
+    <p class="small">並びは公式戦の試合数の多い順です。会場の名前は試合の当時の名前で、命名権などで名前が変わった会場は別の行になります。昇格プレーオフと入れ替え戦の試合は、会場を記録していないので入っていません。</p>
+    <div class="table-wrap">
+      <table class="num" style="min-width: 1100px">
+        <thead>
+          <tr>
+            <th scope="col" rowspan="2">会場</th>
+            <th scope="colgroup" colspan="6" class="group">公式戦</th>
+            <th scope="colgroup" colspan="6" class="group">リーグ戦</th>
+          </tr>
+          <tr>{[0, 1].map(() => columns.map((c) => <th scope="col" class="r">{c}</th>))}</tr>
+        </thead>
+        <tbody>
+          {
+            venues.map((v) => (
+              <tr>
+                <th scope="row">
+                  {v.name}
+                  {v.home && <div class="small">千葉がホームで使った会場</div>}
+                </th>
+                {[v.all, v.league].map((t) => (
+                  <>
+                    <td class="r b">{t.played || '—'}</td>
+                    <td class="r">{t.played ? t.won : ''}</td>
+                    <td class="r">
+                      {t.played ? t.drawn : ''}
+                      {pkText(t) && <div class="small nowrap">{pkText(t)}</div>}
+                    </td>
+                    <td class="r">{t.played ? t.lost : ''}</td>
+                    <td class="r">{t.played ? t.goalsFor : ''}</td>
+                    <td class="r">{t.played ? t.goalsAgainst : ''}</td>
+                  </>
+                ))}
+              </tr>
+            ))
+          }
+        </tbody>
+      </table>
+    </div>
+  </section>
+</Base>
+
+<style>
+  section {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  h2 {
+    font-size: 22px;
+  }
+  .notes {
+    margin: 0;
+    padding-left: 1.2em;
+  }
+  thead th,
+  .nowrap {
+    white-space: nowrap;
+  }
+  .group {
+    text-align: center;
+    border-bottom: 1px solid var(--row);
+  }
+  details ul {
+    margin: 8px 0 0;
+    padding-left: 1.2em;
+  }
+</style>

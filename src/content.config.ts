@@ -207,6 +207,20 @@ const transfers = defineCollection({
   }),
 });
 
+// シーズンの途中で監督が代わった年度の、監督ごとの指揮の始まり（ADR 0052）。from はその監督が指揮した最初の試合の日。
+// 年度の最初の試合の日から書き、次の行の from の前の日までをその監督の試合にする。
+// 公式記録で指揮した人を確かめられない試合は、manager を空にした行で区切る
+const managerSpells = defineCollection({
+  loader: csv('data/manager_spells.csv', (r) => `${r.season}/${r.from}`),
+  schema: z.object({
+    season,
+    from: date,
+    manager: z.string(),
+    note,
+    source_url: source,
+  }),
+});
+
 // 年表のうち、ほかの CSV から作れない出来事（ホームスタジアムの開場など）。年表の残りは CSV から作る（ADR 0045）
 const events = defineCollection({
   loader: csv('data/events.csv', (r) => `${r.season}/${r.event}`),
@@ -219,4 +233,4 @@ const events = defineCollection({
   }),
 });
 
-export const collections = { seasons, playoffs, playoffGames, matches, matchGoals, matchSubs, players, numbers, transfers, events };
+export const collections = { seasons, playoffs, playoffGames, matches, matchGoals, matchSubs, players, numbers, transfers, events, managerSpells };

@@ -18,6 +18,7 @@ export async function loadAll() {
   // 得点と交代はページに出さず、つながりと数を確かめるだけ（ADR 0037）
   const matchGoals = (await getCollection('matchGoals')).map((e) => e.data);
   const matchSubs = (await getCollection('matchSubs')).map((e) => e.data);
+  const managerSpells = (await getCollection('managerSpells')).map((e) => e.data);
 
   const seasonIds = new Set(seasons.map((s) => s.season));
   const playerIds = new Set(players.map((p) => p.id));
@@ -35,6 +36,10 @@ export async function loadAll() {
   const goalCount = (m: (typeof games)[number], side: '千葉' | '相手') =>
     matchGoals.filter((g) => matchKey(g) === matchKey(m) && g.side === side).length;
   const slugs = seasons.map((s) => seasonSlug(s.season));
+  // 監督の交代は、seasons.csv の監督が「→」でつながる年度にだけ書き、最初の行はその年度の最初の試合の日から始める
+  const managersOf = (season: string) => seasons.find((s) => s.season === season)?.manager.split('→') ?? [];
+  const gameDates = (season: string) => games.filter((g) => g.season === season).map((g) => g.date).sort();
+  const changedSeasons = seasons.filter((s) => s.manager.includes('→')).map((s) => s.season);
   const broken = [
     ...seasons.filter((_, i) => slugs.indexOf(slugs[i]) !== i).map((s) => `seasons.csv：年度 ${s.season} のページの URL（/seasons/${seasonSlug(s.season)}/）が重なる`),
     ...playoffs.filter((p) => !seasonIds.has(p.season)).map((p) => `playoffs.csv：年度 ${p.season} が seasons.csv に無い`),
@@ -51,6 +56,14 @@ export async function loadAll() {
       .flatMap((s) => [s.out_id, s.in_id])
       .filter((id) => !playerIds.has(id))
       .map((id) => `match_subs.csv：選手 ${id} が players.csv に無い`),
+    ...managerSpells.filter((m) => !changedSeasons.includes(m.season)).map((m) => `manager_spells.csv：年度 ${m.season} は seasons.csv の監督が 1 人だけ（または年度が無い）`),
+    ...changedSeasons.filter((s) => !managerSpells.some((m) => m.season === s)).map((s) => `manager_spells.csv：監督が代わった年度 ${s} の行が無い`),
+    ...managerSpells.filter((m) => m.manager !== '' && !managersOf(m.season).includes(m.manager)).map((m) => `manager_spells.csv：${m.season} の ${m.manager} が seasons.csv のその年度の監督に無い`),
+    ...managerSpells.filter((m) => !gameDates(m.season).includes(m.from)).map((m) => `manager_spells.csv：${m.season} の ${m.from} に試合が無い`),
+    ...changedSeasons
+      .filter((s) => managerSpells.some((m) => m.season === s))
+      .filter((s) => managerSpells.filter((m) => m.season === s).map((m) => m.from).sort()[0] !== gameDates(s)[0])
+      .map((s) => `manager_spells.csv：${s} の最初の行が、その年度の最初の試合の日（${gameDates(s)[0]}）から始まっていない`),
     ...games
       .filter((m) => recorded.has(matchKey(m)))
       .filter((m) => goalCount(m, '千葉') !== m.goals_for || goalCount(m, '相手') !== m.goals_against)
@@ -69,5 +82,5 @@ export async function loadAll() {
   const reversed = dated.findIndex((t, i) => i > 0 && t.date! < dated[i - 1].date!);
   if (reversed > 0) throw new Error(`transfers.csv：${dated[reversed].player_id} の ${dated[reversed].date} の行が、前の行より古い`);
 
-  return { seasons, playoffs, games, players, numbers, transfers, events };
+  return { seasons, playoffs, games, players, numbers, transfers, events, managerSpells };
 }
