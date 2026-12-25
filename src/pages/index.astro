@@ -49,6 +49,14 @@ const entries = [
     )
   }
 
+  <!-- この日のジェフ（ADR 0050）。スクリプトが日付を決めて中身を入れるので、動かないときは出さない -->
+  <section aria-labelledby="on-this-day" class="on-this-day" hidden>
+    <h2 id="on-this-day">この日のジェフ</h2>
+    <p class="small" id="on-this-day-date"></p>
+    <ul class="days" id="on-this-day-list"></ul>
+    <p class="small" id="on-this-day-empty" hidden>この日に行われた公式戦の記録はありません。</p>
+  </section>
+
   <section aria-label="ページの入口" class="entries">
     {
       entries.map((e) => (
@@ -61,7 +69,87 @@ const entries = [
   </section>
 </Base>
 
+<script>
+  type Game = {
+    date: string;
+    slug: string;
+    competition: string;
+    round: string;
+    opponent: string;
+    venue: string;
+    goalsFor: number;
+    goalsAgainst: number;
+    outcome: string;
+  };
+
+  const section = document.querySelector<HTMLElement>('.on-this-day')!;
+  const list = document.querySelector<HTMLUListElement>('#on-this-day-list')!;
+  // 日本時間の今日の年・月・日
+  const parts = Object.fromEntries(
+    new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Tokyo', year: 'numeric', month: '2-digit', day: '2-digit' })
+      .formatToParts(new Date())
+      .map((p) => [p.type, p.value]),
+  );
+  const monthDay = `${parts.month}-${parts.day}`;
+
+  const response = await fetch('/games.json');
+  if (response.ok) {
+    const games: Game[] = await response.json();
+    const today = games
+      .filter((g) => g.date.slice(5) === monthDay && g.date.slice(0, 4) < parts.year)
+      .sort((a, b) => b.date.localeCompare(a.date));
+    document.querySelector('#on-this-day-date')!.textContent = `${Number(parts.month)} 月 ${Number(parts.day)} 日に行われた公式戦です。`;
+    for (const g of today) {
+      const li = document.createElement('li');
+      const year = Number(g.date.slice(0, 4));
+      const head = document.createElement('a');
+      head.href = `/seasons/${g.slug}/`;
+      head.textContent = `${year} 年（${Number(parts.year) - year} 年前）`;
+      const body = document.createElement('span');
+      body.textContent = `${g.competition} ${g.round}　${g.opponent}（${g.venue}）`;
+      const score = document.createElement('span');
+      score.className = 'num b';
+      score.textContent = `${g.goalsFor}–${g.goalsAgainst} ${g.outcome}`;
+      li.append(head, body, score);
+      list.append(li);
+    }
+    document.querySelector<HTMLElement>('#on-this-day-empty')!.hidden = today.length > 0;
+    section.hidden = false;
+  }
+</script>
+
 <style>
+  .on-this-day {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 28px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .on-this-day[hidden] {
+    display: none;
+  }
+  .on-this-day h2 {
+    font-size: 22px;
+    font-weight: 700;
+  }
+  .days {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .days :global(li) {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 16px;
+    padding: 10px 0;
+    border-top: 1px solid var(--row);
+  }
+  .days :global(a) {
+    font-weight: 700;
+  }
   .hero {
     display: flex;
     flex-direction: column;

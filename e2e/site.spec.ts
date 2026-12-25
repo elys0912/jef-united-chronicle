@@ -6,6 +6,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 
 import { expect, test } from '@playwright/test';
+import { parse } from 'csv-parse/sync';
 import type { Locator, Page } from '@playwright/test';
 
 const DIST_DIR = path.join(import.meta.dirname, '..', 'dist');
@@ -224,6 +225,48 @@ test.describe('年度のページの試合の表', () => {
     for (const outcome of await table.locator('tbody td:nth-of-type(7) span').allTextContents()) {
       expect(['勝', '分', '敗', 'PK 勝', 'PK 負']).toContain(outcome);
     }
+  });
+});
+
+test.describe('この日のジェフ', () => {
+  // 全公式戦の日付（試合の表と昇格プレーオフの表）
+  const dates = ['matches.csv', 'playoff_games.csv'].flatMap((file) =>
+    (parse(readFileSync(path.join(import.meta.dirname, '..', 'data', file), 'utf8'), { columns: true, bom: true }) as { date: string }[]).map((r) => r.date),
+  );
+  const pastOn = (monthDay: string, year: string) => dates.filter((d) => d.slice(5) === monthDay && d.slice(0, 4) < year).sort().reverse();
+  const busiest = Object.entries(Object.groupBy(dates, (d) => d.slice(5))).sort((a, b) => b[1]!.length - a[1]!.length)[0][0];
+  // 試合の無い月日（1 月 1 日から順に探す）
+  const quiet = Array.from({ length: 366 }, (_, i) => new Date(Date.UTC(2024, 0, 1 + i)).toISOString().slice(5, 10)).find((md) => pastOn(md, '9999').length === 0);
+
+  test('日本時間のその日と同じ月日の過去の公式戦が、新しい年から、試合の数だけ出る', async ({ page }) => {
+    // 日本時間で 2027 年のその日の 0 時 30 分（UTC では前の日）。日本時間で月日を決めていることも確かめる
+    await page.clock.setFixedTime(new Date(`2027-${busiest}T00:30:00+09:00`));
+    await page.goto('/');
+    const items = page.locator('#on-this-day-list li');
+    const expected = pastOn(busiest, '2027');
+
+    await expect(items).toHaveCount(expected.length);
+    const years = (await items.locator('a').allTextContents()).map((t) => t.slice(0, 4));
+    expect(years).toEqual(expected.map((d) => d.slice(0, 4)));
+  });
+
+  test('その月日に試合が無ければ、無いと出る', async ({ page }) => {
+    expect(quiet, '試合の無い月日が無い').toBeDefined();
+    await page.clock.setFixedTime(new Date(`2027-${quiet}T12:00:00+09:00`));
+    await page.goto('/');
+
+    await expect(page.getByText('この日に行われた公式戦の記録はありません。')).toBeVisible();
+    await expect(page.locator('#on-this-day-list li')).toHaveCount(0);
+  });
+
+  test.describe('JavaScript が動かないとき', () => {
+    test.use({ javaScriptEnabled: false });
+
+    test('この日のジェフの欄は出ない', async ({ page }) => {
+      await page.goto('/');
+
+      await expect(page.getByRole('heading', { name: 'この日のジェフ' })).toBeHidden();
+    });
   });
 });
 
