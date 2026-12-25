@@ -227,6 +227,27 @@ test.describe('年度のページの試合の表', () => {
   });
 });
 
+test.describe('監督・会場', () => {
+  // CSV のヘッダーを除いた行の数
+  const rowCount = (file: string) => readFileSync(path.join('data', file), 'utf8').trim().split(/\r?\n/).length - 1;
+  const officialPlayed = (page: Page, sectionId: string) =>
+    page.locator(`#${sectionId} ~ .table-wrap tbody tr`).evaluateAll((trs) => trs.map((tr) => Number(tr.querySelector('td.b')?.textContent)));
+
+  test('監督別の公式戦の試合数の合計に、指揮した人を確かめられていない試合を足すと、全公式戦の試合数になる', async ({ page }) => {
+    await page.goto('/managers/');
+    const played = await officialPlayed(page, 'managers');
+    const note = await page.locator('#managers ~ p').textContent();
+    const unknown = Number(note?.match(/の (\d+) 試合は/)?.[1] ?? 0);
+    expect(played.reduce((a, b) => a + b, 0) + unknown).toBe(rowCount('matches.csv') + rowCount('playoff_games.csv'));
+  });
+
+  test('会場別の公式戦の試合数の合計が、会場を記録している試合の数と同じ', async ({ page }) => {
+    await page.goto('/managers/');
+    const played = await officialPlayed(page, 'venues');
+    expect(played.reduce((a, b) => a + b, 0)).toBe(rowCount('matches.csv'));
+  });
+});
+
 test.describe('年表', () => {
   test('年度別記録のページの年表は、年度が古い順に並ぶ', async ({ page }) => {
     await page.goto('/seasons/');
