@@ -1,5 +1,5 @@
 // ページの表示と、選手一覧の絞り込み（src/pages/players.astro の script）、年度のページのタブ
-// （src/pages/seasons/[season].astro の script）をブラウザで確かめる。
+// （src/pages/seasons/[season].astro の script）、フォーメーションボード（src/pages/board.astro の script）をブラウザで確かめる。
 // 選手・年度・ポジションの値は data/ の CSV で変わるので、決め打ちにせず画面に出ているものから読む。
 
 import { readdirSync, readFileSync } from 'node:fs';
@@ -224,6 +224,120 @@ test.describe('年度のページの試合の表', () => {
     for (const outcome of await table.locator('tbody td:nth-of-type(7) span').allTextContents()) {
       expect(['勝', '分', '敗', 'PK 勝', 'PK 負']).toContain(outcome);
     }
+  });
+});
+
+test.describe('フォーメーションボード', () => {
+  test.beforeEach(async ({ page }) => {
+    await page.goto('/board/');
+  });
+
+  const pieces = (page: Page) => page.locator('#pitch .piece');
+  const hashParam = (page: Page, key: string) => new URLSearchParams(new URL(page.url()).hash.slice(1)).get(key);
+
+  // コマを選び、いま選んでいる年度の一覧の n 番目の選手を置く。置いた選手の名前を返す
+  async function place(page: Page, piece: number, candidate: number) {
+    await pieces(page).nth(piece).click();
+    const button = page.getByRole('list', { name: '選手' }).getByRole('button').nth(candidate);
+    // ボタンの字は「背番号 名前 ポジション」
+    const name = ((await button.textContent()) ?? '').trim().split(/\s+/).slice(1, -1).join(' ');
+    await button.click();
+    return name;
+  }
+
+  test('初めは 11 個の空のコマが並び、型を選ぶと URL に型が入ってコマの位置が変わる', async ({ page }) => {
+    await expect(pieces(page)).toHaveCount(11);
+    await expect(pieces(page).locator('.mark.empty')).toHaveCount(11);
+    const before = await pieces(page).nth(10).getAttribute('style');
+
+    await page.getByLabel('型').selectOption('4-3-3');
+
+    expect(hashParam(page, 'f')).toBe('4-3-3');
+    expect(await pieces(page).nth(10).getAttribute('style')).not.toBe(before);
+  });
+
+  test('コマを選んで選手を押すとコマに名前が出て、開き直しても同じ配置が出る', async ({ page }) => {
+    const name = await place(page, 0, 0);
+
+    await expect(pieces(page).nth(0)).toContainText(name);
+    await page.reload();
+    await expect(pieces(page).nth(0)).toContainText(name);
+  });
+
+  test('年度を替えて選手を足すと、違う年度の選手を混ぜて置ける', async ({ page }) => {
+    const first = await place(page, 0, 0);
+    const seasonSelect = page.getByLabel('年度');
+    // 同じ選手は 1 つのコマにしか置けないので、最新の年度と選手が重ならない、いちばん古い年度を使う
+    const other = (await seasonSelect.locator('option').last().getAttribute('value')) ?? '';
+    await seasonSelect.selectOption(other);
+    const second = await place(page, 1, 0);
+
+    await expect(pieces(page).nth(0)).toContainText(first);
+    await expect(pieces(page).nth(1)).toContainText(second);
+    expect(hashParam(page, 's')).toContain(`_${other}_`);
+  });
+
+  test('コマをマウスでドラッグすると、URL のそのコマの位置が変わる', async ({ page }) => {
+    await page.getByLabel('型').selectOption('4-4-2');
+    const before = hashParam(page, 's')?.split('.')[5];
+    const box = (await pieces(page).nth(5).boundingBox())!;
+    await page.mouse.move(box.x + box.width / 2, box.y + 20);
+    await page.mouse.down();
+    await page.mouse.move(box.x + box.width / 2 + 60, box.y + 80, { steps: 5 });
+    await page.mouse.up();
+
+    expect(hashParam(page, 's')?.split('.')[5]).not.toBe(before);
+  });
+
+  test('指の操作（pointerType が touch）でドラッグしても、URL のそのコマの位置が変わる', async ({ page }) => {
+    await page.getByLabel('型').selectOption('4-4-2');
+    const before = hashParam(page, 's')?.split('.')[5];
+    const box = (await pieces(page).nth(5).boundingBox())!;
+    const x = box.x + box.width / 2;
+    const y = box.y + 20;
+    await pieces(page).nth(5).dispatchEvent('pointerdown', { pointerType: 'touch', isPrimary: true, bubbles: true, clientX: x, clientY: y });
+    await page.evaluate(
+      ([cx, cy]) => {
+        const init = { pointerType: 'touch', isPrimary: true, bubbles: true, clientX: cx, clientY: cy };
+        window.dispatchEvent(new PointerEvent('pointermove', init));
+        window.dispatchEvent(new PointerEvent('pointerup', init));
+      },
+      [x + 60, y + 80],
+    );
+
+    expect(hashParam(page, 's')?.split('.')[5]).not.toBe(before);
+  });
+
+  test('URL に選手の表に無い選手や壊れた値を入れて開くと、そのコマは空になり、エラーが出ない', async ({ page }) => {
+    const errors: Error[] = [];
+    page.on('pageerror', (error) => errors.push(error));
+    await page.goto('/board/#f=no-such&s=50_90_2026-27_p9999.abc_<b>x</b>');
+    await page.reload();
+
+    await expect(pieces(page)).toHaveCount(11);
+    await expect(pieces(page).locator('.mark.empty')).toHaveCount(11);
+    await expect(page.getByLabel('型')).toHaveValue('4-4-2');
+    expect(errors).toEqual([]);
+  });
+
+  test('ほかのコマに置いてある選手を選ぶと、前のコマは空になる', async ({ page }) => {
+    const name = await place(page, 0, 0);
+    await place(page, 1, 0);
+
+    await expect(pieces(page).nth(1)).toContainText(name);
+    await expect(pieces(page).nth(0).locator('.mark.empty')).toHaveCount(1);
+  });
+
+  test('画像を保存すると、PNG のファイルが落ちてくる', async ({ page }) => {
+    await place(page, 0, 0);
+    const downloadPromise = page.waitForEvent('download');
+    await page.getByRole('button', { name: '画像を保存' }).click();
+    const download = await downloadPromise;
+
+    expect(download.suggestedFilename()).toBe('formation-4-4-2.png');
+    const file = readFileSync((await download.path())!);
+    // PNG のファイルの先頭の 8 バイト
+    expect([...file.subarray(0, 8)]).toEqual([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
   });
 });
 
