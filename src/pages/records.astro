@@ -1,0 +1,171 @@
+---
+// 大勝・大敗と連続の記録（ADR 0049）。試合の記録は公式戦の全試合から、連続の記録はリーグ戦を年度の中で数える。
+// PK 戦で決まった試合は引き分けとする（ADR 0048）
+import Base from '../layouts/Base.astro';
+import { loadAll, seasonSlug } from '../lib/data';
+
+const { games } = await loadAll();
+type Game = (typeof games)[number];
+const byDate = [...games].sort((a, b) => a.date.localeCompare(b.date));
+
+// 値の大きい順に上位 10 試合。値が同じなら日付の古い試合が先（sort は安定なので、日付順の並びが残る）
+const top = (list: Game[], value: (g: Game) => number) => [...list].sort((a, b) => value(b) - value(a)).slice(0, 10);
+const gameTables = [
+  { id: 'big-wins', title: '得点差の大きい勝ち', list: top(byDate.filter((g) => g.outcome === '勝'), (g) => g.goals_for - g.goals_against) },
+  { id: 'big-losses', title: '得点差の大きい負け', list: top(byDate.filter((g) => g.outcome === '敗'), (g) => g.goals_against - g.goals_for) },
+  { id: 'most-goals', title: '千葉の得点の多い試合', list: top(byDate, (g) => g.goals_for) },
+];
+
+// 連続の記録。リーグ戦の試合を年度ごとに日付の順に並べ、条件を満たす試合が続いた区間を拾う
+const result = (g: Game) => (g.outcome === '勝' ? '勝' : g.outcome === '敗' ? '敗' : '分');
+const leagueBySeason = new Map<string, Game[]>();
+for (const g of byDate.filter((g) => g.competition === 'リーグ戦')) {
+  leagueBySeason.set(g.season, [...(leagueBySeason.get(g.season) ?? []), g]);
+}
+function streaks(ok: (g: Game) => boolean) {
+  const runs: { season: string; list: Game[] }[] = [];
+  for (const [season, list] of leagueBySeason) {
+    let run: Game[] = [];
+    for (const g of [...list, null]) {
+      if (g && ok(g)) {
+        run.push(g);
+        continue;
+      }
+      if (run.length > 0) runs.push({ season, list: run });
+      run = [];
+    }
+  }
+  // 長い順に上位 5 つ。長さが同じなら古いほうが先
+  return runs
+    .sort((a, b) => b.list.length - a.list.length || a.list[0].date.localeCompare(b.list[0].date))
+    .slice(0, 5)
+    .map((r) => {
+      const n = (x: string) => r.list.filter((g) => result(g) === x).length;
+      return { ...r, breakdown: `${n('勝')} 勝 ${n('分')} 分 ${n('敗')} 敗` };
+    });
+}
+const streakTables = [
+  { id: 'wins', title: '連勝', list: streaks((g) => result(g) === '勝'), showBreakdown: false },
+  { id: 'unbeaten', title: '負けなし', list: streaks((g) => result(g) !== '敗'), showBreakdown: true },
+  { id: 'losses', title: '連敗', list: streaks((g) => result(g) === '敗'), showBreakdown: false },
+  { id: 'winless', title: '勝ちなし', list: streaks((g) => result(g) !== '勝'), showBreakdown: true },
+];
+
+const outcomeClass: Record<string, string> = { 勝: 'win', 敗: 'loss', 'PK 勝': 'win pk', 'PK 負': 'loss pk' };
+---
+
+<Base title="記録" section="records">
+  <h1>記録</h1>
+  <p class="lead">試合の表から計算した、大勝・大敗と連続の記録です。</p>
+  <ul class="small notes">
+    <li>試合の記録は公式戦の全試合から、上位 10 試合を出しています。値が同じなら日付の古い試合が先です。延長の試合は延長を含めたスコアです。天皇杯の 1993〜2004 年の試合は入っていません。</li>
+    <li>連続の記録はリーグ戦の試合を年度の中で数え、上位 5 つを出しています。年度をまたいでは数えません。PK 戦で決まった試合は引き分けとしています。</li>
+  </ul>
+
+  <h2>試合の記録</h2>
+  {
+    gameTables.map((t) => (
+      <section aria-labelledby={t.id}>
+        <h3 id={t.id}>{t.title}</h3>
+        <div class="table-wrap">
+          <table class="num" style="min-width: 820px">
+            <thead>
+              <tr>
+                <th scope="col">日付</th>
+                <th scope="col">年度</th>
+                <th scope="col">大会</th>
+                <th scope="col">節・回戦</th>
+                <th scope="col">相手</th>
+                <th scope="col">ホーム／アウェイ</th>
+                <th scope="col" class="r">スコア</th>
+                <th scope="col">勝敗</th>
+              </tr>
+            </thead>
+            <tbody>
+              {t.list.map((g) => (
+                <tr>
+                  <th scope="row">{g.date}</th>
+                  <td>
+                    <a href={`/seasons/${seasonSlug(g.season)}/`}>{g.season}</a>
+                  </td>
+                  <td>{g.competition}</td>
+                  <td>{g.round}</td>
+                  <td>{g.opponent}</td>
+                  <td>{g.venue}</td>
+                  <td class="r b">
+                    {g.goals_for}–{g.goals_against}
+                  </td>
+                  <td>
+                    <span class={outcomeClass[g.outcome]}>{g.outcome}</span>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
+    ))
+  }
+
+  <h2>連続の記録（リーグ戦）</h2>
+  {
+    streakTables.map((t) => (
+      <section aria-labelledby={t.id}>
+        <h3 id={t.id}>{t.title}</h3>
+        <div class="table-wrap">
+          <table class="num" style="min-width: 640px">
+            <thead>
+              <tr>
+                <th scope="col" class="r">試合</th>
+                <th scope="col">年度</th>
+                <th scope="col">期間</th>
+                {t.showBreakdown && <th scope="col">内訳</th>}
+              </tr>
+            </thead>
+            <tbody>
+              {t.list.map((r) => (
+                <tr>
+                  <th scope="row" class="r">{r.list.length}</th>
+                  <td>
+                    <a href={`/seasons/${seasonSlug(r.season)}/`}>{r.season}</a>
+                  </td>
+                  <td>
+                    {r.list[0].date}（{r.list[0].round}）〜 {r.list.at(-1)!.date}（{r.list.at(-1)!.round}）
+                  </td>
+                  {t.showBreakdown && <td>{r.breakdown}</td>}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
+    ))
+  }
+</Base>
+
+<style>
+  .notes {
+    margin: 0;
+    padding-left: 1.2em;
+  }
+  h3 {
+    margin: 0 0 8px;
+    font-size: 18px;
+    font-weight: 700;
+  }
+  section {
+    display: flex;
+    flex-direction: column;
+  }
+  .win {
+    color: var(--green-light);
+    font-weight: 700;
+  }
+  .loss {
+    color: var(--red-light);
+    font-weight: 700;
+  }
+  .pk {
+    opacity: 0.7;
+  }
+</style>
