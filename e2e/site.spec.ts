@@ -148,6 +148,24 @@ test.describe('背番号変遷', () => {
   });
 });
 
+test.describe('年度のページの出場の数', () => {
+  // 先発の表がある年度のページ（ADR 0053）。lineups.csv の年度の列から選ぶ
+  const lineupSeasons = [...new Set(readFileSync('data/lineups.csv', 'utf8').trim().split(/\r?\n/).slice(1).map((l) => l.split(',')[0]))];
+
+  test('先発の数を足すと、試合の数の 11 倍になり、出場は先発と途中出場の和になる', async ({ page }) => {
+    expect(lineupSeasons.length).toBeGreaterThan(0);
+    await page.goto(`/seasons/${lineupSeasons[0]}/#players`);
+    const note = await page.locator('#squad + p').textContent();
+    const gameCount = Number(note?.match(/公式戦 (\d+) 試合/)?.[1]);
+    const headers = (await page.locator('#squad ~ .table-wrap thead th').allTextContents()).map((s) => s.trim());
+    const rows = await page.locator('#squad ~ .table-wrap tbody tr').evaluateAll((trs) => trs.map((tr) => [...tr.children].map((c) => c.textContent?.trim() ?? '')));
+    const col = (name: string) => rows.map((r) => Number(r[headers.indexOf(name)]));
+
+    expect(col('先発').reduce((a, b) => a + b, 0)).toBe(gameCount * 11);
+    expect(col('出場')).toEqual(col('先発').map((s, i) => s + col('途中出場')[i]));
+  });
+});
+
 test.describe('年度のページのタブ', () => {
   test.beforeEach(() => {
     expect(SEASON_WITH_TABS, 'タブのある年度のページが無い').toBeDefined();

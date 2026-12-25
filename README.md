@@ -25,6 +25,7 @@
 | `numbers.csv` | 背番号 |
 | `transfers.csv` | 移籍 |
 | `events.csv` | 年表のうち、ほかの CSV から作れない出来事 |
+| `lineups.csv` | 試合ごとの千葉の先発（2026-27 年から） |
 
 ## 手元で動かす
 

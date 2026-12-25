@@ -15,9 +15,10 @@ export async function loadAll() {
   const numbers = (await getCollection('numbers')).map((e) => e.data);
   const transfers = (await getCollection('transfers')).map((e) => e.data);
   const events = (await getCollection('events')).map((e) => e.data);
-  // 得点と交代はページに出さず、つながりと数を確かめるだけ（ADR 0037）
+  // 得点はページに出さず、つながりと数を確かめるだけ（ADR 0037）。交代は先発と合わせて出場の数にする（ADR 0053）
   const matchGoals = (await getCollection('matchGoals')).map((e) => e.data);
   const matchSubs = (await getCollection('matchSubs')).map((e) => e.data);
+  const lineups = (await getCollection('lineups')).map((e) => e.data);
 
   const seasonIds = new Set(seasons.map((s) => s.season));
   const playerIds = new Set(players.map((p) => p.id));
@@ -35,6 +36,21 @@ export async function loadAll() {
   const goalCount = (m: (typeof games)[number], side: '千葉' | '相手') =>
     matchGoals.filter((g) => matchKey(g) === matchKey(m) && g.side === side).length;
   const slugs = seasons.map((s) => seasonSlug(s.season));
+  // 先発のある試合は 11 人そろい、選手はその年度の背番号の表にいる。交代で出た選手は先発か、それより前に入った選手で、
+  // 入った選手は先発にいない（ADR 0053）
+  const starters = (m: (typeof games)[number]) => lineups.filter((l) => matchKey(l) === matchKey(m)).map((l) => l.player_id);
+  const lineupGames = games.filter((m) => starters(m).length > 0);
+  const subsOf = (m: (typeof games)[number]) =>
+    matchSubs.filter((s) => matchKey(s) === matchKey(m)).sort((a, b) => a.minute - b.minute || (a.added ?? 0) - (b.added ?? 0));
+  const badSub = (m: (typeof games)[number]) => {
+    const onPitch = new Set(starters(m));
+    for (const s of subsOf(m)) {
+      if (!onPitch.has(s.out_id) || onPitch.has(s.in_id)) return `${s.minute} 分の ${s.out_id}→${s.in_id}`;
+      onPitch.delete(s.out_id);
+      onPitch.add(s.in_id);
+    }
+    return undefined;
+  };
   const broken = [
     ...seasons.filter((_, i) => slugs.indexOf(slugs[i]) !== i).map((s) => `seasons.csv：年度 ${s.season} のページの URL（/seasons/${seasonSlug(s.season)}/）が重なる`),
     ...playoffs.filter((p) => !seasonIds.has(p.season)).map((p) => `playoffs.csv：年度 ${p.season} が seasons.csv に無い`),
@@ -51,6 +67,12 @@ export async function loadAll() {
       .flatMap((s) => [s.out_id, s.in_id])
       .filter((id) => !playerIds.has(id))
       .map((id) => `match_subs.csv：選手 ${id} が players.csv に無い`),
+    ...lineups.filter((l) => !matchKeys.has(matchKey(l))).map((l) => `lineups.csv：試合 ${matchKey(l)} が matches.csv にも playoff_games.csv にも無い`),
+    ...lineups
+      .filter((l) => !numbers.some((n) => n.season === l.season && n.player_id === l.player_id))
+      .map((l) => `lineups.csv：${matchKey(l)} の ${l.player_id} が numbers.csv のその年度に無い`),
+    ...lineupGames.filter((m) => starters(m).length !== 11).map((m) => `lineups.csv：試合 ${matchKey(m)} の先発が ${starters(m).length} 人`),
+    ...lineupGames.filter((m) => badSub(m)).map((m) => `lineups.csv：試合 ${matchKey(m)} の交代 ${badSub(m)} が先発と合わない`),
     ...games
       .filter((m) => recorded.has(matchKey(m)))
       .filter((m) => goalCount(m, '千葉') !== m.goals_for || goalCount(m, '相手') !== m.goals_against)
@@ -69,5 +91,5 @@ export async function loadAll() {
   const reversed = dated.findIndex((t, i) => i > 0 && t.date! < dated[i - 1].date!);
   if (reversed > 0) throw new Error(`transfers.csv：${dated[reversed].player_id} の ${dated[reversed].date} の行が、前の行より古い`);
 
-  return { seasons, playoffs, games, players, numbers, transfers, events };
+  return { seasons, playoffs, games, players, numbers, transfers, events, lineups, matchSubs };
 }
