@@ -69,5 +69,5 @@ export async function loadAll() {
   const reversed = dated.findIndex((t, i) => i > 0 && t.date! < dated[i - 1].date!);
   if (reversed > 0) throw new Error(`transfers.csv：${dated[reversed].player_id} の ${dated[reversed].date} の行が、前の行より古い`);
 
-  return { seasons, playoffs, games, players, numbers, transfers, events };
+  return { seasons, playoffs, games, players, numbers, transfers, events, matchGoals };
 }
