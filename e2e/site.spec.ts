@@ -1,5 +1,5 @@
 // ページの表示と、選手一覧の絞り込み（src/pages/players.astro の script）、年度のページのタブ
-// （src/pages/seasons/[season].astro の script）、フォーメーションボード（src/pages/board.astro の script）をブラウザで確かめる。
+// （src/pages/seasons/[season].astro の script）、フォーメーションボード（src/pages/board.astro の script）、対戦相手の試合の一覧の開閉（src/pages/opponents.astro の script）をブラウザで確かめる。
 // 選手・年度・ポジションの値は data/ の CSV で変わるので、決め打ちにせず画面に出ているものから読む。
 
 import { readdirSync, readFileSync } from 'node:fs';
@@ -347,6 +347,70 @@ test.describe('フォーメーションボード', () => {
     const file = readFileSync((await download.path())!);
     // PNG のファイルの先頭の 8 バイト
     expect([...file.subarray(0, 8)]).toEqual([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
+  });
+});
+
+test.describe('対戦相手', () => {
+  test.beforeEach(async ({ page }) => {
+    await page.goto('/opponents/');
+  });
+
+  // 相手の行（試合の一覧の行は除く）
+  const clubRows = (page: Page) => page.locator('tbody tr.club');
+
+  test('初めは試合の一覧が畳まれていて、相手の名前を押すと公式戦の試合数と同じ数の試合が出て、もう一度押すと畳まれる', async ({ page }) => {
+    const row = clubRows(page).first();
+    const button = row.getByRole('button');
+    const played = Number(await row.locator('td').first().textContent());
+    const panel = page.locator(`#${await button.getAttribute('aria-controls')}`);
+
+    await expect(panel).toBeHidden();
+    await button.click();
+    await expect(button).toHaveAttribute('aria-expanded', 'true');
+    await expect(panel.locator('tbody tr')).toHaveCount(played);
+    await button.click();
+    await expect(panel).toBeHidden();
+  });
+
+  test('どの相手も、公式戦とリーグ戦のそれぞれで、勝・分・敗の和が試合数と合う', async ({ page }) => {
+    for (const row of await clubRows(page).all()) {
+      const cells = (await row.locator('> td').allTextContents()).map((s) => parseInt(s, 10) || 0);
+      for (const start of [0, 6]) {
+        expect(cells[start + 1] + cells[start + 2] + cells[start + 3]).toBe(cells[start]);
+      }
+    }
+  });
+
+  test('club_names.csv の前の名前は、相手の行の名前としては出ず、まとめる先の行に添えられる', async ({ page }) => {
+    const pairs = readFileSync(path.join(import.meta.dirname, '..', 'data', 'club_names.csv'), 'utf8')
+      .trim()
+      .split(/\r?\n/)
+      .slice(1)
+      .map((line) => line.split(','));
+    const names = await clubRows(page).getByRole('button').allTextContents();
+
+    for (const [name, sameAs] of pairs) {
+      expect(names.map((n) => n.trim())).not.toContain(name);
+      await expect(clubRows(page).filter({ has: page.getByRole('button', { name: sameAs, exact: true }) }).locator('th .small')).toContainText(name);
+    }
+  });
+
+  test('横浜フリューゲルスは、横浜F・マリノスとは別の相手として出る（ADR 0048）', async ({ page }) => {
+    const names = (await clubRows(page).getByRole('button').allTextContents()).map((n) => n.trim());
+
+    expect(names).toContain('横浜フリューゲルス');
+    expect(names).toContain('横浜F・マリノス');
+  });
+
+  test.describe('JavaScript が動かないとき', () => {
+    test.use({ javaScriptEnabled: false });
+
+    test('相手の名前のボタンが出ず、どの相手の試合の一覧も出たまま', async ({ page }) => {
+      await page.goto('/opponents/');
+
+      await expect(page.locator('.toggle').filter({ visible: true })).toHaveCount(0);
+      await expect(page.locator('tr.games').filter({ visible: false })).toHaveCount(0);
+    });
   });
 });
 
