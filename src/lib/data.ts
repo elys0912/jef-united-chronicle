@@ -1,9 +1,14 @@
 import { getCollection } from 'astro:content';
 
+type Timed = { minute: number; added?: number; row: number };
+
 // 年度のページの URL に使う。「2025」「2026-27」はそのまま、「2026 百年構想リーグ」のような特別な大会は「2026-special」にする
 export function seasonSlug(season: string) {
   return /^\d{4}(-\d{2})?$/.test(season) ? season : `${season.slice(0, 4)}-special`;
 }
+
+// 得点・交代・先発の表が指す試合。試合の表と昇格プレーオフの表で重ならない
+export const matchKey = (m: { season: string; competition: string; round: string }) => `${m.season}/${m.competition}/${m.round}`;
 
 // 表どうしのつながりを確かめてから返す。つながらない行があればビルドを止める
 export async function loadAll() {
@@ -15,16 +20,16 @@ export async function loadAll() {
   const numbers = (await getCollection('numbers')).map((e) => e.data);
   const transfers = (await getCollection('transfers')).map((e) => e.data);
   const events = (await getCollection('events')).map((e) => e.data);
-  // 得点はページに出さず、つながりと数を確かめるだけ（ADR 0037）。交代は先発と合わせて出場の数にする（ADR 0053）
-  const matchGoals = (await getCollection('matchGoals')).map((e) => e.data);
-  const matchSubs = (await getCollection('matchSubs')).map((e) => e.data);
+  // 得点と交代は時間の順にする。同じ分の中は CSV の行の順（出典に出ている順）
+  const byTime = (a: Timed, b: Timed) => a.minute - b.minute || (a.added ?? 0) - (b.added ?? 0) || a.row - b.row;
+  const matchGoals = (await getCollection('matchGoals')).map((e) => e.data).sort(byTime);
+  const matchSubs = (await getCollection('matchSubs')).map((e) => e.data).sort(byTime);
   const clubNames = (await getCollection('clubNames')).map((e) => e.data);
   const managerSpells = (await getCollection('managerSpells')).map((e) => e.data);
-  const lineups = (await getCollection('lineups')).map((e) => e.data);
+  const lineups = (await getCollection('lineups')).map((e) => e.data).sort((a, b) => a.row - b.row);
 
   const seasonIds = new Set(seasons.map((s) => s.season));
   const playerIds = new Set(players.map((p) => p.id));
-  const matchKey = (m: { season: string; competition: string; round: string }) => `${m.season}/${m.competition}/${m.round}`;
   // 全公式戦の試合。試合の表と、昇格プレーオフの表の試合（大会の名前はその年度の playoffs.csv の name、スタジアムは持たない）。
   // 得点と交代が指す試合で、年度のページの試合の表にもなる（ADR 0030）
   const playoffName = new Map(playoffs.map((p) => [p.season, p.name]));
@@ -35,8 +40,9 @@ export async function loadAll() {
   const matchKeys = new Set(games.map(matchKey));
   // 得点か交代の行がある試合は、得点の行の数を試合のスコアと突き合わせる。延長の得点は数に入り、PK 戦の得点は入らない
   const recorded = new Set([...matchGoals, ...matchSubs].map(matchKey));
+  const goalsByMatch = Map.groupBy(matchGoals, matchKey);
   const goalCount = (m: (typeof games)[number], side: '千葉' | '相手') =>
-    matchGoals.filter((g) => matchKey(g) === matchKey(m) && g.side === side).length;
+    (goalsByMatch.get(matchKey(m)) ?? []).filter((g) => g.side === side).length;
   const slugs = seasons.map((s) => seasonSlug(s.season));
   // 対応表の名前は、どちらも試合の相手の名前。まとめる先の名前を、さらに別の名前へまとめることはしない
   const opponents = new Set(games.map((g) => g.opponent));
@@ -47,10 +53,10 @@ export async function loadAll() {
   const changedSeasons = seasons.filter((s) => s.manager.includes('→')).map((s) => s.season);
   // 先発のある試合は 11 人そろい、選手はその年度の背番号の表にいる。交代で出た選手は先発か、それより前に入った選手で、
   // 入った選手は先発にいない（ADR 0053）
-  const starters = (m: (typeof games)[number]) => lineups.filter((l) => matchKey(l) === matchKey(m)).map((l) => l.player_id);
+  const lineupsByMatch = Map.groupBy(lineups, matchKey);
+  const starters = (m: (typeof games)[number]) => (lineupsByMatch.get(matchKey(m)) ?? []).map((l) => l.player_id);
   const lineupGames = games.filter((m) => starters(m).length > 0);
-  const subsOf = (m: (typeof games)[number]) =>
-    matchSubs.filter((s) => matchKey(s) === matchKey(m)).sort((a, b) => a.minute - b.minute || (a.added ?? 0) - (b.added ?? 0));
+  const subsOf = (m: (typeof games)[number]) => matchSubs.filter((s) => matchKey(s) === matchKey(m));
   const badSub = (m: (typeof games)[number]) => {
     const onPitch = new Set(starters(m));
     for (const s of subsOf(m)) {

@@ -119,7 +119,7 @@ const matches = defineCollection({
   }),
 });
 
-// 試合ごとの得点と千葉の交代。ページには出さずに持つ（ADR 0037）。選手一覧の通算得点だけに使う（ADR 0046）。試合は season・competition・round で、
+// 試合ごとの得点と千葉の交代。年度のページの試合の表で出す（ADR 0055）。試合は season・competition・round で、
 // matches.csv の行か、昇格プレーオフの表の試合（competition は playoffs.csv の name）を指す
 const competition = z.enum([...matchCompetition.options, ...playoffName.options]);
 
@@ -141,6 +141,7 @@ const matchGoals = defineCollection({
       side: z.enum(['千葉', '相手']),
       player_id: z.string(),
       own_goal: z.enum(['OG', '']).transform((s) => s === 'OG'),
+      row: count,
     })
     .refine((g) => (g.side === '千葉' && !g.own_goal) === (g.player_id !== ''), {
       message: '千葉の得点（オウンゴールを除く）だけ player_id を書き、ほかは空にする',
@@ -158,6 +159,7 @@ const matchSubs = defineCollection({
     added: optionalCount,
     out_id: z.string().min(1),
     in_id: z.string().min(1),
+    row: count,
   }),
 });
 
@@ -169,6 +171,7 @@ const lineups = defineCollection({
     competition,
     round: z.string().min(1),
     player_id: z.string().min(1),
+    row: count,
   }),
 });
 
