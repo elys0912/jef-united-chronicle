@@ -158,6 +158,22 @@ test.describe('選手ごとのページ', () => {
   });
 });
 
+test('選手のページの年度を開くと、出場の数と同じ数の試合が出て、日付を押すとその試合の明細が開く', async ({ page }) => {
+  await page.goto('/records/');
+  await page.getByRole('region', { name: '公式戦の通算出場' }).locator('tbody a').first().click();
+  const season = page.getByRole('region', { name: '出場した試合' }).locator('details').first();
+  await expect(season.locator('table')).toBeHidden();
+
+  await season.locator('summary').click();
+
+  const apps = /出場 (\d+)/.exec((await season.locator('summary').textContent()) ?? '')![1];
+  await expect(season.locator('tbody tr').filter({ visible: true })).toHaveCount(Number(apps));
+  const link = season.locator('tbody a').first();
+  const date = await link.textContent();
+  await link.click();
+  await expect(page).toHaveURL(new RegExp(`/seasons/[^/]+/#${date}$`));
+});
+
 test('記録の通算出場の 1 位は、選手一覧で公式戦の出場がいちばん多い選手と同じ', async ({ page }) => {
   await page.goto('/players/');
   const headers = (await page.locator('thead th').allTextContents()).map((s) => s.trim());
