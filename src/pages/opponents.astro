@@ -2,7 +2,7 @@
 // 対戦相手別の通算成績（ADR 0048）。名前が変わったクラブは club_names.csv で 1 つの相手にまとめ、
 // リーグ戦と公式戦の 2 つを数える。PK 戦で決まった試合は引き分けに数え、PK 戦の勝ち負けを添える
 import Base from '../layouts/Base.astro';
-import { loadAll, seasonSlug } from '../lib/data';
+import { loadAll, matchHref, seasonSlug } from '../lib/data';
 
 const { games, clubNames } = await loadAll();
 const sameAs = new Map(clubNames.map((c) => [c.name, c.same_as]));
@@ -52,7 +52,7 @@ const pkText = (t: ReturnType<typeof tally>) => (t.pkWon + t.pkLost > 0 ? `う�
 <Base title="対戦相手" section="opponents">
   <h1>対戦相手</h1>
   <p class="lead">
-    公式戦で対戦した相手ごとの通算成績です。名前が変わったクラブは 1 つにまとめ、最後に対戦したときの名前で載せています。並びは公式戦の試合数の多い順です。相手の名前を押すと、その相手との試合が出ます。
+    公式戦で対戦した相手ごとの通算成績です。名前が変わったクラブは 1 つにまとめ、最後に対戦したときの名前で載せています。並びは公式戦の試合数の多い順です。相手の名前を押すと、その相手との試合が出ます。試合の日付を押すと、その試合の得点と交代と先発が開きます。
   </p>
   <ul class="small notes">
     <li>公式戦は、リーグ戦・リーグカップ・天皇杯・国際大会と、昇格プレーオフ・入れ替え戦の合計です。天皇杯の 1993〜1999 年の試合と、2001 年の準々決勝は入っていません。</li>
@@ -143,7 +143,9 @@ const pkText = (t: ReturnType<typeof tally>) => (t.pkWon + t.pkLost > 0 ? `う�
                     <tbody>
                       {r.list.map((g) => (
                         <tr>
-                          <th scope="row">{g.date}</th>
+                          <th scope="row">
+                            <a href={matchHref(g)}>{g.date}</a>
+                          </th>
                           <td>
                             <a href={`/seasons/${seasonSlug(g.season)}/`}>{g.season}</a>
                           </td>

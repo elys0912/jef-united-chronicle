@@ -547,6 +547,15 @@ test.describe('記録', () => {
     });
   }
 
+  test('試合の日付を押すと、年度のページでその試合の明細が開く', async ({ page }) => {
+    const link = page.locator('#big-wins + .table-wrap tbody th a').first();
+    const date = (await link.textContent())!.trim();
+    await link.click();
+
+    await expect(page).toHaveURL(new RegExp(`/seasons/.+/#${date}$`));
+    await expect(page.locator(`#detail-${date}`)).toBeVisible();
+  });
+
   test('公式戦の通算得点の 1 位は、選手一覧の公式戦得点の最大と同じ数', async ({ page }) => {
     const top = Number(await page.locator('#scorers + .table-wrap tbody tr').first().locator('td.b').textContent());
     await page.goto('/players/');

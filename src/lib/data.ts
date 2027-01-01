@@ -7,6 +7,9 @@ export function seasonSlug(season: string) {
   return /^\d{4}(-\d{2})?$/.test(season) ? season : `${season.slice(0, 4)}-special`;
 }
 
+// 年度のページの、その試合の明細を開いた状態の URL（ADR 0057）
+export const matchHref = (m: { season: string; date: string }) => `/seasons/${seasonSlug(m.season)}/#${m.date}`;
+
 // 得点・交代・先発の表が指す試合。試合の表と昇格プレーオフの表で重ならない
 export const matchKey = (m: { season: string; competition: string; round: string }) => `${m.season}/${m.competition}/${m.round}`;
 

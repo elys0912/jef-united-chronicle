@@ -2,7 +2,7 @@
 // 大勝・大敗と連続の記録（ADR 0049）。試合の記録は公式戦の全試合から、連続の記録はリーグ戦を年度の中で数える。
 // PK 戦で決まった試合は引き分けとする（ADR 0048）。得点者の順位と試合展開は、得点と交代の表から数える（ADR 0056）
 import Base from '../layouts/Base.astro';
-import { loadAll, matchKey, seasonSlug } from '../lib/data';
+import { loadAll, matchHref, matchKey, seasonSlug } from '../lib/data';
 
 const { games, seasons, players, matchGoals, matchSubs } = await loadAll();
 type Game = (typeof games)[number];
@@ -125,7 +125,7 @@ const outcomeClass: Record<string, string> = { 勝: 'win', 敗: 'loss', 'PK 勝'
 
 <Base title="記録" section="records">
   <h1>記録</h1>
-  <p class="lead">試合と得点の表から計算した、大勝・大敗、連続の記録、得点者の順位、試合展開の記録です。</p>
+  <p class="lead">試合と得点の表から計算した、大勝・大敗、連続の記録、得点者の順位、試合展開の記録です。日付を押すと、その試合の得点と交代と先発が開きます。</p>
   <p class="jump"><a href="#games">試合</a><a href="#streaks">連続</a><a href="#goals">得点者</a><a href="#flow">試合展開</a></p>
   <ul class="small notes">
     <li>試合の記録は公式戦の全試合から、上位 10 試合を出しています。値が同じなら日付の古い試合が先です。延長の試合は延長を含めたスコアです。天皇杯の 1993〜1999 年の試合と、2001 年の準々決勝は入っていません。</li>
@@ -155,7 +155,9 @@ const outcomeClass: Record<string, string> = { 勝: 'win', 敗: 'loss', 'PK 勝'
             <tbody>
               {t.list.map((g) => (
                 <tr>
-                  <th scope="row">{g.date}</th>
+                  <th scope="row">
+                    <a href={matchHref(g)}>{g.date}</a>
+                  </th>
                   <td>
                     <a href={`/seasons/${seasonSlug(g.season)}/`}>{g.season}</a>
                   </td>
@@ -201,7 +203,7 @@ const outcomeClass: Record<string, string> = { 勝: 'win', 敗: 'loss', 'PK 勝'
                     <a href={`/seasons/${seasonSlug(r.season)}/`}>{r.season}</a>
                   </td>
                   <td>
-                    {r.list[0].date}（{r.list[0].round}）〜 {r.list.at(-1)!.date}（{r.list.at(-1)!.round}）
+                    <a href={matchHref(r.list[0])}>{r.list[0].date}</a>（{r.list[0].round}）〜 <a href={matchHref(r.list.at(-1)!)}>{r.list.at(-1)!.date}</a>（{r.list.at(-1)!.round}）
                   </td>
                   {t.showBreakdown && <td>{r.breakdown}</td>}
                 </tr>
@@ -296,7 +298,9 @@ const outcomeClass: Record<string, string> = { 勝: 'win', 敗: 'loss', 'PK 勝'
           {
             hatTricks.map((h) => (
               <tr>
-                <th scope="row">{h.game.date}</th>
+                <th scope="row">
+                  <a href={matchHref(h.game)}>{h.game.date}</a>
+                </th>
                 <td>
                   <a href={`/seasons/${seasonSlug(h.game.season)}/`}>{h.game.season}</a>
                 </td>
@@ -395,7 +399,9 @@ const outcomeClass: Record<string, string> = { 勝: 'win', 敗: 'loss', 'PK 勝'
             <tbody>
               {t.list.map((g) => (
                 <tr>
-                  <th scope="row">{g.date}</th>
+                  <th scope="row">
+                    <a href={matchHref(g)}>{g.date}</a>
+                  </th>
                   <td>
                     <a href={`/seasons/${seasonSlug(g.season)}/`}>{g.season}</a>
                   </td>
