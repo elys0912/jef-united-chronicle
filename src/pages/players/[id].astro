@@ -1,23 +1,28 @@
 ---
-// 選手ごとのページ（ADR 0051）。年度ごとの背番号と得点、千葉での加入と退団の全部の行を出す。
+// 選手ごとのページ（ADR 0051）。年度ごとの背番号と出場（ADR 0058）と得点、千葉での加入と退団の全部の行を出す。
 // 得点の数え方は選手一覧と同じ（オウンゴールは数えない。ADR 0046）
 import Base from '../../layouts/Base.astro';
 import { loadAll, seasonSlug } from '../../lib/data';
 
 export async function getStaticPaths() {
-  const { seasons, players, numbers, transfers, matchGoals } = await loadAll();
+  const { seasons, players, numbers, transfers, matchGoals, appearances } = await loadAll();
   return players.map((player) => {
     const own = numbers.filter((n) => n.player_id === player.id);
     const goals = matchGoals.filter((g) => g.player_id === player.id);
+    const played = appearances.filter((a) => a.player_id === player.id);
     // 新しい年度が先（loadAll が seasons を新しい順に並べている）
     const rows = seasons
       .filter((s) => own.some((n) => n.season === s.season))
       .map((s) => {
         const inSeason = goals.filter((g) => g.season === s.season);
+        const playedInSeason = played.filter((a) => a.season === s.season);
         return {
           season: s.season,
           numbers: own.filter((n) => n.season === s.season).flatMap((n) => n.number ?? []),
           notes: own.filter((n) => n.season === s.season).flatMap((n) => n.note ?? []),
+          leagueApps: playedInSeason.filter((a) => a.competition === 'リーグ戦').length,
+          allApps: playedInSeason.length,
+          starts: playedInSeason.filter((a) => a.isStarter).length,
           leagueGoals: inSeason.filter((g) => g.competition === 'リーグ戦').length,
           allGoals: inSeason.length,
         };
@@ -30,7 +35,7 @@ export async function getStaticPaths() {
 }
 
 const { player, rows, moves } = Astro.props;
-const total = (key: 'leagueGoals' | 'allGoals') => rows.reduce((s, r) => s + r[key], 0);
+const total = (key: 'leagueApps' | 'allApps' | 'starts' | 'leagueGoals' | 'allGoals') => rows.reduce((s, r) => s + r[key], 0);
 ---
 
 <Base title={player.name} section="players" isSectionTop={false}>
@@ -43,13 +48,16 @@ const total = (key: 'leagueGoals' | 'allGoals') => rows.reduce((s, r) => s + r[k
 
   <section aria-labelledby="seasons">
     <h2 id="seasons">年度ごとの記録</h2>
-    <p class="small">得点は千葉での公式戦の得点です。公式戦にはリーグ戦・カップ戦・国際大会・プレーオフを含みます。1993〜2000 年の天皇杯の得点と、2001 年の天皇杯の 4 回戦から後の得点は入っていません。背番号が年間で固定でなかった年は、背番号を空にしています。</p>
+    <p class="small">出場と得点は千葉でのものです。公式戦にはリーグ戦・カップ戦・国際大会・プレーオフを含みます。1993〜2000 年の天皇杯の得点と、2001 年の天皇杯の 4 回戦から後の得点は入っていません。公式戦の出場には、載せていない試合と、交代の記録が無い試合の途中出場が入っていません。背番号が年間で固定でなかった年は、背番号を空にしています。</p>
     <div class="table-wrap">
-      <table class="num">
+      <table class="num" style="min-width: 720px">
         <thead>
           <tr>
             <th scope="col">年度</th>
             <th scope="col">背番号</th>
+            <th scope="col" class="r">リーグ戦出場</th>
+            <th scope="col" class="r">公式戦出場</th>
+            <th scope="col" class="r">うち先発</th>
             <th scope="col" class="r">リーグ戦得点</th>
             <th scope="col" class="r">公式戦得点</th>
           </tr>
@@ -65,6 +73,9 @@ const total = (key: 'leagueGoals' | 'allGoals') => rows.reduce((s, r) => s + r[k
                   {r.numbers.join('・') || '—'}
                   {r.notes.length > 0 && <div class="small">{r.notes.join('。')}</div>}
                 </td>
+                <td class="r">{r.leagueApps}</td>
+                <td class="r">{r.allApps}</td>
+                <td class="r">{r.starts}</td>
                 <td class="r">{r.leagueGoals}</td>
                 <td class="r">{r.allGoals}</td>
               </tr>
@@ -75,6 +86,9 @@ const total = (key: 'leagueGoals' | 'allGoals') => rows.reduce((s, r) => s + r[k
           <tr>
             <th scope="row">通算</th>
             <td></td>
+            <td class="r b">{total('leagueApps')}</td>
+            <td class="r b">{total('allApps')}</td>
+            <td class="r b">{total('starts')}</td>
             <td class="r b">{total('leagueGoals')}</td>
             <td class="r b">{total('allGoals')}</td>
           </tr>

@@ -2,7 +2,7 @@
 import Base from '../layouts/Base.astro';
 import { loadAll } from '../lib/data';
 
-const { seasons, players, numbers, transfers, matchGoals } = await loadAll();
+const { seasons, players, numbers, transfers, matchGoals, appearances } = await loadAll();
 const seasonOrder = (s: string) => seasons.findIndex((x) => x.season === s);
 
 const rows = players.map((p) => {
@@ -18,6 +18,7 @@ const rows = players.map((p) => {
   };
   // オウンゴールの行は player_id が空なので、選手の得点に入らない（ADR 0046）
   const goals = matchGoals.filter((g) => g.player_id === p.id);
+  const played = appearances.filter((a) => a.player_id === p.id);
 
   return {
     ...p,
@@ -25,6 +26,8 @@ const rows = players.map((p) => {
     numbers: [...new Set(own.flatMap((n) => n.number ?? []))].join('、'),
     from: lastIn ? label(lastIn) : '—',
     to: left ? label(lastOut) : '—',
+    leagueApps: played.filter((a) => a.competition === 'リーグ戦').length,
+    allApps: played.length,
     leagueGoals: goals.filter((g) => g.competition === 'リーグ戦').length,
     allGoals: goals.length,
   };
@@ -39,7 +42,7 @@ const showYouth = rows.some((r) => r.youth !== undefined);
 
 <Base title="選手一覧" section="players">
   <h1>選手一覧</h1>
-  <p class="lead">トップチームに在籍した選手です。1993 年から載せています。写真は載せません。並びは名前のローマ字の ABC 順です。得点は千葉での通算で、公式戦にはリーグ戦・カップ戦・国際大会・プレーオフを含みます。公式戦の得点には、1993〜2000 年の天皇杯の得点と、2001 年の天皇杯の 4 回戦から後の得点が入っていません。</p>
+  <p class="lead">トップチームに在籍した選手です。1993 年から載せています。写真は載せません。並びは名前のローマ字の ABC 順です。出場と得点は千葉での通算で、公式戦にはリーグ戦・カップ戦・国際大会・プレーオフを含みます。公式戦の得点には、1993〜2000 年の天皇杯の得点と、2001 年の天皇杯の 4 回戦から後の得点が入っていません。公式戦の出場には、載せていない試合と、交代の記録が無い試合の途中出場が入っていません。</p>
 
   <div class="filters">
     <div class="field grow">
@@ -68,13 +71,15 @@ const showYouth = rows.some((r) => r.youth !== undefined);
   </div>
 
   <div class="table-wrap">
-    <table style="min-width: 960px">
+    <table style="min-width: 1120px">
       <thead>
         <tr>
           <th scope="col">名前</th>
           <th scope="col">ポジション</th>
           <th scope="col">在籍</th>
           <th scope="col">背番号</th>
+          <th scope="col">リーグ戦出場</th>
+          <th scope="col">公式戦出場</th>
           <th scope="col">リーグ戦得点</th>
           <th scope="col">公式戦得点</th>
           <th scope="col">加入元</th>
@@ -98,12 +103,14 @@ const showYouth = rows.some((r) => r.youth !== undefined);
               <td>{r.position}</td>
               <td class="num">{r.seasons.join('、') || '—'}</td>
               <td class="num b">{r.numbers || '—'}</td>
+              <td class="num">{r.leagueApps}</td>
+              <td class="num">{r.allApps}</td>
               <td class="num">{r.leagueGoals}</td>
               <td class="num">{r.allGoals}</td>
               <td>{r.from}</td>
               <td>{r.to}</td>
               {showYouth && <td>{r.youth ? 'ユース出身' : '—'}</td>}
-              <td>
+              <td class="nowrap">
                 <a href={r.source_url} rel="noopener">
                   リンク
                 </a>
@@ -188,6 +195,9 @@ const showYouth = rows.some((r) => r.youth !== undefined);
     background: var(--surface);
     color: var(--text);
     cursor: pointer;
+  }
+  .nowrap {
+    white-space: nowrap;
   }
   button[aria-pressed='true'] {
     border-color: var(--yellow);
