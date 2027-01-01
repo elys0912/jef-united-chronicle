@@ -275,12 +275,37 @@ test.describe('年度のページの試合の表', () => {
     await page.goto(SEASON_WITH_MATCHES!);
     const table = page.getByRole('region', { name: '試合' }).getByRole('table');
 
-    const dates = await table.locator('tbody th').allTextContents();
+    const dates = await table.locator('tr.game th').allTextContents();
     expect(dates.length).toBeGreaterThan(0);
     expect(dates).toEqual([...dates].sort());
-    for (const outcome of await table.locator('tbody td:nth-of-type(7) span').allTextContents()) {
+    for (const outcome of await table.locator('tr.game td:nth-of-type(7) span').allTextContents()) {
       expect(['勝', '分', '敗', 'PK 勝', 'PK 負']).toContain(outcome);
     }
+  });
+
+  test('得点の記録がある試合の相手の名前を押すと、最後の得点の後のスコアが試合のスコアと同じ経過が出て、もう一度押すと畳まれる', async ({ page }) => {
+    await page.goto(SEASON_WITH_MATCHES!);
+    const panel = page.locator('tr.detail').filter({ has: page.locator('dd:nth-of-type(1) li') }).first();
+    const row = page.locator('tr.game').filter({ has: page.locator(`[aria-controls="${await panel.getAttribute('id')}"]`) });
+    const score = (await row.locator('td.b').textContent())!.trim();
+
+    await expect(panel).toBeHidden();
+    await row.getByRole('button').click();
+    await expect(panel).toBeVisible();
+    await expect(panel.locator('dd:nth-of-type(1) li').last()).toContainText(score);
+    await row.getByRole('button').click();
+    await expect(panel).toBeHidden();
+  });
+
+  test.describe('JavaScript が動かないとき', () => {
+    test.use({ javaScriptEnabled: false });
+
+    test('相手の名前のボタンが出ず、どの試合の得点と交代も出たまま', async ({ page }) => {
+      await page.goto(SEASON_WITH_MATCHES!);
+
+      await expect(page.locator('tr.game .toggle').filter({ visible: true })).toHaveCount(0);
+      await expect(page.locator('tr.detail').filter({ visible: false })).toHaveCount(0);
+    });
   });
 });
 

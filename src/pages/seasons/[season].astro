@@ -3,11 +3,29 @@
 // 選手（背番号の行がある年度だけ）と、その年度の加入と退団も出す（ADR 0023）
 import Base from '../../layouts/Base.astro';
 import Points from '../../components/Points.astro';
-import { loadAll, seasonSlug } from '../../lib/data';
+import { loadAll, matchKey, seasonSlug } from '../../lib/data';
 
 export async function getStaticPaths() {
-  const { seasons, playoffs, games, players, numbers, transfers, lineups, matchSubs } = await loadAll();
+  const { seasons, playoffs, games, players, numbers, transfers, lineups, matchGoals, matchSubs } = await loadAll();
   const playerOf = new Map(players.map((p) => [p.id, p]));
+  // 試合の行を開くと出る、得点の経過と交代と先発（ADR 0055）
+  const goalsByMatch = Map.groupBy(matchGoals, matchKey);
+  const subsByMatch = Map.groupBy(matchSubs, matchKey);
+  const lineupsByMatch = Map.groupBy(lineups, matchKey);
+  const detailOf = (game: (typeof games)[number]) => {
+    const key = matchKey(game);
+    let goalsFor = 0;
+    let goalsAgainst = 0;
+    return {
+      goals: (goalsByMatch.get(key) ?? []).map((g) => {
+        if (g.side === '千葉') goalsFor += 1;
+        else goalsAgainst += 1;
+        return { ...g, scorer: playerOf.get(g.player_id), score: `${goalsFor}–${goalsAgainst}` };
+      }),
+      subs: (subsByMatch.get(key) ?? []).map((m) => ({ ...m, out: playerOf.get(m.out_id)!, in: playerOf.get(m.in_id)! })),
+      starters: (lineupsByMatch.get(key) ?? []).map((l) => playerOf.get(l.player_id)!),
+    };
+  };
   return seasons.map((s, i) => {
     // 加入と退団は、この年度の始まりの月から、次の年度の始まりの月の前まで。seasons は新しい年度が先なので、次の年度は 1 つ前
     const next = seasons[i - 1];
@@ -23,7 +41,10 @@ export async function getStaticPaths() {
         record: s,
         playoff,
         // 試合の表と昇格プレーオフ・入れ替え戦の試合を、日付の順に 1 つの表にする（ADR 0028・0030）
-        games: games.filter((g) => g.season === s.season).sort((a, b) => a.date.localeCompare(b.date)),
+        games: games
+          .filter((g) => g.season === s.season)
+          .sort((a, b) => a.date.localeCompare(b.date))
+          .map((g) => ({ ...g, ...detailOf(g) })),
         squad: numbers
           .filter((n) => n.season === s.season)
           .sort((a, b) => (a.number ?? 0) - (b.number ?? 0))
@@ -43,6 +64,8 @@ export async function getStaticPaths() {
 const { record, playoff, games, squad, moves, lineupGameCount } = Astro.props;
 // 勝敗の文字に添える色（ADR 0028）。PK 戦で決まった試合は薄くする
 const outcomeClass: Record<string, string> = { 勝: 'win', 敗: 'loss', 'PK 勝': 'win pk', 'PK 負': 'loss pk' };
+// 「45+2 分」のように、ロスタイムの分を足して書く
+const timeText = (t: { minute: number; added?: number }) => `${t.minute}${t.added === undefined ? '' : `+${t.added}`} 分`;
 // 選手も加入と退団も無い年度は、タブを出さずに戦績だけにする（ADR 0027）
 const hasPlayers = squad.length > 0 || moves.length > 0;
 ---
@@ -84,6 +107,7 @@ const hasPlayers = squad.length > 0 || moves.length > 0;
 
     <section aria-labelledby="games">
       <h2 id="games">試合</h2>
+      <p class="small">相手の名前を押すと、得点と千葉の交代が出ます。先発を記録している試合は、先発も出ます。</p>
       {
         games.length > 0 && (
           <div class="table-wrap">
@@ -102,27 +126,86 @@ const hasPlayers = squad.length > 0 || moves.length > 0;
                 </tr>
               </thead>
               <tbody>
-                {games.map((g) => (
-                  <tr>
-                    <th scope="row">{g.date}</th>
-                    <td>{g.competition}</td>
-                    <td>{g.round}</td>
-                    <td>{g.opponent}</td>
-                    <td>{g.venue}</td>
-                    <td>{g.stadium ?? '—'}</td>
-                    <td class="r b">
-                      {g.goals_for}–{g.goals_against}
-                    </td>
-                    <td>
-                      <span class={outcomeClass[g.outcome]}>{g.outcome}</span>
-                      {g.note && <div class="small">{g.note}</div>}
-                    </td>
-                    <td>
-                      <a href={g.source_url} rel="noopener">
-                        リンク
-                      </a>
-                    </td>
-                  </tr>
+                {games.map((g, i) => (
+                  <>
+                    <tr class="game">
+                      <th scope="row">{g.date}</th>
+                      <td>{g.competition}</td>
+                      <td>{g.round}</td>
+                      <td>
+                        <button type="button" class="toggle" aria-expanded="false" aria-controls={`detail-${i}`} hidden>
+                          <span class="arrow" aria-hidden="true" />
+                          {g.opponent}
+                        </button>
+                        <span class="plain">{g.opponent}</span>
+                      </td>
+                      <td>{g.venue}</td>
+                      <td>{g.stadium ?? '—'}</td>
+                      <td class="r b">
+                        {g.goals_for}–{g.goals_against}
+                      </td>
+                      <td>
+                        <span class={outcomeClass[g.outcome]}>{g.outcome}</span>
+                        {g.note && <div class="small">{g.note}</div>}
+                      </td>
+                      <td>
+                        <a href={g.source_url} rel="noopener">
+                          リンク
+                        </a>
+                      </td>
+                    </tr>
+                    <tr class="detail" id={`detail-${i}`}>
+                      <td colspan="9">
+                        <dl>
+                          <dt>得点</dt>
+                          <dd>
+                            {g.goals.length > 0 ? (
+                              <ol>
+                                {g.goals.map((goal) => (
+                                  <li>
+                                    {timeText(goal)}　{goal.score}　
+                                    {goal.scorer ? <a href={`/players/${goal.scorer.id}/`}>{goal.scorer.name}</a> : goal.side}
+                                    {goal.own_goal && '（オウンゴール）'}
+                                  </li>
+                                ))}
+                              </ol>
+                            ) : g.goals_for + g.goals_against > 0 ? (
+                              '得点者の記録がありません。'
+                            ) : (
+                              '得点はありません。'
+                            )}
+                          </dd>
+                          <dt>交代</dt>
+                          <dd>
+                            {g.subs.length > 0 ? (
+                              <ol>
+                                {g.subs.map((m) => (
+                                  <li>
+                                    {timeText(m)}　<a href={`/players/${m.out.id}/`}>{m.out.name}</a> → <a href={`/players/${m.in.id}/`}>{m.in.name}</a>
+                                  </li>
+                                ))}
+                              </ol>
+                            ) : (
+                              '交代の記録がありません。'
+                            )}
+                          </dd>
+                          {g.starters.length > 0 && (
+                            <>
+                              <dt>先発</dt>
+                              <dd>
+                                {g.starters.map((p, j) => (
+                                  <>
+                                    {j > 0 && '、'}
+                                    <a href={`/players/${p.id}/`}>{p.name}</a>
+                                  </>
+                                ))}
+                              </dd>
+                            </>
+                          )}
+                        </dl>
+                      </td>
+                    </tr>
+                  </>
                 ))}
               </tbody>
             </table>
@@ -243,6 +326,20 @@ const hasPlayers = squad.length > 0 || moves.length > 0;
 </Base>
 
 <script>
+  // JS が動くときだけ、試合の得点と交代を畳んで、相手の名前のボタンで開くようにする（ADR 0055）。動かないときは全部を出したまま
+  for (const row of document.querySelectorAll<HTMLTableRowElement>('tr.game')) {
+    const button = row.querySelector<HTMLButtonElement>('.toggle')!;
+    const panel = document.getElementById(button.getAttribute('aria-controls')!)!;
+    row.querySelector<HTMLElement>('.plain')!.hidden = true;
+    button.hidden = false;
+    panel.hidden = true;
+    button.addEventListener('click', () => {
+      const open = button.getAttribute('aria-expanded') !== 'true';
+      button.setAttribute('aria-expanded', String(open));
+      panel.hidden = !open;
+    });
+  }
+
   // 戦績と選手のタブ（ADR 0027）。JS が動くときだけタブにし、動かないときは 2 つの中身を縦に並べたままにする
   const tablist = document.querySelector<HTMLElement>('[role="tablist"]');
   if (tablist) {
@@ -352,6 +449,41 @@ const hasPlayers = squad.length > 0 || moves.length > 0;
     padding: 4px 12px;
     border-radius: 4px;
     border: 1px solid var(--red-light);
+  }
+  .toggle {
+    font: inherit;
+    font-weight: 700;
+    color: var(--yellow);
+    background: none;
+    border: 0;
+    padding: 0;
+    text-align: left;
+    cursor: pointer;
+  }
+  .arrow::before {
+    content: '▸ ';
+  }
+  .toggle[aria-expanded='true'] .arrow::before {
+    content: '▾ ';
+  }
+  .detail > td {
+    background: var(--surface-2);
+  }
+  dl {
+    display: grid;
+    grid-template-columns: max-content 1fr;
+    gap: 8px 16px;
+    margin: 0;
+    font-size: 14px;
+  }
+  dt {
+    font-weight: 700;
+  }
+  dd,
+  ol {
+    margin: 0;
+    padding: 0;
+    list-style: none;
   }
   .win {
     color: var(--green-light);
