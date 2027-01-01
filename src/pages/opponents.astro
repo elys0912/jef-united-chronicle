@@ -1,0 +1,239 @@
+---
+// 対戦相手別の通算成績（ADR 0048）。名前が変わったクラブは club_names.csv で 1 つの相手にまとめ、
+// リーグ戦と公式戦の 2 つを数える。PK 戦で決まった試合は引き分けに数え、PK 戦の勝ち負けを添える
+import Base from '../layouts/Base.astro';
+import { loadAll, seasonSlug } from '../lib/data';
+
+const { games, clubNames } = await loadAll();
+const sameAs = new Map(clubNames.map((c) => [c.name, c.same_as]));
+type Game = (typeof games)[number];
+
+function tally(list: Game[]) {
+  const n = (o: string) => list.filter((g) => g.outcome === o).length;
+  return {
+    played: list.length,
+    won: n('勝'),
+    drawn: n('分') + n('PK 勝') + n('PK 負'),
+    lost: n('敗'),
+    pkWon: n('PK 勝'),
+    pkLost: n('PK 負'),
+    goalsFor: list.reduce((s, g) => s + g.goals_for, 0),
+    goalsAgainst: list.reduce((s, g) => s + g.goals_against, 0),
+  };
+}
+
+const groups = new Map<string, Game[]>();
+for (const g of games) {
+  const club = sameAs.get(g.opponent) ?? g.opponent;
+  groups.set(club, [...(groups.get(club) ?? []), g]);
+}
+const rows = [...groups.entries()]
+  .map(([club, list]) => {
+    list.sort((a, b) => a.date.localeCompare(b.date));
+    const last = list.at(-1)!;
+    // 最後に対戦した試合での名前を出し、ほかの名前は古い順に添える
+    const names = [...new Set(list.map((g) => g.opponent))];
+    return {
+      club,
+      name: last.opponent,
+      otherNames: names.filter((n) => n !== last.opponent),
+      list,
+      last,
+      all: tally(list),
+      league: tally(list.filter((g) => g.competition === 'リーグ戦')),
+    };
+  })
+  .sort((a, b) => b.all.played - a.all.played || a.name.localeCompare(b.name, 'ja'));
+
+const outcomeClass: Record<string, string> = { 勝: 'win', 敗: 'loss', 'PK 勝': 'win pk', 'PK 負': 'loss pk' };
+const pkText = (t: ReturnType<typeof tally>) => (t.pkWon + t.pkLost > 0 ? `うち PK 戦 ${t.pkWon} 勝 ${t.pkLost} 敗` : '');
+---
+
+<Base title="対戦相手" section="opponents">
+  <h1>対戦相手</h1>
+  <p class="lead">
+    公式戦で対戦した相手ごとの通算成績です。名前が変わったクラブは 1 つにまとめ、最後に対戦したときの名前で載せています。並びは公式戦の試合数の多い順です。相手の名前を押すと、その相手との試合が出ます。
+  </p>
+  <ul class="small notes">
+    <li>公式戦は、リーグ戦・リーグカップ・天皇杯・国際大会と、昇格プレーオフ・入れ替え戦の合計です。天皇杯の 1993〜2004 年の試合は入っていません。</li>
+    <li>PK 戦で決まった試合は引き分けに数え、PK 戦の勝ち負けを添えています。</li>
+  </ul>
+
+  <div class="table-wrap">
+    <table class="num" style="min-width: 1100px">
+      <thead>
+        <tr>
+          <th scope="col" rowspan="2">相手</th>
+          <th scope="colgroup" colspan="6" class="group">公式戦</th>
+          <th scope="colgroup" colspan="6" class="group">リーグ戦</th>
+          <th scope="col" rowspan="2">最後の対戦</th>
+        </tr>
+        <tr>
+          {
+            [0, 1].map(() => (
+              <>
+                <th scope="col" class="r">試合</th>
+                <th scope="col" class="r">勝</th>
+                <th scope="col" class="r">分</th>
+                <th scope="col" class="r">敗</th>
+                <th scope="col" class="r">得点</th>
+                <th scope="col" class="r">失点</th>
+              </>
+            ))
+          }
+        </tr>
+      </thead>
+      <tbody>
+        {
+          rows.map((r, i) => (
+            <>
+              <tr class="club" data-club={r.club}>
+                <th scope="row">
+                  <button type="button" class="toggle" aria-expanded="false" aria-controls={`games-${i}`} hidden>
+                    <span class="arrow" aria-hidden="true" />
+                    {r.name}
+                  </button>
+                  <span class="plain">{r.name}</span>
+                  {r.otherNames.length > 0 && (
+                    <div class="small">
+                      {r.otherNames.map((n, j) => (
+                        <>
+                          {j > 0 && '、'}
+                          <span class="nowrap">{n}</span>
+                        </>
+                      ))}
+                    </div>
+                  )}
+                </th>
+                {[r.all, r.league].map((t) => (
+                  <>
+                    <td class="r b">{t.played || '—'}</td>
+                    <td class="r">{t.played ? t.won : ''}</td>
+                    <td class="r">
+                      {t.played ? t.drawn : ''}
+                      {pkText(t) && <div class="small nowrap">{pkText(t)}</div>}
+                    </td>
+                    <td class="r">{t.played ? t.lost : ''}</td>
+                    <td class="r">{t.played ? t.goalsFor : ''}</td>
+                    <td class="r">{t.played ? t.goalsAgainst : ''}</td>
+                  </>
+                ))}
+                <td class="nowrap">
+                  {r.last.date}
+                  <div class="small">
+                    {r.last.goals_for}–{r.last.goals_against} {r.last.outcome}
+                  </div>
+                </td>
+              </tr>
+              <tr class="games" id={`games-${i}`}>
+                <td colspan="14">
+                  <table class="inner-table" aria-label={`${r.name}との試合`}>
+                    <thead>
+                      <tr>
+                        <th scope="col">日付</th>
+                        <th scope="col">年度</th>
+                        <th scope="col">大会</th>
+                        <th scope="col">節・回戦</th>
+                        {r.otherNames.length > 0 && <th scope="col">当時の名前</th>}
+                        <th scope="col">ホーム／アウェイ</th>
+                        <th scope="col" class="r">スコア</th>
+                        <th scope="col">勝敗</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {r.list.map((g) => (
+                        <tr>
+                          <th scope="row">{g.date}</th>
+                          <td>
+                            <a href={`/seasons/${seasonSlug(g.season)}/`}>{g.season}</a>
+                          </td>
+                          <td>{g.competition}</td>
+                          <td>{g.round}</td>
+                          {r.otherNames.length > 0 && <td>{g.opponent}</td>}
+                          <td>{g.venue}</td>
+                          <td class="r b">
+                            {g.goals_for}–{g.goals_against}
+                          </td>
+                          <td>
+                            <span class={outcomeClass[g.outcome]}>{g.outcome}</span>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </td>
+              </tr>
+            </>
+          ))
+        }
+      </tbody>
+    </table>
+  </div>
+</Base>
+
+<script>
+  // JS が動くときだけ、試合の一覧を畳んで、相手の名前のボタンで開くようにする。動かないときは全部を出したまま
+  for (const row of document.querySelectorAll<HTMLTableRowElement>('tr.club')) {
+    const button = row.querySelector<HTMLButtonElement>('.toggle')!;
+    const panel = document.getElementById(button.getAttribute('aria-controls')!)!;
+    row.querySelector<HTMLElement>('.plain')!.hidden = true;
+    button.hidden = false;
+    panel.hidden = true;
+    button.addEventListener('click', () => {
+      const open = button.getAttribute('aria-expanded') !== 'true';
+      button.setAttribute('aria-expanded', String(open));
+      panel.hidden = !open;
+    });
+  }
+</script>
+
+<style>
+  .notes {
+    margin: 0;
+    padding-left: 1.2em;
+  }
+  thead th,
+  .nowrap {
+    white-space: nowrap;
+  }
+  .group {
+    text-align: center;
+    border-bottom: 1px solid var(--row);
+  }
+  .toggle {
+    font: inherit;
+    font-weight: 700;
+    color: var(--yellow);
+    background: none;
+    border: 0;
+    padding: 0;
+    text-align: left;
+    cursor: pointer;
+  }
+  .arrow::before {
+    content: '▸ ';
+  }
+  .toggle[aria-expanded='true'] .arrow::before {
+    content: '▾ ';
+  }
+  .games > td {
+    padding: 0 16px 16px;
+    background: var(--surface-2);
+  }
+  .inner-table th,
+  .inner-table td {
+    padding: 8px 12px;
+    font-size: 14px;
+  }
+  .win {
+    color: var(--green-light);
+    font-weight: 700;
+  }
+  .loss {
+    color: var(--red-light);
+    font-weight: 700;
+  }
+  .pk {
+    opacity: 0.7;
+  }
+</style>
