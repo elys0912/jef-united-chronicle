@@ -1,0 +1,515 @@
+---
+// フォーメーションボード（ADR 0047）。年度を選んで選手をコマに置き、型を選ぶか手で動かして並べる。
+// 配置は URL の # のあとに入れて共有し、画像（PNG）にも書き出す。サーバーもライブラリも使わない
+import Base from '../layouts/Base.astro';
+import { loadAll, seasonSlug } from '../lib/data';
+
+const { seasons, players, numbers } = await loadAll();
+const byId = new Map(players.map((p) => [p.id, p]));
+const posOrder = { GK: 0, DF: 1, MF: 2, FW: 3 };
+
+// 年度ごとの候補の選手。背番号の表に行がある選手だけ（新しい年度が先）。
+// 年度の途中で番号を替えた選手は行が 2 つあるので、CSV で先の行の番号を出す
+const roster = seasons
+  .map((s) => {
+    const list: { id: string; name: string; pos: keyof typeof posOrder; number: number | null }[] = [];
+    for (const n of numbers.filter((n) => n.season === s.season)) {
+      if (list.some((p) => p.id === n.player_id)) continue;
+      const p = byId.get(n.player_id)!;
+      list.push({ id: p.id, name: p.name, pos: p.position, number: n.number ?? null });
+    }
+    list.sort((a, b) => posOrder[a.pos] - posOrder[b.pos] || (a.number ?? 999) - (b.number ?? 999));
+    return { slug: seasonSlug(s.season), label: s.season, players: list };
+  })
+  .filter((s) => s.players.length > 0);
+// script の中に JSON を置くので、「</script>」で閉じられないよう < を書き換える
+const rosterJson = JSON.stringify(roster).replaceAll('<', '\\u003c');
+---
+
+<Base title="フォーメーションボード" section="board">
+  <h1>フォーメーションボード</h1>
+  <p class="lead">
+    選手をピッチに並べて、自分だけのフォーメーションを組めます。年度を替えれば、違う年度の選手を混ぜて組めます。配置はこのページの URL に入るので、URL を送れば同じ配置を見てもらえます。
+  </p>
+
+  <noscript><p class="small">このページは JavaScript を使います。</p></noscript>
+
+  <div class="board">
+    <div class="pitch" id="pitch" aria-label="ピッチ">
+      <div class="line half"></div>
+      <div class="line circle"></div>
+      <div class="line box top"></div>
+      <div class="line box bottom"></div>
+      <div class="line goal-area top"></div>
+      <div class="line goal-area bottom"></div>
+    </div>
+
+    <div class="panel">
+      <div class="field">
+        <label for="formation">型</label>
+        <select id="formation"></select>
+      </div>
+      <p class="small" id="selected" aria-live="polite">コマを押して選んでから、下の一覧で選手を選んでください。</p>
+      <button type="button" id="clear" disabled>選んだコマを空にする</button>
+      <div class="field">
+        <label for="season">年度</label>
+        <select id="season">
+          {roster.map((s) => <option value={s.slug}>{s.label}</option>)}
+        </select>
+      </div>
+      <ul class="candidates" id="candidates" aria-label="選手"></ul>
+      <div class="actions">
+        <button type="button" id="copy">URL をコピー</button>
+        <button type="button" id="save">画像を保存</button>
+      </div>
+      <p class="small" id="status" aria-live="polite"></p>
+    </div>
+  </div>
+
+  <script type="application/json" id="roster" set:html={rosterJson} />
+</Base>
+
+<script>
+  type Player = { id: string; name: string; pos: string; number: number | null };
+  type Season = { slug: string; label: string; players: Player[] };
+  // コマの位置は、ピッチの幅と高さに対する割合（0〜100）。y は上が相手のゴール
+  type Slot = { x: number; y: number; season?: string; player?: string };
+
+  const roster: Season[] = JSON.parse(document.querySelector('#roster')!.textContent!);
+  const seasonBySlug = new Map(roster.map((s) => [s.slug, s]));
+  const findPlayer = (season?: string, id?: string) => seasonBySlug.get(season ?? '')?.players.find((p) => p.id === id);
+
+  // 型ごとの 11 人の位置。先頭が GK
+  const formations: Record<string, [number, number][]> = {
+    '4-4-2': [[50, 90], [14, 70], [38, 74], [62, 74], [86, 70], [14, 46], [38, 50], [62, 50], [86, 46], [38, 22], [62, 22]],
+    '4-2-3-1': [[50, 90], [14, 70], [38, 74], [62, 74], [86, 70], [36, 56], [64, 56], [16, 36], [50, 38], [84, 36], [50, 16]],
+    '4-3-3': [[50, 90], [14, 70], [38, 74], [62, 74], [86, 70], [28, 50], [50, 54], [72, 50], [18, 24], [50, 18], [82, 24]],
+    '3-4-2-1': [[50, 90], [26, 74], [50, 76], [74, 74], [10, 50], [38, 54], [62, 54], [90, 50], [32, 32], [68, 32], [50, 16]],
+    '3-5-2': [[50, 90], [26, 74], [50, 76], [74, 74], [10, 46], [30, 54], [50, 48], [70, 54], [90, 46], [38, 22], [62, 22]],
+  };
+  const defaultFormation = '4-4-2';
+
+  const pitch = document.querySelector<HTMLElement>('#pitch')!;
+  const formationSelect = document.querySelector<HTMLSelectElement>('#formation')!;
+  const seasonSelect = document.querySelector<HTMLSelectElement>('#season')!;
+  const candidates = document.querySelector<HTMLUListElement>('#candidates')!;
+  const selectedText = document.querySelector<HTMLElement>('#selected')!;
+  const clearButton = document.querySelector<HTMLButtonElement>('#clear')!;
+  const status = document.querySelector<HTMLElement>('#status')!;
+
+  for (const name of Object.keys(formations)) formationSelect.add(new Option(name, name));
+
+  let formation = defaultFormation;
+  let slots: Slot[] = formations[formation].map(([x, y]) => ({ x, y }));
+  let selected: number | null = null;
+
+  // URL の形：#f=4-4-2&s=50_90_2026-27_p0001.14_70...（コマごとに x_y、選手を置いたら _年度_選手 を足す）。
+  // 選手の表に無い選手や、壊れた値は、そのコマを空にして読む（ADR 0047：名簿に無い名前は出さない）
+  function readHash() {
+    const params = new URLSearchParams(location.hash.slice(1));
+    const f = params.get('f');
+    if (f && f in formations) formation = f;
+    const parts = (params.get('s') ?? '').split('.');
+    slots = formations[formation].map(([x, y], i) => {
+      const [sx, sy, season, player] = (parts[i] ?? '').split('_');
+      const nx = Number(sx);
+      const ny = Number(sy);
+      const ok = sx !== '' && sy !== '' && nx >= 0 && nx <= 100 && ny >= 0 && ny <= 100;
+      const slot: Slot = ok ? { x: nx, y: ny } : { x, y };
+      if (findPlayer(season, player)) Object.assign(slot, { season, player });
+      return slot;
+    });
+  }
+
+  function writeHash() {
+    const s = slots.map((slot) => [slot.x, slot.y, ...(slot.player ? [slot.season, slot.player] : [])].join('_')).join('.');
+    history.replaceState(null, '', `#f=${formation}&s=${s}`);
+  }
+
+  function render() {
+    pitch.querySelectorAll('.piece').forEach((el) => el.remove());
+    slots.forEach((slot, i) => {
+      const p = findPlayer(slot.season, slot.player);
+      const piece = document.createElement('button');
+      piece.type = 'button';
+      piece.className = 'piece';
+      piece.dataset.index = String(i);
+      piece.style.left = `${slot.x}%`;
+      piece.style.top = `${slot.y}%`;
+      piece.setAttribute('aria-pressed', String(selected === i));
+      const mark = document.createElement('span');
+      mark.className = p ? 'mark' : 'mark empty';
+      mark.textContent = p ? (p.number?.toString() ?? '') : '+';
+      const name = document.createElement('span');
+      name.className = 'name';
+      name.textContent = p ? p.name : '';
+      piece.append(mark, name);
+      piece.setAttribute('aria-label', p ? `コマ ${i + 1}：${p.name}` : `コマ ${i + 1}：空き`);
+      pitch.append(piece);
+    });
+    const p = selected === null ? undefined : findPlayer(slots[selected].season, slots[selected].player);
+    selectedText.textContent =
+      selected === null
+        ? 'コマを押して選んでから、下の一覧で選手を選んでください。'
+        : `コマ ${selected + 1}（${p ? p.name : '空き'}）を選んでいます。`;
+    clearButton.disabled = selected === null || !p;
+  }
+
+  function renderCandidates() {
+    candidates.replaceChildren();
+    const season = seasonBySlug.get(seasonSelect.value);
+    for (const p of season?.players ?? []) {
+      const li = document.createElement('li');
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.dataset.player = p.id;
+      const num = document.createElement('span');
+      num.className = 'num b';
+      num.textContent = p.number?.toString() ?? '—';
+      const pos = document.createElement('span');
+      pos.className = 'tag';
+      pos.textContent = p.pos;
+      b.append(num, ` ${p.name} `, pos);
+      li.append(b);
+      candidates.append(li);
+    }
+  }
+
+  candidates.addEventListener('click', (e) => {
+    const b = (e.target as HTMLElement).closest<HTMLButtonElement>('button[data-player]');
+    if (!b) return;
+    if (selected === null) {
+      status.textContent = '先にピッチのコマを選んでください。';
+      return;
+    }
+    const player = b.dataset.player!;
+    // 同じ選手は 1 人だけ。ほかのコマに置いてあれば、そちらを空にする
+    for (const slot of slots) {
+      if (slot.player !== player) continue;
+      delete slot.player;
+      delete slot.season;
+    }
+    Object.assign(slots[selected], { season: seasonSelect.value, player });
+    status.textContent = '';
+    writeHash();
+    render();
+  });
+
+  clearButton.addEventListener('click', () => {
+    if (selected === null) return;
+    delete slots[selected].player;
+    delete slots[selected].season;
+    writeHash();
+    render();
+  });
+
+  formationSelect.addEventListener('change', () => {
+    formation = formationSelect.value;
+    formations[formation].forEach(([x, y], i) => Object.assign(slots[i], { x, y }));
+    writeHash();
+    render();
+  });
+
+  seasonSelect.addEventListener('change', renderCandidates);
+
+  // コマを指でもマウスでも動かす。少しでも動いたらドラッグ、動かずに離したら選ぶ
+  let drag: { index: number; startX: number; startY: number; moved: boolean } | null = null;
+  pitch.addEventListener('pointerdown', (e) => {
+    const piece = (e.target as HTMLElement).closest<HTMLElement>('.piece');
+    if (!piece) return;
+    e.preventDefault();
+    drag = { index: Number(piece.dataset.index), startX: e.clientX, startY: e.clientY, moved: false };
+  });
+  window.addEventListener('pointermove', (e) => {
+    if (!drag) return;
+    if (!drag.moved && Math.hypot(e.clientX - drag.startX, e.clientY - drag.startY) < 5) return;
+    drag.moved = true;
+    const rect = pitch.getBoundingClientRect();
+    const clamp = (v: number) => Math.round(Math.min(100, Math.max(0, v)));
+    const slot = slots[drag.index];
+    slot.x = clamp(((e.clientX - rect.left) / rect.width) * 100);
+    slot.y = clamp(((e.clientY - rect.top) / rect.height) * 100);
+    const piece = pitch.querySelector<HTMLElement>(`.piece[data-index="${drag.index}"]`)!;
+    piece.style.left = `${slot.x}%`;
+    piece.style.top = `${slot.y}%`;
+  });
+  window.addEventListener('pointerup', () => {
+    if (!drag) return;
+    if (drag.moved) writeHash();
+    else selected = selected === drag.index ? null : drag.index;
+    drag = null;
+    render();
+  });
+  window.addEventListener('pointercancel', () => {
+    drag = null;
+    render();
+  });
+  // キーボードでも選べるように。ポインターで押したときは pointerup で選ぶので、click では何もしない
+  pitch.addEventListener('click', (e) => {
+    if (e.detail !== 0) return;
+    const piece = (e.target as HTMLElement).closest<HTMLElement>('.piece');
+    if (!piece) return;
+    const i = Number(piece.dataset.index);
+    selected = selected === i ? null : i;
+    render();
+    pitch.querySelector<HTMLElement>(`.piece[data-index="${i}"]`)!.focus();
+  });
+
+  document.querySelector('#copy')!.addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(location.href);
+      status.textContent = 'URL をコピーしました。';
+    } catch {
+      status.textContent = 'コピーできませんでした。アドレスバーの URL をコピーしてください。';
+    }
+  });
+
+  document.querySelector('#save')!.addEventListener('click', async () => {
+    const W = 1080;
+    const H = 1440;
+    const M = 48;
+    const canvas = document.createElement('canvas');
+    canvas.width = W;
+    canvas.height = H;
+    const ctx = canvas.getContext('2d')!;
+    // 書体の読み込みを待つ。読み込めなくても、ブラウザの書体で描く
+    await Promise.allSettled([document.fonts.load('700 28px "Noto Sans JP"'), document.fonts.load('700 40px "Oswald"')]);
+
+    // 芝と線
+    for (let i = 0; i < 12; i++) {
+      ctx.fillStyle = i % 2 ? '#1c6f3f' : '#1f7a45';
+      ctx.fillRect(0, (H / 12) * i, W, H / 12);
+    }
+    const pw = W - M * 2;
+    const ph = H - M * 2;
+    ctx.strokeStyle = 'rgba(255,255,255,0.8)';
+    ctx.lineWidth = 4;
+    ctx.strokeRect(M, M, pw, ph);
+    ctx.beginPath();
+    ctx.moveTo(M, H / 2);
+    ctx.lineTo(W - M, H / 2);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(W / 2, H / 2, pw * 0.15, 0, Math.PI * 2);
+    ctx.stroke();
+    for (const top of [true, false]) {
+      const boxW = pw * 0.6;
+      const boxH = ph * 0.16;
+      const areaW = pw * 0.28;
+      const areaH = ph * 0.06;
+      ctx.strokeRect(W / 2 - boxW / 2, top ? M : H - M - boxH, boxW, boxH);
+      ctx.strokeRect(W / 2 - areaW / 2, top ? M : H - M - areaH, areaW, areaH);
+    }
+
+    // コマ
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    for (const slot of slots) {
+      const p = findPlayer(slot.season, slot.player);
+      if (!p) continue;
+      const cx = M + (pw * slot.x) / 100;
+      const cy = M + (ph * slot.y) / 100;
+      ctx.fillStyle = '#f5c400';
+      ctx.beginPath();
+      ctx.arc(cx, cy, 44, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#0e0f0e';
+      ctx.font = '700 40px "Oswald", sans-serif';
+      ctx.fillText(p.number?.toString() ?? '', cx, cy + 2);
+      ctx.font = '700 28px "Noto Sans JP", sans-serif';
+      ctx.lineWidth = 6;
+      ctx.strokeStyle = 'rgba(0,0,0,0.75)';
+      ctx.strokeText(p.name, cx, cy + 70);
+      ctx.fillStyle = '#f2f2ee';
+      ctx.fillText(p.name, cx, cy + 70);
+    }
+
+    ctx.textAlign = 'left';
+    ctx.font = '700 24px "Noto Sans JP", sans-serif';
+    ctx.fillStyle = 'rgba(255,255,255,0.85)';
+    ctx.fillText(`${formation}　ジェフ千葉 記録帳（非公式）`, M + 12, H - M / 2);
+
+    canvas.toBlob((blob) => {
+      if (!blob) {
+        status.textContent = '画像を作れませんでした。';
+        return;
+      }
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `formation-${formation}.png`;
+      a.click();
+      URL.revokeObjectURL(a.href);
+      status.textContent = '画像を保存しました。';
+    }, 'image/png');
+  });
+
+  readHash();
+  formationSelect.value = formation;
+  renderCandidates();
+  render();
+</script>
+
+<style>
+  .board {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 24px;
+    align-items: flex-start;
+  }
+  .pitch {
+    position: relative;
+    flex: 1 1 360px;
+    max-width: 540px;
+    aspect-ratio: 3 / 4;
+    background: repeating-linear-gradient(#1f7a45 0 8.33%, #1c6f3f 8.33% 16.67%);
+    border: 3px solid rgba(255, 255, 255, 0.8);
+    border-radius: 4px;
+    touch-action: none;
+    user-select: none;
+  }
+  .line {
+    position: absolute;
+    border: 2px solid rgba(255, 255, 255, 0.8);
+    pointer-events: none;
+  }
+  .half {
+    left: 0;
+    right: 0;
+    top: 50%;
+    border-width: 2px 0 0;
+  }
+  .circle {
+    left: 50%;
+    top: 50%;
+    width: 30%;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    transform: translate(-50%, -50%);
+  }
+  .box {
+    left: 20%;
+    width: 60%;
+    height: 16%;
+  }
+  .goal-area {
+    left: 36%;
+    width: 28%;
+    height: 6%;
+  }
+  .top {
+    top: 0;
+    border-top: 0;
+  }
+  .bottom {
+    bottom: 0;
+    border-bottom: 0;
+  }
+  .pitch :global(.piece) {
+    position: absolute;
+    transform: translate(-50%, -24px);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    width: 96px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--text);
+    font: inherit;
+    cursor: grab;
+    touch-action: none;
+  }
+  .pitch :global(.mark) {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: var(--yellow);
+    color: var(--bg);
+    font-family: 'Oswald', sans-serif;
+    font-weight: 700;
+    font-size: 20px;
+  }
+  .pitch :global(.mark.empty) {
+    background: rgba(0, 0, 0, 0.35);
+    border: 2px dashed rgba(255, 255, 255, 0.8);
+    color: var(--text);
+  }
+  .pitch :global(.piece[aria-pressed='true'] .mark) {
+    outline: 3px solid #fff;
+    outline-offset: 3px;
+  }
+  .pitch :global(.name) {
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 1.3;
+    text-shadow: 0 1px 3px #000;
+  }
+  .panel {
+    flex: 1 1 280px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .candidates {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    max-height: 420px;
+    overflow-y: auto;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: var(--surface);
+  }
+  .candidates :global(li + li) {
+    border-top: 1px solid var(--row);
+  }
+  .candidates :global(button) {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 0 12px;
+    border: 0;
+    background: none;
+    color: var(--text);
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+  }
+  .candidates :global(button:hover) {
+    background: var(--surface-2);
+  }
+  .candidates :global(.num) {
+    min-width: 2em;
+  }
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .panel > button,
+  .actions button {
+    font: inherit;
+    font-size: 14px;
+    min-height: 44px;
+    padding: 0 16px;
+    border-radius: 4px;
+    border: 1px solid var(--input);
+    background: var(--surface);
+    color: var(--text);
+    cursor: pointer;
+  }
+  .panel > button:disabled {
+    opacity: 0.5;
+    cursor: default;
+  }
+</style>

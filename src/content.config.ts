@@ -119,7 +119,7 @@ const matches = defineCollection({
   }),
 });
 
-// 試合ごとの得点と千葉の交代。ページには出さずに持つ（ADR 0037）。試合は season・competition・round で、
+// 試合ごとの得点と千葉の交代。ページには出さずに持つ（ADR 0037）。選手一覧の通算得点だけに使う（ADR 0046）。試合は season・competition・round で、
 // matches.csv の行か、昇格プレーオフの表の試合（competition は playoffs.csv の name）を指す
 const competition = z.enum([...matchCompetition.options, ...playoffName.options]);
 
@@ -233,4 +233,14 @@ const events = defineCollection({
   }),
 });
 
-export const collections = { seasons, playoffs, playoffGames, matches, matchGoals, matchSubs, players, numbers, transfers, events, managerSpells };
+// 名前が変わったクラブの、前の名前と、まとめる先の名前。どちらも試合の表の相手の名前で書く（ADR 0048）
+const clubNames = defineCollection({
+  loader: csv('data/club_names.csv', (r) => r.name),
+  schema: z.object({
+    name: z.string().min(1),
+    same_as: z.string().min(1),
+    source_url: source,
+  }),
+});
+
+export const collections = { seasons, playoffs, playoffGames, matches, matchGoals, matchSubs, players, numbers, transfers, events, clubNames, managerSpells };
