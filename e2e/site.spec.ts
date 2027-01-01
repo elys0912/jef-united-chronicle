@@ -285,16 +285,30 @@ test.describe('年度のページの試合の表', () => {
 
   test('得点の記録がある試合の相手の名前を押すと、最後の得点の後のスコアが試合のスコアと同じ経過が出て、もう一度押すと畳まれる', async ({ page }) => {
     await page.goto(SEASON_WITH_MATCHES!);
-    const panel = page.locator('tr.detail').filter({ has: page.locator('dd:nth-of-type(1) li') }).first();
+    const panel = page.locator('tr.detail').filter({ has: page.locator('li.goal') }).first();
     const row = page.locator('tr.game').filter({ has: page.locator(`[aria-controls="${await panel.getAttribute('id')}"]`) });
     const score = (await row.locator('td.b').textContent())!.trim();
 
     await expect(panel).toBeHidden();
     await row.getByRole('button').click();
     await expect(panel).toBeVisible();
-    await expect(panel.locator('dd:nth-of-type(1) li').last()).toContainText(score);
+    await expect(panel.locator('li.goal').last()).toContainText(score);
     await row.getByRole('button').click();
     await expect(panel).toBeHidden();
+  });
+
+  test('試合を開いたときの URL を開き直すと、その試合だけが開き、行が画面の中に入る', async ({ page }) => {
+    await page.goto(SEASON_WITH_MATCHES!);
+    const lastRow = page.locator('tr.game').last();
+    const date = (await lastRow.locator('th').textContent())!.trim();
+    await lastRow.getByRole('button').click();
+    await expect(page).toHaveURL(new RegExp(`#${date}$`));
+
+    await page.goto('about:blank');
+    await page.goto(`${SEASON_WITH_MATCHES}#${date}`);
+    await expect(page.locator('tr.detail').filter({ visible: true })).toHaveCount(1);
+    await expect(page.locator(`#detail-${date}`)).toBeVisible();
+    await expect(lastRow).toBeInViewport();
   });
 
   test.describe('JavaScript が動かないとき', () => {
