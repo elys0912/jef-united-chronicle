@@ -6,7 +6,7 @@ import Points from '../../components/Points.astro';
 import { loadAll, seasonSlug } from '../../lib/data';
 
 export async function getStaticPaths() {
-  const { seasons, playoffs, games, players, numbers, transfers } = await loadAll();
+  const { seasons, playoffs, games, players, numbers, transfers, lineups, matchSubs } = await loadAll();
   const playerOf = new Map(players.map((p) => [p.id, p]));
   return seasons.map((s, i) => {
     // 加入と退団は、この年度の始まりの月から、次の年度の始まりの月の前まで。seasons は新しい年度が先なので、次の年度は 1 つ前
@@ -14,6 +14,9 @@ export async function getStaticPaths() {
     // 日付が空の行（ADR 0024）は、どの年度か決まらないので出さない
     const inPeriod = (date: string | undefined) => !!date && date.slice(0, 7) >= s.start && (!next || date.slice(0, 7) < next.start);
     const playoff = playoffs.find((p) => p.season === s.season);
+    // 先発の表がある年度だけ、選手ごとに先発と途中出場の数を出す（ADR 0053）
+    const started = lineups.filter((l) => l.season === s.season);
+    const lineupGameCount = new Set(started.map((l) => `${l.competition}/${l.round}`)).size;
     return {
       params: { season: seasonSlug(s.season) },
       props: {
@@ -24,14 +27,20 @@ export async function getStaticPaths() {
         squad: numbers
           .filter((n) => n.season === s.season)
           .sort((a, b) => (a.number ?? 0) - (b.number ?? 0))
-          .map((n) => ({ ...n, player: playerOf.get(n.player_id)! })),
+          .map((n) => ({
+            ...n,
+            player: playerOf.get(n.player_id)!,
+            starts: started.filter((l) => l.player_id === n.player_id).length,
+            subIns: matchSubs.filter((m) => m.season === s.season && m.in_id === n.player_id).length,
+          })),
+        lineupGameCount,
         moves: transfers.filter((t) => inPeriod(t.date)).map((t) => ({ ...t, player: playerOf.get(t.player_id)! })),
       },
     };
   });
 }
 
-const { record, playoff, games, squad, moves } = Astro.props;
+const { record, playoff, games, squad, moves, lineupGameCount } = Astro.props;
 // 勝敗の文字に添える色（ADR 0028）。PK 戦で決まった試合は薄くする
 const outcomeClass: Record<string, string> = { 勝: 'win', 敗: 'loss', 'PK 勝': 'win pk', 'PK 負': 'loss pk' };
 // 選手も加入と退団も無い年度は、タブを出さずに戦績だけにする（ADR 0027）
@@ -144,6 +153,9 @@ const hasPlayers = squad.length > 0 || moves.length > 0;
           squad.length > 0 && (
             <section aria-labelledby="squad">
               <h2 id="squad">選手</h2>
+              {lineupGameCount > 0 && (
+                <p class="small">出場は、公式戦 {lineupGameCount} 試合のうち、先発と途中出場を合わせた試合の数です。</p>
+              )}
               <div class="table-wrap">
                 <table class="num" style="min-width: 480px">
                   <thead>
@@ -151,6 +163,13 @@ const hasPlayers = squad.length > 0 || moves.length > 0;
                       <th scope="col" class="r">番号</th>
                       <th scope="col">名前</th>
                       <th scope="col">ポジション</th>
+                      {lineupGameCount > 0 && (
+                        <>
+                          <th scope="col" class="r">出場</th>
+                          <th scope="col" class="r">先発</th>
+                          <th scope="col" class="r">途中出場</th>
+                        </>
+                      )}
                       <th scope="col">備考</th>
                     </tr>
                   </thead>
@@ -160,6 +179,13 @@ const hasPlayers = squad.length > 0 || moves.length > 0;
                         <td class="r b">{n.number ?? '—'}</td>
                         <th scope="row">{n.player.name}</th>
                         <td>{n.player.position}</td>
+                        {lineupGameCount > 0 && (
+                          <>
+                            <td class="r b">{n.starts + n.subIns}</td>
+                            <td class="r">{n.starts}</td>
+                            <td class="r">{n.subIns}</td>
+                          </>
+                        )}
                         <td>{n.note ?? '—'}</td>
                       </tr>
                     ))}
