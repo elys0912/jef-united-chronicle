@@ -120,5 +120,11 @@ export async function loadAll() {
   const reversed = dated.findIndex((t, i) => i > 0 && t.date! < dated[i - 1].date!);
   if (reversed > 0) throw new Error(`transfers.csv：${dated[reversed].player_id} の ${dated[reversed].date} の行が、前の行より古い`);
 
-  return { seasons, playoffs, games, players, numbers, transfers, events, matchGoals, clubNames, managerSpells, lineups, matchSubs };
+  // 出場。先発と途中出場を、選手と試合の組ごとに 1 行にする（ADR 0058）
+  const appearances = [
+    ...lineups.map(({ season, competition, round, player_id }) => ({ season, competition, round, player_id, isStarter: true })),
+    ...matchSubs.map(({ season, competition, round, in_id }) => ({ season, competition, round, player_id: in_id, isStarter: false })),
+  ];
+
+  return { seasons, playoffs, games, players, numbers, transfers, events, matchGoals, clubNames, managerSpells, lineups, matchSubs, appearances };
 }

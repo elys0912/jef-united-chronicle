@@ -134,12 +134,12 @@ test.describe('選手一覧の絞り込み', () => {
 });
 
 test.describe('選手ごとのページ', () => {
-  test('選手一覧で公式戦の得点がいちばん多い選手の名前を押すと、その選手のページが開き、通算の得点が一覧と同じ', async ({ page }) => {
+  test('選手一覧で公式戦の得点がいちばん多い選手の名前を押すと、その選手のページが開き、通算の出場と得点が一覧と同じ', async ({ page }) => {
     await page.goto('/players/');
     await page.getByLabel('在籍した年度').selectOption('');
     const headers = (await page.locator('thead th').allTextContents()).map((s) => s.trim());
-    const league = headers.indexOf('リーグ戦得点');
     const all = headers.indexOf('公式戦得点');
+    const listed = ['リーグ戦出場', '公式戦出場', 'リーグ戦得点', '公式戦得点'].map((name) => headers.indexOf(name));
     // 行の 1 列目は th なので、td の番号は見出しの番号より 1 つ小さい
     const rows = await page.locator('tbody tr').evaluateAll((trs) =>
       trs.map((tr) => ({
@@ -153,9 +153,24 @@ test.describe('選手ごとのページ', () => {
     await page.locator(`tbody th a[href="${top.href}"]`).click();
 
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(top.name);
-    const totals = await page.locator('tfoot td').allTextContents();
-    expect(totals.slice(1).map(Number)).toEqual([Number(top.cells[league]), Number(top.cells[all])]);
+    const [, leagueApps, allApps, , leagueGoals, allGoals] = (await page.locator('tfoot td').allTextContents()).map(Number);
+    expect([leagueApps, allApps, leagueGoals, allGoals]).toEqual(listed.map((i) => Number(top.cells[i])));
   });
+});
+
+test('記録の通算出場の 1 位は、選手一覧で公式戦の出場がいちばん多い選手と同じ', async ({ page }) => {
+  await page.goto('/players/');
+  const headers = (await page.locator('thead th').allTextContents()).map((s) => s.trim());
+  const column = headers.indexOf('公式戦出場');
+  const listed = await page.locator('tbody tr').evaluateAll(
+    (trs, i) => trs.map((tr) => Number(tr.children[i].textContent)),
+    column,
+  );
+
+  await page.goto('/records/');
+
+  const first = page.getByRole('region', { name: '公式戦の通算出場' }).locator('tbody tr').first();
+  await expect(first.locator('td').last()).toHaveText(String(Math.max(...listed)));
 });
 
 test.describe('選手一覧と背番号変遷（JavaScript が動かないとき）', () => {
@@ -173,8 +188,8 @@ test.describe('選手一覧と背番号変遷（JavaScript が動かないとき
     await page.goto('/players/');
 
     const cells = page.locator('tbody tr', { hasText: 'KEMPES' }).locator('td');
-    await expect(cells.nth(3)).toHaveText('35');
-    await expect(cells.nth(4)).toHaveText('38');
+    await expect(cells.nth(5)).toHaveText('35');
+    await expect(cells.nth(6)).toHaveText('38');
   });
 });
 

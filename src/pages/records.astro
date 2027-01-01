@@ -1,10 +1,11 @@
 ---
 // 大勝・大敗と連続の記録（ADR 0049）。試合の記録は公式戦の全試合から、連続の記録はリーグ戦を年度の中で数える。
-// PK 戦で決まった試合は引き分けとする（ADR 0048）。得点者の順位と試合展開は、得点と交代の表から数える（ADR 0056）
+// PK 戦で決まった試合は引き分けとする（ADR 0048）。得点者の順位と試合展開は、得点と交代の表から数える（ADR 0056）。
+// 出場の順位は、先発と交代の表から数える（ADR 0058）
 import Base from '../layouts/Base.astro';
 import { loadAll, matchHref, matchKey, seasonSlug } from '../lib/data';
 
-const { games, seasons, players, matchGoals, matchSubs } = await loadAll();
+const { games, seasons, players, matchGoals, matchSubs, appearances } = await loadAll();
 type Game = (typeof games)[number];
 const byDate = [...games].sort((a, b) => a.date.localeCompare(b.date));
 
@@ -65,6 +66,10 @@ function ranking(ids: string[]) {
 }
 // 交代で入った選手が、その試合で取った得点。1 度出た選手は戻れないので、入った選手の得点はどれも途中出場の得点になる
 const cameOn = new Set(matchSubs.map((s) => `${matchKey(s)}/${s.in_id}`));
+const appearanceTables = [
+  { id: 'apps', title: '公式戦の通算出場', list: ranking(appearances.map((a) => a.player_id)) },
+  { id: 'league-apps', title: 'リーグ戦の通算出場', list: ranking(appearances.filter((a) => a.competition === 'リーグ戦').map((a) => a.player_id)) },
+];
 const scorerTables = [
   { id: 'scorers', title: '公式戦の通算得点', list: ranking(scored.map((g) => g.player_id)) },
   { id: 'league-scorers', title: 'リーグ戦の通算得点', list: ranking(scored.filter((g) => g.competition === 'リーグ戦').map((g) => g.player_id)) },
@@ -125,11 +130,12 @@ const outcomeClass: Record<string, string> = { 勝: 'win', 敗: 'loss', 'PK 勝'
 
 <Base title="記録" section="records">
   <h1>記録</h1>
-  <p class="lead">試合と得点の表から計算した、大勝・大敗、連続の記録、得点者の順位、試合展開の記録です。日付を押すと、その試合の得点と交代と先発が開きます。</p>
-  <p class="jump"><a href="#games">試合</a><a href="#streaks">連続</a><a href="#goals">得点者</a><a href="#flow">試合展開</a></p>
+  <p class="lead">試合・先発・交代・得点の表から計算した、大勝・大敗、連続の記録、出場と得点の順位、試合展開の記録です。日付を押すと、その試合の得点と交代と先発が開きます。</p>
+  <p class="jump"><a href="#games">試合</a><a href="#streaks">連続</a><a href="#appearances">出場</a><a href="#goals">得点者</a><a href="#flow">試合展開</a></p>
   <ul class="small notes">
     <li>試合の記録は公式戦の全試合から、上位 10 試合を出しています。値が同じなら日付の古い試合が先です。延長の試合は延長を含めたスコアです。天皇杯の 1993〜1999 年の試合と、2001 年の準々決勝は入っていません。</li>
     <li>連続の記録はリーグ戦の試合を年度の中で数え、上位 5 つを出しています。年度をまたいでは数えません。PK 戦で決まった試合は引き分けとしています。</li>
+    <li>出場は、先発と途中出場を合わせた試合の数です。公式戦の出場には、載せていない試合と、交代の記録が無い試合の途中出場が入っていません。</li>
     <li>得点者と試合展開は、得点を記録している公式戦から数えています。オウンゴールは得点者に入れません。天皇杯の 1993〜2000 年の得点と、2001 年の天皇杯の 4 回戦から後の得点は入っていません。交代の記録が無い試合があるので、途中出場での得点は実際より少ないことがあります。</li>
   </ul>
 
@@ -206,6 +212,37 @@ const outcomeClass: Record<string, string> = { 勝: 'win', 敗: 'loss', 'PK 勝'
                     <a href={matchHref(r.list[0])}>{r.list[0].date}</a>（{r.list[0].round}）〜 <a href={matchHref(r.list.at(-1)!)}>{r.list.at(-1)!.date}</a>（{r.list.at(-1)!.round}）
                   </td>
                   {t.showBreakdown && <td>{r.breakdown}</td>}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
+    ))
+  }
+
+  <h2 id="appearances">出場の記録</h2>
+  {
+    appearanceTables.map((t) => (
+      <section aria-labelledby={t.id}>
+        <h3 id={t.id}>{t.title}</h3>
+        <div class="table-wrap">
+          <table class="num">
+            <thead>
+              <tr>
+                <th scope="col" class="r">順位</th>
+                <th scope="col">選手</th>
+                <th scope="col" class="r">試合</th>
+              </tr>
+            </thead>
+            <tbody>
+              {t.list.map((r) => (
+                <tr>
+                  <td class="r">{r.rank}</td>
+                  <th scope="row">
+                    <a href={`/players/${r.player.id}/`}>{r.player.name}</a>
+                  </th>
+                  <td class="r b">{r.count}</td>
                 </tr>
               ))}
             </tbody>
