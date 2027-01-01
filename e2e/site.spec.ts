@@ -1,11 +1,12 @@
 // ページの表示と、選手一覧の絞り込み（src/pages/players.astro の script）、年度のページのタブ
-// （src/pages/seasons/[season].astro の script）をブラウザで確かめる。
+// （src/pages/seasons/[season].astro の script）、フォーメーションボード（src/pages/board.astro の script）、対戦相手の試合の一覧の開閉（src/pages/opponents.astro の script）をブラウザで確かめる。
 // 選手・年度・ポジションの値は data/ の CSV で変わるので、決め打ちにせず画面に出ているものから読む。
 
 import { readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 
 import { expect, test } from '@playwright/test';
+import { parse } from 'csv-parse/sync';
 import type { Locator, Page } from '@playwright/test';
 
 const DIST_DIR = path.join(import.meta.dirname, '..', 'dist');
@@ -186,6 +187,24 @@ test.describe('背番号変遷', () => {
   });
 });
 
+test.describe('年度のページの出場の数', () => {
+  // 先発の表がある年度のページ（ADR 0053）。lineups.csv の年度の列から選ぶ
+  const lineupSeasons = [...new Set(readFileSync('data/lineups.csv', 'utf8').trim().split(/\r?\n/).slice(1).map((l) => l.split(',')[0]))];
+
+  test('先発の数を足すと、試合の数の 11 倍になり、出場は先発と途中出場の和になる', async ({ page }) => {
+    expect(lineupSeasons.length).toBeGreaterThan(0);
+    await page.goto(`/seasons/${lineupSeasons[0]}/#players`);
+    const note = await page.locator('#squad + p').textContent();
+    const gameCount = Number(note?.match(/公式戦 (\d+) 試合/)?.[1]);
+    const headers = (await page.locator('#squad ~ .table-wrap thead th').allTextContents()).map((s) => s.trim());
+    const rows = await page.locator('#squad ~ .table-wrap tbody tr').evaluateAll((trs) => trs.map((tr) => [...tr.children].map((c) => c.textContent?.trim() ?? '')));
+    const col = (name: string) => rows.map((r) => Number(r[headers.indexOf(name)]));
+
+    expect(col('先発').reduce((a, b) => a + b, 0)).toBe(gameCount * 11);
+    expect(col('出場')).toEqual(col('先発').map((s, i) => s + col('途中出場')[i]));
+  });
+});
+
 test.describe('年度のページのタブ', () => {
   test.beforeEach(() => {
     expect(SEASON_WITH_TABS, 'タブのある年度のページが無い').toBeDefined();
@@ -262,6 +281,284 @@ test.describe('年度のページの試合の表', () => {
     for (const outcome of await table.locator('tbody td:nth-of-type(7) span').allTextContents()) {
       expect(['勝', '分', '敗', 'PK 勝', 'PK 負']).toContain(outcome);
     }
+  });
+});
+
+test.describe('監督・会場', () => {
+  // CSV のヘッダーを除いた行の数
+  const rowCount = (file: string) => readFileSync(path.join('data', file), 'utf8').trim().split(/\r?\n/).length - 1;
+  const officialPlayed = (page: Page, sectionId: string) =>
+    page.locator(`#${sectionId} ~ .table-wrap tbody tr`).evaluateAll((trs) => trs.map((tr) => Number(tr.querySelector('td.b')?.textContent)));
+
+  test('監督別の公式戦の試合数の合計に、指揮した人を確かめられていない試合を足すと、全公式戦の試合数になる', async ({ page }) => {
+    await page.goto('/managers/');
+    const played = await officialPlayed(page, 'managers');
+    const note = await page.locator('#managers ~ p').textContent();
+    const unknown = Number(note?.match(/の (\d+) 試合は/)?.[1] ?? 0);
+    expect(played.reduce((a, b) => a + b, 0) + unknown).toBe(rowCount('matches.csv') + rowCount('playoff_games.csv'));
+  });
+
+  test('会場別の公式戦の試合数の合計が、会場を記録している試合の数と同じ', async ({ page }) => {
+    await page.goto('/managers/');
+    const played = await officialPlayed(page, 'venues');
+    expect(played.reduce((a, b) => a + b, 0)).toBe(rowCount('matches.csv'));
+  });
+});
+
+test.describe('フォーメーションボード', () => {
+  test.beforeEach(async ({ page }) => {
+    await page.goto('/board/');
+  });
+
+  const pieces = (page: Page) => page.locator('#pitch .piece');
+  const hashParam = (page: Page, key: string) => new URLSearchParams(new URL(page.url()).hash.slice(1)).get(key);
+
+  // コマを選び、いま選んでいる年度の一覧の n 番目の選手を置く。置いた選手の名前を返す
+  async function place(page: Page, piece: number, candidate: number) {
+    await pieces(page).nth(piece).click();
+    const button = page.getByRole('list', { name: '選手' }).getByRole('button').nth(candidate);
+    // ボタンの字は「背番号 名前 ポジション」
+    const name = ((await button.textContent()) ?? '').trim().split(/\s+/).slice(1, -1).join(' ');
+    await button.click();
+    return name;
+  }
+
+  test('初めは 11 個の空のコマが並び、型を選ぶと URL に型が入ってコマの位置が変わる', async ({ page }) => {
+    await expect(pieces(page)).toHaveCount(11);
+    await expect(pieces(page).locator('.mark.empty')).toHaveCount(11);
+    const before = await pieces(page).nth(10).getAttribute('style');
+
+    await page.getByLabel('型').selectOption('4-3-3');
+
+    expect(hashParam(page, 'f')).toBe('4-3-3');
+    expect(await pieces(page).nth(10).getAttribute('style')).not.toBe(before);
+  });
+
+  test('コマを選んで選手を押すとコマに名前が出て、開き直しても同じ配置が出る', async ({ page }) => {
+    const name = await place(page, 0, 0);
+
+    await expect(pieces(page).nth(0)).toContainText(name);
+    await page.reload();
+    await expect(pieces(page).nth(0)).toContainText(name);
+  });
+
+  test('年度を替えて選手を足すと、違う年度の選手を混ぜて置ける', async ({ page }) => {
+    const first = await place(page, 0, 0);
+    const seasonSelect = page.getByLabel('年度');
+    // 同じ選手は 1 つのコマにしか置けないので、最新の年度と選手が重ならない、いちばん古い年度を使う
+    const other = (await seasonSelect.locator('option').last().getAttribute('value')) ?? '';
+    await seasonSelect.selectOption(other);
+    const second = await place(page, 1, 0);
+
+    await expect(pieces(page).nth(0)).toContainText(first);
+    await expect(pieces(page).nth(1)).toContainText(second);
+    expect(hashParam(page, 's')).toContain(`_${other}_`);
+  });
+
+  test('コマをマウスでドラッグすると、URL のそのコマの位置が変わる', async ({ page }) => {
+    await page.getByLabel('型').selectOption('4-4-2');
+    const before = hashParam(page, 's')?.split('.')[5];
+    const box = (await pieces(page).nth(5).boundingBox())!;
+    await page.mouse.move(box.x + box.width / 2, box.y + 20);
+    await page.mouse.down();
+    await page.mouse.move(box.x + box.width / 2 + 60, box.y + 80, { steps: 5 });
+    await page.mouse.up();
+
+    expect(hashParam(page, 's')?.split('.')[5]).not.toBe(before);
+  });
+
+  test('指の操作（pointerType が touch）でドラッグしても、URL のそのコマの位置が変わる', async ({ page }) => {
+    await page.getByLabel('型').selectOption('4-4-2');
+    const before = hashParam(page, 's')?.split('.')[5];
+    const box = (await pieces(page).nth(5).boundingBox())!;
+    const x = box.x + box.width / 2;
+    const y = box.y + 20;
+    await pieces(page).nth(5).dispatchEvent('pointerdown', { pointerType: 'touch', isPrimary: true, bubbles: true, clientX: x, clientY: y });
+    await page.evaluate(
+      ([cx, cy]) => {
+        const init = { pointerType: 'touch', isPrimary: true, bubbles: true, clientX: cx, clientY: cy };
+        window.dispatchEvent(new PointerEvent('pointermove', init));
+        window.dispatchEvent(new PointerEvent('pointerup', init));
+      },
+      [x + 60, y + 80],
+    );
+
+    expect(hashParam(page, 's')?.split('.')[5]).not.toBe(before);
+  });
+
+  test('URL に選手の表に無い選手や壊れた値を入れて開くと、そのコマは空になり、エラーが出ない', async ({ page }) => {
+    const errors: Error[] = [];
+    page.on('pageerror', (error) => errors.push(error));
+    await page.goto('/board/#f=no-such&s=50_90_2026-27_p9999.abc_<b>x</b>');
+    await page.reload();
+
+    await expect(pieces(page)).toHaveCount(11);
+    await expect(pieces(page).locator('.mark.empty')).toHaveCount(11);
+    await expect(page.getByLabel('型')).toHaveValue('4-4-2');
+    expect(errors).toEqual([]);
+  });
+
+  test('ほかのコマに置いてある選手を選ぶと、前のコマは空になる', async ({ page }) => {
+    const name = await place(page, 0, 0);
+    await place(page, 1, 0);
+
+    await expect(pieces(page).nth(1)).toContainText(name);
+    await expect(pieces(page).nth(0).locator('.mark.empty')).toHaveCount(1);
+  });
+
+  test('画像を保存すると、PNG のファイルが落ちてくる', async ({ page }) => {
+    await place(page, 0, 0);
+    const downloadPromise = page.waitForEvent('download');
+    await page.getByRole('button', { name: '画像を保存' }).click();
+    const download = await downloadPromise;
+
+    expect(download.suggestedFilename()).toBe('formation-4-4-2.png');
+    const file = readFileSync((await download.path())!);
+    // PNG のファイルの先頭の 8 バイト
+    expect([...file.subarray(0, 8)]).toEqual([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
+  });
+});
+
+test.describe('対戦相手', () => {
+  test.beforeEach(async ({ page }) => {
+    await page.goto('/opponents/');
+  });
+
+  // 相手の行（試合の一覧の行は除く）
+  const clubRows = (page: Page) => page.locator('tbody tr.club');
+
+  test('初めは試合の一覧が畳まれていて、相手の名前を押すと公式戦の試合数と同じ数の試合が出て、もう一度押すと畳まれる', async ({ page }) => {
+    const row = clubRows(page).first();
+    const button = row.getByRole('button');
+    const played = Number(await row.locator('td').first().textContent());
+    const panel = page.locator(`#${await button.getAttribute('aria-controls')}`);
+
+    await expect(panel).toBeHidden();
+    await button.click();
+    await expect(button).toHaveAttribute('aria-expanded', 'true');
+    await expect(panel.locator('tbody tr')).toHaveCount(played);
+    await button.click();
+    await expect(panel).toBeHidden();
+  });
+
+  test('どの相手も、公式戦とリーグ戦のそれぞれで、勝・分・敗の和が試合数と合う', async ({ page }) => {
+    for (const row of await clubRows(page).all()) {
+      const cells = (await row.locator('> td').allTextContents()).map((s) => parseInt(s, 10) || 0);
+      for (const start of [0, 6]) {
+        expect(cells[start + 1] + cells[start + 2] + cells[start + 3]).toBe(cells[start]);
+      }
+    }
+  });
+
+  test('club_names.csv の前の名前は、相手の行の名前としては出ず、まとめる先の行に添えられる', async ({ page }) => {
+    const pairs = readFileSync(path.join(import.meta.dirname, '..', 'data', 'club_names.csv'), 'utf8')
+      .trim()
+      .split(/\r?\n/)
+      .slice(1)
+      .map((line) => line.split(','));
+    const names = await clubRows(page).getByRole('button').allTextContents();
+
+    for (const [name, sameAs] of pairs) {
+      expect(names.map((n) => n.trim())).not.toContain(name);
+      await expect(clubRows(page).filter({ has: page.getByRole('button', { name: sameAs, exact: true }) }).locator('th .small')).toContainText(name);
+    }
+  });
+
+  test('横浜フリューゲルスは、横浜F・マリノスとは別の相手として出る（ADR 0048）', async ({ page }) => {
+    const names = (await clubRows(page).getByRole('button').allTextContents()).map((n) => n.trim());
+
+    expect(names).toContain('横浜フリューゲルス');
+    expect(names).toContain('横浜F・マリノス');
+  });
+
+  test.describe('JavaScript が動かないとき', () => {
+    test.use({ javaScriptEnabled: false });
+
+    test('相手の名前のボタンが出ず、どの相手の試合の一覧も出たまま', async ({ page }) => {
+      await page.goto('/opponents/');
+
+      await expect(page.locator('.toggle').filter({ visible: true })).toHaveCount(0);
+      await expect(page.locator('tr.games').filter({ visible: false })).toHaveCount(0);
+    });
+  });
+});
+
+test.describe('記録', () => {
+  test.beforeEach(async ({ page }) => {
+    await page.goto('/records/');
+  });
+
+  // スコアの「3–1」を [3, 1] にする
+  const score = (text: string) => text.split('–').map(Number);
+
+  for (const [title, id, outcome, margin] of [
+    ['得点差の大きい勝ち', 'big-wins', '勝', ([f, a]: number[]) => f - a],
+    ['得点差の大きい負け', 'big-losses', '敗', ([f, a]: number[]) => a - f],
+  ] as const) {
+    test(`${title}は 10 試合で、どれも「${outcome}」、得点差は大きい順に並ぶ`, async ({ page }) => {
+      // region を名前で探して中の行をたどると、firefox でページが落ちることがあったので、見出しの id からたどる
+      const rows = page.locator(`#${id} + .table-wrap tbody tr`);
+
+      await expect(rows).toHaveCount(10);
+      // 行の列は、日付・年度・大会・節・相手・ホーム／アウェイ・スコア・勝敗
+      const cells = await rows.evaluateAll((trs) => trs.map((tr) => [...tr.children].map((c) => c.textContent?.trim() ?? '')));
+      const margins = cells.map((c) => margin(score(c[6])));
+      expect(margins).toEqual([...margins].sort((a, b) => b - a));
+      expect(cells.map((c) => c[7])).toEqual(Array(10).fill(outcome));
+    });
+  }
+
+  for (const title of ['連勝', '負けなし', '連敗', '勝ちなし']) {
+    test(`${title}は 5 つまでで、試合数の多い順に並ぶ`, async ({ page }) => {
+      const rows = page.getByRole('region', { name: title, exact: true }).locator('tbody tr');
+      const lengths = (await rows.locator('th').allTextContents()).map(Number);
+
+      expect(lengths.length).toBeGreaterThan(0);
+      expect(lengths.length).toBeLessThanOrEqual(5);
+      expect(lengths).toEqual([...lengths].sort((a, b) => b - a));
+    });
+  }
+});
+
+test.describe('この日のジェフ', () => {
+  // 全公式戦の日付（試合の表と昇格プレーオフの表）
+  const dates = ['matches.csv', 'playoff_games.csv'].flatMap((file) =>
+    (parse(readFileSync(path.join(import.meta.dirname, '..', 'data', file), 'utf8'), { columns: true, bom: true }) as { date: string }[]).map((r) => r.date),
+  );
+  const pastOn = (monthDay: string, year: string) => dates.filter((d) => d.slice(5) === monthDay && d.slice(0, 4) < year).sort().reverse();
+  const busiest = Object.entries(Object.groupBy(dates, (d) => d.slice(5))).sort((a, b) => b[1]!.length - a[1]!.length)[0][0];
+  // 試合の無い月日（1 月 1 日から順に探す）
+  const quiet = Array.from({ length: 366 }, (_, i) => new Date(Date.UTC(2024, 0, 1 + i)).toISOString().slice(5, 10)).find((md) => pastOn(md, '9999').length === 0);
+
+  test('日本時間のその日と同じ月日の過去の公式戦が、新しい年から、試合の数だけ出る', async ({ page }) => {
+    // 日本時間で 2027 年のその日の 0 時 30 分（UTC では前の日）。日本時間で月日を決めていることも確かめる
+    await page.clock.setFixedTime(new Date(`2027-${busiest}T00:30:00+09:00`));
+    await page.goto('/');
+    const items = page.locator('#on-this-day-list li');
+    const expected = pastOn(busiest, '2027');
+
+    await expect(items).toHaveCount(expected.length);
+    const years = (await items.locator('a').allTextContents()).map((t) => t.slice(0, 4));
+    expect(years).toEqual(expected.map((d) => d.slice(0, 4)));
+  });
+
+  test('その月日に試合が無ければ、無いと出る', async ({ page }) => {
+    expect(quiet, '試合の無い月日が無い').toBeDefined();
+    await page.clock.setFixedTime(new Date(`2027-${quiet}T12:00:00+09:00`));
+    await page.goto('/');
+
+    await expect(page.getByText('この日に行われた公式戦の記録はありません。')).toBeVisible();
+    await expect(page.locator('#on-this-day-list li')).toHaveCount(0);
+  });
+
+  test.describe('JavaScript が動かないとき', () => {
+    test.use({ javaScriptEnabled: false });
+
+    test('この日のジェフの欄は出ない', async ({ page }) => {
+      await page.goto('/');
+
+      await expect(page.getByRole('heading', { name: 'この日のジェフ' })).toBeHidden();
+    });
   });
 });
 
