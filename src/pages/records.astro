@@ -1,10 +1,10 @@
 ---
 // 大勝・大敗と連続の記録（ADR 0049）。試合の記録は公式戦の全試合から、連続の記録はリーグ戦を年度の中で数える。
-// PK 戦で決まった試合は引き分けとする（ADR 0048）
+// PK 戦で決まった試合は引き分けとする（ADR 0048）。得点者の順位と試合展開は、得点と交代の表から数える（ADR 0056）
 import Base from '../layouts/Base.astro';
-import { loadAll, seasonSlug } from '../lib/data';
+import { loadAll, matchKey, seasonSlug } from '../lib/data';
 
-const { games } = await loadAll();
+const { games, seasons, players, matchGoals, matchSubs } = await loadAll();
 type Game = (typeof games)[number];
 const byDate = [...games].sort((a, b) => a.date.localeCompare(b.date));
 
@@ -51,18 +51,89 @@ const streakTables = [
   { id: 'winless', title: '勝ちなし', list: streaks((g) => result(g) !== '勝'), showBreakdown: true },
 ];
 
+// 得点者の順位。オウンゴールは選手を持たないので入らない（ADR 0046）
+const playerOf = new Map(players.map((p) => [p.id, p]));
+const scored = matchGoals.filter((g) => playerOf.has(g.player_id));
+const countBy = (keys: string[]) => [...Map.groupBy(keys, (k) => k)].map(([key, list]) => ({ key, count: list.length }));
+// 上位 10 人。10 人目と同じ数の選手は全部入れ、順位は同じ数なら同じにする
+function ranking(ids: string[]) {
+  const sorted = countBy(ids).sort((a, b) => b.count - a.count);
+  const least = sorted[9]?.count ?? 0;
+  return sorted
+    .filter((r) => r.count >= least)
+    .map((r) => ({ rank: sorted.findIndex((s) => s.count === r.count) + 1, player: playerOf.get(r.key)!, count: r.count }));
+}
+// 交代で入った選手が、その試合で取った得点。1 度出た選手は戻れないので、入った選手の得点はどれも途中出場の得点になる
+const cameOn = new Set(matchSubs.map((s) => `${matchKey(s)}/${s.in_id}`));
+const scorerTables = [
+  { id: 'scorers', title: '公式戦の通算得点', list: ranking(scored.map((g) => g.player_id)) },
+  { id: 'league-scorers', title: 'リーグ戦の通算得点', list: ranking(scored.filter((g) => g.competition === 'リーグ戦').map((g) => g.player_id)) },
+  { id: 'sub-scorers', title: '途中出場での得点（公式戦）', list: ranking(scored.filter((g) => cameOn.has(`${matchKey(g)}/${g.player_id}`)).map((g) => g.player_id)) },
+];
+// 年度ごとに、リーグ戦でいちばん多く取った選手。同じ数なら全員
+const seasonTop = seasons.flatMap((s) => {
+  const list = countBy(scored.filter((g) => g.season === s.season && g.competition === 'リーグ戦').map((g) => g.player_id));
+  const most = Math.max(0, ...list.map((r) => r.count));
+  return most === 0 ? [] : [{ season: s.season, count: most, players: list.filter((r) => r.count === most).map((r) => playerOf.get(r.key)!) }];
+});
+const gameOf = new Map(games.map((g) => [matchKey(g), g]));
+// 1 試合に 3 点以上。新しい試合が先
+const hatTricks = [...Map.groupBy(scored, (g) => `${matchKey(g)}|${g.player_id}`).values()]
+  .filter((list) => list.length >= 3)
+  .map((list) => ({ game: gameOf.get(matchKey(list[0]))!, player: playerOf.get(list[0].player_id)!, count: list.length }))
+  .sort((a, b) => b.game.date.localeCompare(a.game.date));
+
+// 試合展開。得点の時間を持っている試合だけを数える。得点の表は時間の順に並んでいる
+const goalsByMatch = Map.groupBy(matchGoals, matchKey);
+const flows = byDate.flatMap((g) => {
+  const goals = goalsByMatch.get(matchKey(g));
+  if (!goals) return [];
+  let margin = 0;
+  const margins = goals.map((goal) => (margin += goal.side === '千葉' ? 1 : -1));
+  return [{ game: g, goals, lowest: Math.min(...margins), highest: Math.max(...margins) }];
+});
+const firstGoal = [
+  { title: '千葉が先制', list: flows.filter((f) => f.goals[0].side === '千葉') },
+  { title: '相手が先制', list: flows.filter((f) => f.goals[0].side === '相手') },
+].map(({ title, list }) => {
+  const n = (x: string) => list.filter((f) => result(f.game) === x).length;
+  return { title, played: list.length, won: n('勝'), drawn: n('分'), lost: n('敗'), rate: Math.round((n('勝') / list.length) * 100) };
+});
+const comebackWins = flows.filter((f) => f.game.outcome === '勝' && f.lowest < 0);
+const comebackLosses = flows.filter((f) => f.game.outcome === '敗' && f.highest > 0);
+// いちばん大きい点差からの逆転
+const biggest = (list: typeof flows, deficit: (f: (typeof flows)[number]) => number) => {
+  const most = Math.max(...list.map(deficit));
+  return { most, list: list.filter((f) => deficit(f) === most).map((f) => f.game) };
+};
+const comebackTables = [
+  { id: 'comeback-wins', title: '逆転勝ち', total: comebackWins.length, ...biggest(comebackWins, (f) => -f.lowest), from: '点差を追いついて勝った' },
+  { id: 'comeback-losses', title: '逆転負け', total: comebackLosses.length, ...biggest(comebackLosses, (f) => f.highest), from: '点差を追いつかれて負けた' },
+];
+// 90 分から後の得点で 1 点差の勝ちを決めた試合
+const lateWinners = flows
+  .filter((f) => f.game.outcome === '勝' && f.game.goals_for - f.game.goals_against === 1)
+  .filter((f) => f.goals.at(-1)!.side === '千葉' && f.goals.at(-1)!.minute >= 90).length;
+// 15 分ごと。前半のロスタイムは minute=45 なので 31〜45 分、後半のロスタイムは 76〜90 分に入る
+const bands = ['1〜15 分', '16〜30 分', '31〜45 分', '46〜60 分', '61〜75 分', '76〜90 分', '延長'].map((title, i) => {
+  const list = matchGoals.filter((g) => Math.min(6, Math.max(0, Math.ceil(g.minute / 15) - 1)) === i);
+  return { title, goalsFor: list.filter((g) => g.side === '千葉').length, goalsAgainst: list.filter((g) => g.side === '相手').length };
+});
+
 const outcomeClass: Record<string, string> = { 勝: 'win', 敗: 'loss', 'PK 勝': 'win pk', 'PK 負': 'loss pk' };
 ---
 
 <Base title="記録" section="records">
   <h1>記録</h1>
-  <p class="lead">試合の表から計算した、大勝・大敗と連続の記録です。</p>
+  <p class="lead">試合と得点の表から計算した、大勝・大敗、連続の記録、得点者の順位、試合展開の記録です。</p>
+  <p class="jump"><a href="#games">試合</a><a href="#streaks">連続</a><a href="#goals">得点者</a><a href="#flow">試合展開</a></p>
   <ul class="small notes">
     <li>試合の記録は公式戦の全試合から、上位 10 試合を出しています。値が同じなら日付の古い試合が先です。延長の試合は延長を含めたスコアです。天皇杯の 1993〜1999 年の試合と、2001 年の準々決勝は入っていません。</li>
     <li>連続の記録はリーグ戦の試合を年度の中で数え、上位 5 つを出しています。年度をまたいでは数えません。PK 戦で決まった試合は引き分けとしています。</li>
+    <li>得点者と試合展開は、得点を記録している公式戦から数えています。オウンゴールは得点者に入れません。天皇杯の 1993〜2000 年の得点と、2001 年の天皇杯の 4 回戦から後の得点は入っていません。交代の記録が無い試合があるので、途中出場での得点は実際より少ないことがあります。</li>
   </ul>
 
-  <h2>試合の記録</h2>
+  <h2 id="games">試合の記録</h2>
   {
     gameTables.map((t) => (
       <section aria-labelledby={t.id}>
@@ -107,7 +178,7 @@ const outcomeClass: Record<string, string> = { 勝: 'win', 敗: 'loss', 'PK 勝'
     ))
   }
 
-  <h2>連続の記録（リーグ戦）</h2>
+  <h2 id="streaks">連続の記録（リーグ戦）</h2>
   {
     streakTables.map((t) => (
       <section aria-labelledby={t.id}>
@@ -141,12 +212,219 @@ const outcomeClass: Record<string, string> = { 勝: 'win', 敗: 'loss', 'PK 勝'
       </section>
     ))
   }
+
+  <h2 id="goals">得点者の記録</h2>
+  {
+    scorerTables.map((t) => (
+      <section aria-labelledby={t.id}>
+        <h3 id={t.id}>{t.title}</h3>
+        <div class="table-wrap">
+          <table class="num">
+            <thead>
+              <tr>
+                <th scope="col" class="r">順位</th>
+                <th scope="col">選手</th>
+                <th scope="col" class="r">得点</th>
+              </tr>
+            </thead>
+            <tbody>
+              {t.list.map((r) => (
+                <tr>
+                  <td class="r">{r.rank}</td>
+                  <th scope="row">
+                    <a href={`/players/${r.player.id}/`}>{r.player.name}</a>
+                  </th>
+                  <td class="r b">{r.count}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
+    ))
+  }
+  <section aria-labelledby="season-top">
+    <h3 id="season-top">年度ごとのチーム得点王（リーグ戦）</h3>
+    <div class="table-wrap">
+      <table class="num">
+        <thead>
+          <tr>
+            <th scope="col">年度</th>
+            <th scope="col">選手</th>
+            <th scope="col" class="r">得点</th>
+          </tr>
+        </thead>
+        <tbody>
+          {
+            seasonTop.map((s) => (
+              <tr>
+                <th scope="row">
+                  <a href={`/seasons/${seasonSlug(s.season)}/`}>{s.season}</a>
+                </th>
+                <td>
+                  {s.players.map((p, i) => (
+                    <>
+                      {i > 0 && '、'}
+                      <a href={`/players/${p.id}/`}>{p.name}</a>
+                    </>
+                  ))}
+                </td>
+                <td class="r b">{s.count}</td>
+              </tr>
+            ))
+          }
+        </tbody>
+      </table>
+    </div>
+  </section>
+  <section aria-labelledby="hat-tricks">
+    <h3 id="hat-tricks">1 試合に 3 点以上</h3>
+    <div class="table-wrap">
+      <table class="num" style="min-width: 760px">
+        <thead>
+          <tr>
+            <th scope="col">日付</th>
+            <th scope="col">年度</th>
+            <th scope="col">選手</th>
+            <th scope="col" class="r">得点</th>
+            <th scope="col">大会</th>
+            <th scope="col">相手</th>
+            <th scope="col" class="r">スコア</th>
+          </tr>
+        </thead>
+        <tbody>
+          {
+            hatTricks.map((h) => (
+              <tr>
+                <th scope="row">{h.game.date}</th>
+                <td>
+                  <a href={`/seasons/${seasonSlug(h.game.season)}/`}>{h.game.season}</a>
+                </td>
+                <td>
+                  <a href={`/players/${h.player.id}/`}>{h.player.name}</a>
+                </td>
+                <td class="r b">{h.count}</td>
+                <td>{h.game.competition}</td>
+                <td>{h.game.opponent}</td>
+                <td class="r">
+                  {h.game.goals_for}–{h.game.goals_against}
+                </td>
+              </tr>
+            ))
+          }
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <h2 id="flow">試合展開の記録</h2>
+  <section aria-labelledby="first-goal">
+    <h3 id="first-goal">先制と勝敗</h3>
+    <div class="table-wrap">
+      <table class="num">
+        <thead>
+          <tr>
+            <th scope="col">先制</th>
+            <th scope="col" class="r">試合</th>
+            <th scope="col" class="r">勝</th>
+            <th scope="col" class="r">分</th>
+            <th scope="col" class="r">敗</th>
+            <th scope="col" class="r">勝率</th>
+          </tr>
+        </thead>
+        <tbody>
+          {
+            firstGoal.map((f) => (
+              <tr>
+                <th scope="row">{f.title}</th>
+                <td class="r b">{f.played}</td>
+                <td class="r">{f.won}</td>
+                <td class="r">{f.drawn}</td>
+                <td class="r">{f.lost}</td>
+                <td class="r">{f.rate}%</td>
+              </tr>
+            ))
+          }
+        </tbody>
+      </table>
+    </div>
+  </section>
+  <section aria-labelledby="bands">
+    <h3 id="bands">時間帯ごとの得点と失点</h3>
+    <p class="small">ロスタイムの得点は、前半は 31〜45 分、後半は 76〜90 分に入れています。90 分から後の得点で 1 点差の勝ちを決めた試合は {lateWinners} 試合です。</p>
+    <div class="table-wrap">
+      <table class="num">
+        <thead>
+          <tr>
+            <th scope="col">時間帯</th>
+            <th scope="col" class="r">得点</th>
+            <th scope="col" class="r">失点</th>
+          </tr>
+        </thead>
+        <tbody>
+          {
+            bands.map((b) => (
+              <tr>
+                <th scope="row">{b.title}</th>
+                <td class="r b">{b.goalsFor}</td>
+                <td class="r">{b.goalsAgainst}</td>
+              </tr>
+            ))
+          }
+        </tbody>
+      </table>
+    </div>
+  </section>
+  {
+    comebackTables.map((t) => (
+      <section aria-labelledby={t.id}>
+        <h3 id={t.id}>{t.title}</h3>
+        <p class="small">全部で {t.total} 試合です。いちばん大きい {t.most} {t.from}試合を出しています。</p>
+        <div class="table-wrap">
+          <table class="num" style="min-width: 640px">
+            <thead>
+              <tr>
+                <th scope="col">日付</th>
+                <th scope="col">年度</th>
+                <th scope="col">大会</th>
+                <th scope="col">節・回戦</th>
+                <th scope="col">相手</th>
+                <th scope="col" class="r">スコア</th>
+              </tr>
+            </thead>
+            <tbody>
+              {t.list.map((g) => (
+                <tr>
+                  <th scope="row">{g.date}</th>
+                  <td>
+                    <a href={`/seasons/${seasonSlug(g.season)}/`}>{g.season}</a>
+                  </td>
+                  <td>{g.competition}</td>
+                  <td>{g.round}</td>
+                  <td>{g.opponent}</td>
+                  <td class="r b">
+                    {g.goals_for}–{g.goals_against}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
+    ))
+  }
 </Base>
 
 <style>
   .notes {
     margin: 0;
     padding-left: 1.2em;
+  }
+  .jump {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    margin: 0;
   }
   h3 {
     margin: 0 0 8px;

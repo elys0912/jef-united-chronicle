@@ -533,6 +533,23 @@ test.describe('記録', () => {
     });
   }
 
+  test('公式戦の通算得点の 1 位は、選手一覧の公式戦得点の最大と同じ数', async ({ page }) => {
+    const top = Number(await page.locator('#scorers + .table-wrap tbody tr').first().locator('td.b').textContent());
+    await page.goto('/players/');
+    const headers = (await page.locator('thead th').allTextContents()).map((s) => s.trim());
+    const column = headers.indexOf('公式戦得点');
+    const goals = await page.locator('tbody tr').evaluateAll((trs, i) => trs.map((tr) => Number(tr.children[i].textContent)), column);
+
+    expect(top).toBe(Math.max(...goals));
+  });
+
+  test('時間帯ごとの得点と失点の合計が、match_goals.csv の行の数と同じ', async ({ page }) => {
+    const cells = await page.locator('#bands ~ .table-wrap tbody td').allTextContents();
+    const lines = readFileSync(path.join('data', 'match_goals.csv'), 'utf8').trim().split(/\r?\n/);
+
+    expect(cells.map(Number).reduce((a, b) => a + b, 0)).toBe(lines.length - 1);
+  });
+
   for (const title of ['連勝', '負けなし', '連敗', '勝ちなし']) {
     test(`${title}は 5 つまでで、試合数の多い順に並ぶ`, async ({ page }) => {
       const rows = page.getByRole('region', { name: title, exact: true }).locator('tbody tr');
