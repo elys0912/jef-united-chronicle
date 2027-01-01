@@ -119,7 +119,7 @@ const matches = defineCollection({
   }),
 });
 
-// 試合ごとの得点と千葉の交代。ページには出さずに持つ（ADR 0037）。試合は season・competition・round で、
+// 試合ごとの得点と千葉の交代。ページには出さずに持つ（ADR 0037）。選手一覧の通算得点だけに使う（ADR 0046）。試合は season・competition・round で、
 // matches.csv の行か、昇格プレーオフの表の試合（competition は playoffs.csv の name）を指す
 const competition = z.enum([...matchCompetition.options, ...playoffName.options]);
 
@@ -218,6 +218,20 @@ const transfers = defineCollection({
   }),
 });
 
+// シーズンの途中で監督が代わった年度の、監督ごとの指揮の始まり（ADR 0052）。from はその監督が指揮した最初の試合の日。
+// 年度の最初の試合の日から書き、次の行の from の前の日までをその監督の試合にする。
+// 公式記録で指揮した人を確かめられない試合は、manager を空にした行で区切る
+const managerSpells = defineCollection({
+  loader: csv('data/manager_spells.csv', (r) => `${r.season}/${r.from}`),
+  schema: z.object({
+    season,
+    from: date,
+    manager: z.string(),
+    note,
+    source_url: source,
+  }),
+});
+
 // 年表のうち、ほかの CSV から作れない出来事（ホームスタジアムの開場など）。年表の残りは CSV から作る（ADR 0045）
 const events = defineCollection({
   loader: csv('data/events.csv', (r) => `${r.season}/${r.event}`),
@@ -230,4 +244,14 @@ const events = defineCollection({
   }),
 });
 
-export const collections = { seasons, playoffs, playoffGames, matches, matchGoals, matchSubs, lineups, players, numbers, transfers, events };
+// 名前が変わったクラブの、前の名前と、まとめる先の名前。どちらも試合の表の相手の名前で書く（ADR 0048）
+const clubNames = defineCollection({
+  loader: csv('data/club_names.csv', (r) => r.name),
+  schema: z.object({
+    name: z.string().min(1),
+    same_as: z.string().min(1),
+    source_url: source,
+  }),
+});
+
+export const collections = { seasons, playoffs, playoffGames, matches, matchGoals, matchSubs, lineups, players, numbers, transfers, events, clubNames, managerSpells };
