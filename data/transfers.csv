@@ -177,6 +177,7 @@ date,player_id,direction,club,contract,note,source_url
 ,p0296,加入,サガン鳥栖,完全,2001 年に完全移籍で加入,https://ja.wikipedia.org/wiki/%E9%AB%98%E5%B5%9C%E7%90%86%E8%B2%B4
 ,p0300,加入,ヴァンフォーレ甲府,,2001 年に復帰（データサイトの年度別の所属）,https://data.j-league.or.jp/SFIX04/?player_id=3142
 ,p0301,加入,ヴァンフォーレ甲府,期限付き満了,2001 年に復帰,https://ja.wikipedia.org/wiki/%E9%87%91%E6%98%8E%E8%BC%9D
+,p0377,加入,滝川第二高,,2001 年に入団,https://ja.wikipedia.org/wiki/%E5%B0%8F%E5%B1%B1%E6%8B%93%E5%9C%9F
 ,p0300,退団,湘南ベルマーレ,,2001 年途中に移籍。完全か期限付きかの出典なし（データサイトの年度別の所属）,https://data.j-league.or.jp/SFIX04/?player_id=3142
 ,p0303,退団,横浜Ｆ・マリノス,,2001 年に移籍,https://ja.wikipedia.org/wiki/%E4%B8%8B%E5%B7%9D%E5%81%A5%E4%B8%80
 ,p0304,退団,大分トリニータ,期限付き満了,2001 年に期限付き移籍の期間が満了（Wikipedia の経歴の表）,https://ja.wikipedia.org/wiki/%E4%B8%AD%E7%94%B0%E4%B8%80%E4%B8%89
@@ -237,6 +238,7 @@ date,player_id,direction,club,contract,note,source_url
 ,p0284,退団,京都パープルサンガ,期限付き,2004 年に期限付き移籍（Wikipedia の経歴の表）,https://ja.wikipedia.org/wiki/%E5%B4%94%E9%BE%8D%E6%B4%99
 ,p0286,退団,大宮アルディージャ,完全,2004 年に完全移籍,https://ja.wikipedia.org/wiki/%E9%AB%98%E6%9C%A8%E8%B2%B4%E5%BC%98
 ,p0288,退団,サンフレッチェ広島,,2004 年に移籍,https://ja.wikipedia.org/wiki/%E5%90%89%E7%94%B0%E6%81%B5_(%E3%82%B5%E3%83%83%E3%82%AB%E3%83%BC%E9%81%B8%E6%89%8B)
+2004-01-06,p0377,退団,大塚製薬,,日付は公式の発表,https://archive.jefunited.co.jp/news/2004/01/top/14816976609595.html
 ,p0265,加入,フェルナンド・デ・ラ・モラ／パラグアイ,,2004 年途中に加入（Wikipedia の経歴の表）,https://ja.wikipedia.org/wiki/%E8%A6%81%E7%94%B0%E5%8B%87%E4%B8%80
 ,p0219,退団,ジュビロ磐田,,2005 年に移籍,https://ja.wikipedia.org/wiki/%E6%9D%91%E4%BA%95%E6%85%8E%E4%BA%8C
 ,p0225,退団,ジュビロ磐田,,2005 年に移籍,https://ja.wikipedia.org/wiki/%E8%8C%B6%E9%87%8E%E9%9A%86%E8%A1%8C

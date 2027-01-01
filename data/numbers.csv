@@ -767,6 +767,7 @@ season,player_id,number,note,source_url
 2003,p0140,22,,https://data.j-league.or.jp/SS/jpn/team/2003010001_000002_W0707_J.html
 2003,p0201,23,,https://data.j-league.or.jp/SS/jpn/team/2003010001_000002_W0707_J.html
 2003,p0258,26,,https://data.j-league.or.jp/SS/jpn/team/2003010001_000002_W0707_J.html
+2003,p0377,27,,https://data.j-league.or.jp/SFMS02/?match_card_id=6991
 2003,p0248,29,,https://data.j-league.or.jp/SS/jpn/team/2003010001_000002_W0707_J.html
 2003,p0149,30,,https://data.j-league.or.jp/SS/jpn/team/2003010001_000002_W0707_J.html
 2003,p0243,31,,https://data.j-league.or.jp/SS/jpn/team/2003010001_000002_W0707_J.html
@@ -795,6 +796,7 @@ season,player_id,number,note,source_url
 2002,p0286,21,,https://data.j-league.or.jp/SS/jpn/team/2002010001_000002_W0707_J.html
 2002,p0140,22,,https://data.j-league.or.jp/SS/jpn/team/2002010001_000002_W0707_J.html
 2002,p0201,23,,https://data.j-league.or.jp/SS/jpn/team/2002010001_000002_W0707_J.html
+2002,p0377,27,,https://web.archive.org/web/20040205013405/http://www.jfa.or.jp/2002/1/2002emp_pdf/R200243015201J.pdf
 2002,p0295,29,,https://data.j-league.or.jp/SS/jpn/team/2002010001_000002_W0707_J.html
 2002,p0243,31,,https://data.j-league.or.jp/SS/jpn/team/2002010001_000002_W0707_J.html
 2002,p0235,32,,https://data.j-league.or.jp/SS/jpn/team/2002010001_000002_W0707_J.html
@@ -823,6 +825,7 @@ season,player_id,number,note,source_url
 2001,p0300,24,2001 年途中に湘南ベルマーレへ移籍,https://data.j-league.or.jp/SS/jpn/team/2001010001_000002_W0707_J.html
 2001,p0301,25,,https://data.j-league.or.jp/SS/jpn/team/2001010001_000002_W0707_J.html
 2001,p0117,26,,https://data.j-league.or.jp/SS/jpn/team/2001010001_000002_W0707_J.html
+2001,p0377,27,,https://ja.wikipedia.org/wiki/%E5%B0%8F%E5%B1%B1%E6%8B%93%E5%9C%9F
 2001,p0295,29,2001 年途中に加入,https://data.j-league.or.jp/SS/jpn/team/2001010001_000002_W0707_J.html
 2001,p0302,31,2001 年途中に加入,https://data.j-league.or.jp/SS/jpn/team/2001010002_000002_W0707_J.html
 2000,p0303,1,,https://data.j-league.or.jp/SS/jpn/team/2000010001_000002_W0707_J.html
