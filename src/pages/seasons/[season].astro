@@ -3,7 +3,7 @@
 // 選手（背番号の行がある年度だけ）と、その年度の加入と退団も出す（ADR 0023）
 import Base from '../../layouts/Base.astro';
 import Points from '../../components/Points.astro';
-import { loadAll, matchKey, seasonSlug } from '../../lib/data';
+import { loadAll, matchKey, seasonSlug, timeText } from '../../lib/data';
 
 export async function getStaticPaths() {
   const { seasons, playoffs, games, players, numbers, transfers, lineups, matchGoals, matchSubs } = await loadAll();
@@ -86,7 +86,6 @@ const { record, playoff, games, squad, moves, lineupGameCount, noSubGameCount } 
 // 勝敗の文字に添える色（ADR 0028）。PK 戦で決まった試合は薄くする
 const outcomeClass: Record<string, string> = { 勝: 'win', 敗: 'loss', 'PK 勝': 'win pk', 'PK 負': 'loss pk' };
 // 「45+2 分」のように、ロスタイムの分を足して書く
-const timeText = (t: { minute: number; added?: number }) => `${t.minute}${t.added === undefined ? '' : `+${t.added}`} 分`;
 // 選手も加入と退団も無い年度は、タブを出さずに戦績だけにする（ADR 0027）
 const hasPlayers = squad.length > 0 || moves.length > 0;
 ---

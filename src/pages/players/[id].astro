@@ -1,15 +1,31 @@
 ---
-// 選手ごとのページ（ADR 0051）。年度ごとの背番号と出場（ADR 0058）と得点、千葉での加入と退団の全部の行を出す。
+// 選手ごとのページ（ADR 0051）。年度ごとの背番号と出場（ADR 0058）と得点、出場した試合（ADR 0059）、
+// 千葉での加入と退団の全部の行を出す。
 // 得点の数え方は選手一覧と同じ（オウンゴールは数えない。ADR 0046）
 import Base from '../../layouts/Base.astro';
-import { loadAll, seasonSlug } from '../../lib/data';
+import { loadAll, matchHref, matchKey, seasonSlug, timeText } from '../../lib/data';
 
 export async function getStaticPaths() {
-  const { seasons, players, numbers, transfers, matchGoals, appearances } = await loadAll();
+  const { seasons, games, players, numbers, transfers, matchGoals, matchSubs, appearances } = await loadAll();
+  const gamesByKey = new Map(games.map((g) => [matchKey(g), g]));
   return players.map((player) => {
     const own = numbers.filter((n) => n.player_id === player.id);
     const goals = matchGoals.filter((g) => g.player_id === player.id);
     const played = appearances.filter((a) => a.player_id === player.id);
+    const startedKeys = new Set(played.filter((a) => a.isStarter).map(matchKey));
+    const subIn = new Map(matchSubs.filter((s) => s.in_id === player.id).map((s) => [matchKey(s), s]));
+    const subOut = new Map(matchSubs.filter((s) => s.out_id === player.id).map((s) => [matchKey(s), s]));
+    const roleOf = (key: string) => {
+      const from = subIn.get(key);
+      const to = subOut.get(key);
+      const span = [from && `${timeText(from)}から`, to && `${timeText(to)}まで`].filter(Boolean).join(' ');
+      if (startedKeys.has(key)) return span ? `先発（${span}）` : '先発';
+      // 得点の行だけがあり、先発にも交代にもいない試合
+      return from ? `途中出場（${span}）` : '記録なし';
+    };
+    const ownGames = [...new Set([...played, ...goals].map(matchKey))]
+      .map((key) => ({ ...gamesByKey.get(key)!, role: roleOf(key), goals: goals.filter((g) => matchKey(g) === key).length }))
+      .sort((a, b) => a.date.localeCompare(b.date));
     // 新しい年度が先（loadAll が seasons を新しい順に並べている）
     const rows = seasons
       .filter((s) => own.some((n) => n.season === s.season))
@@ -25,16 +41,28 @@ export async function getStaticPaths() {
           starts: playedInSeason.filter((a) => a.isStarter).length,
           leagueGoals: inSeason.filter((g) => g.competition === 'リーグ戦').length,
           allGoals: inSeason.length,
+          games: ownGames.filter((g) => g.season === s.season),
         };
       });
     return {
       params: { id: player.id },
-      props: { player, rows, moves: transfers.filter((t) => t.player_id === player.id) },
+      props: {
+        player,
+        rows,
+        firstGame: ownGames[0],
+        firstGoalGame: ownGames.find((g) => g.goals > 0),
+        moves: transfers.filter((t) => t.player_id === player.id),
+      },
     };
   });
 }
 
-const { player, rows, moves } = Astro.props;
+const { player, rows, firstGame, firstGoalGame, moves } = Astro.props;
+const firsts = [
+  { label: '最初の出場', game: firstGame },
+  { label: '最初の得点', game: firstGoalGame },
+];
+const outcomeClass: Record<string, string> = { 勝: 'win', 敗: 'loss', 'PK 勝': 'win pk', 'PK 負': 'loss pk' };
 const total = (key: 'leagueApps' | 'allApps' | 'starts' | 'leagueGoals' | 'allGoals') => rows.reduce((s, r) => s + r[key], 0);
 ---
 
@@ -97,6 +125,77 @@ const total = (key: 'leagueApps' | 'allApps' | 'starts' | 'leagueGoals' | 'allGo
     </div>
   </section>
 
+  <section aria-labelledby="games">
+    <h2 id="games">出場した試合</h2>
+    {
+      firstGame === undefined ? (
+        <p class="small">出場した試合の記録はありません。</p>
+      ) : (
+        <>
+          <p class="small">年度を押すと、その年度に出場した公式戦が出ます。試合の日付を押すと、その試合の得点と交代と先発が開きます。最初の出場と最初の得点は、このサイトに載せている試合の中での最初です。得点の記録だけがあり、先発と交代の記録に名前が無い試合は「記録なし」とし、出場の数に入れていません。</p>
+          <ul class="firsts">
+            {firsts.map(
+              ({ label, game }) =>
+                game && (
+                  <li>
+                    {label}：<a href={matchHref(game)}>{game.date}</a> {game.competition} {game.round} {game.opponent}戦
+                  </li>
+                ),
+            )}
+          </ul>
+          {rows
+            .filter((r) => r.games.length > 0)
+            .map((r) => (
+              <details>
+                <summary>
+                  {r.season}
+                  <span class="small">
+                    出場 {r.allApps}・得点 {r.allGoals}
+                  </span>
+                </summary>
+                <div class="table-wrap">
+                  <table class="num" style="min-width: 900px" aria-label={`${r.season} の出場した試合`}>
+                    <thead>
+                      <tr>
+                        <th scope="col">日付</th>
+                        <th scope="col">大会</th>
+                        <th scope="col">節・回戦</th>
+                        <th scope="col">相手</th>
+                        <th scope="col" class="r">スコア</th>
+                        <th scope="col">勝敗</th>
+                        <th scope="col">出場</th>
+                        <th scope="col" class="r">得点</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {r.games.map((g) => (
+                        <tr>
+                          <th scope="row" class="nowrap">
+                            <a href={matchHref(g)}>{g.date}</a>
+                          </th>
+                          <td>{g.competition}</td>
+                          <td class="nowrap">{g.round}</td>
+                          <td>{g.opponent}</td>
+                          <td class="r b nowrap">
+                            {g.goals_for}–{g.goals_against}
+                          </td>
+                          <td class="nowrap">
+                            <span class={outcomeClass[g.outcome]}>{g.outcome}</span>
+                          </td>
+                          <td class="nowrap">{g.role}</td>
+                          <td class="r">{g.goals || ''}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </details>
+            ))}
+        </>
+      )
+    }
+  </section>
+
   <section aria-labelledby="moves">
     <h2 id="moves">加入と退団</h2>
     {
@@ -156,5 +255,32 @@ const total = (key: 'leagueApps' | 'allApps' | 'starts' | 'leagueGoals' | 'allGo
   }
   tfoot tr {
     border-top: 2px solid var(--line);
+  }
+  .firsts {
+    margin: 0;
+    padding-left: 1.2em;
+  }
+  summary {
+    padding: 10px 0;
+    font-weight: 700;
+    color: var(--yellow);
+    cursor: pointer;
+  }
+  summary .small {
+    margin-left: 8px;
+  }
+  .nowrap {
+    white-space: nowrap;
+  }
+  .win {
+    color: var(--green-light);
+    font-weight: 700;
+  }
+  .loss {
+    color: var(--red-light);
+    font-weight: 700;
+  }
+  .pk {
+    opacity: 0.7;
   }
 </style>

@@ -10,6 +10,9 @@ export function seasonSlug(season: string) {
 // 年度のページの、その試合の明細を開いた状態の URL（ADR 0057）
 export const matchHref = (m: { season: string; date: string }) => `/seasons/${seasonSlug(m.season)}/#${m.date}`;
 
+// 得点と交代の時間。追加時間は「90+3 分」のように出す
+export const timeText = (t: { minute: number; added?: number }) => `${t.minute}${t.added === undefined ? '' : `+${t.added}`} 分`;
+
 // 得点・交代・先発の表が指す試合。試合の表と昇格プレーオフの表で重ならない
 export const matchKey = (m: { season: string; competition: string; round: string }) => `${m.season}/${m.competition}/${m.round}`;
 
