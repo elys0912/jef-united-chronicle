@@ -494,6 +494,30 @@ test.describe('フォーメーションボード', () => {
     await expect(pieces(page).nth(0).locator('.mark.empty')).toHaveCount(1);
   });
 
+  test('試合の明細の「先発をボードで開く」を押すと、型は「自由」で、その試合の先発の 11 人がコマに並ぶ', async ({ page }) => {
+    await page.goto('/seasons/2025/');
+    await page.locator('tr.game .toggle').first().click();
+    const starters = page.locator('tr.detail').first().locator('dd').first();
+    const names = await starters.locator('li a').allTextContents();
+
+    await starters.getByRole('link', { name: '先発をボードで開く' }).click();
+
+    await expect(page.getByLabel('型')).toHaveValue('free');
+    await expect(pieces(page).locator('.mark.empty')).toHaveCount(0);
+    expect(names).toHaveLength(11);
+    expect(await pieces(page).locator('.name').allTextContents()).toEqual(names);
+  });
+
+  test('型で「自由」を選んでも、コマの位置は変わらない', async ({ page }) => {
+    await page.getByLabel('型').selectOption('4-3-3');
+    const before = hashParam(page, 's');
+
+    await page.getByLabel('型').selectOption('自由');
+
+    expect(hashParam(page, 'f')).toBe('free');
+    expect(hashParam(page, 's')).toBe(before);
+  });
+
   test('画像を保存すると、PNG のファイルが落ちてくる', async ({ page }) => {
     await place(page, 0, 0);
     const downloadPromise = page.waitForEvent('download');

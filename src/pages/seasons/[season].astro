@@ -3,7 +3,7 @@
 // 選手（背番号の行がある年度だけ）と、その年度の加入と退団も出す（ADR 0023）
 import Base from '../../layouts/Base.astro';
 import Points from '../../components/Points.astro';
-import { loadAll, matchKey, seasonSlug, timeText } from '../../lib/data';
+import { boardHref, loadAll, matchKey, seasonSlug, timeText } from '../../lib/data';
 
 export async function getStaticPaths() {
   const { seasons, playoffs, games, players, numbers, transfers, lineups, matchGoals, matchSubs } = await loadAll();
@@ -138,7 +138,7 @@ const hasPlayers = squad.length > 0 || moves.length > 0;
     <section aria-labelledby="games">
       <h2 id="games">試合</h2>
       <p class="small">相手の名前を押すと、得点と千葉の交代が時間の順に出ます。先発を記録している試合は、先発も出ます。開いた試合は、そのときのページの URL で人に送れます。</p>
-      <p class="small">同じ分の得点と交代は、実際の順番と違うことがあります。先発は選手の表のポジションで分けていて、その試合で就いた位置とは違うことがあります。</p>
+      <p class="small">同じ分の得点と交代は、実際の順番と違うことがあります。先発は選手の表のポジションで分けていて、その試合で就いた位置とは違うことがあります。「先発をボードで開く」を押すと、11 人を同じ分け方で並べたフォーメーションボードが開きます。</p>
       {
         games.length > 0 && (
           <div class="table-wrap">
@@ -207,6 +207,7 @@ const hasPlayers = squad.length > 0 || moves.length > 0;
                                     </li>
                                   ))}
                                 </ul>
+                                <a href={boardHref(g.season, g.startersByPosition)}>先発をボードで開く</a>
                               </dd>
                             </>
                           )}
