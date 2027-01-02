@@ -234,6 +234,24 @@ test.describe('年度のページの出場の数', () => {
     expect(col('先発').reduce((a, b) => a + b, 0)).toBe(gameCount * 11);
     expect(col('出場')).toEqual(col('先発').map((s, i) => s + col('途中出場')[i]));
   });
+
+  test('最多得点の選手の名前を押すと選手のページが開き、その年度の出場と得点が年度のページの表と同じ', async ({ page }) => {
+    const slug = lineupSeasons[0];
+    await page.goto(`/seasons/${slug}/#players`);
+    const leader = page.locator('.leaders li', { hasText: '最多得点' });
+    const name = (await leader.getByRole('link').first().textContent()) ?? '';
+    const headers = (await page.locator('#squad ~ .table-wrap thead th').allTextContents()).map((s) => s.trim());
+    const cells = await page.locator('#squad ~ .table-wrap tbody tr', { hasText: name }).locator('th, td').allTextContents();
+    const listed = ['出場', '先発', '得点'].map((h) => Number(cells[headers.indexOf(h)]));
+    await expect(leader).toContainText(`${listed[2]} 点`);
+
+    await leader.getByRole('link').first().click();
+
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(name);
+    const row = page.getByRole('region', { name: '年度ごとの記録' }).locator('tbody tr').filter({ has: page.locator(`a[href="/seasons/${slug}/"]`) });
+    const [, , allApps, starts, , allGoals] = (await row.locator('td').allTextContents()).map(Number);
+    expect([allApps, starts, allGoals]).toEqual(listed);
+  });
 });
 
 test.describe('年度のページのタブ', () => {
