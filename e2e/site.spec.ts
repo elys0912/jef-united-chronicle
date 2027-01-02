@@ -174,6 +174,27 @@ test('選手のページの年度を開くと、出場の数と同じ数の試�
   await expect(page).toHaveURL(new RegExp(`/seasons/[^/]+/#${date}$`));
 });
 
+test('記録の 100 試合出場は、選手一覧でリーグ戦の出場が 100 以上の選手が 1 度ずつ出て、選手のページにも同じ日付で出る', async ({ page }) => {
+  await page.goto('/players/');
+  const headers = (await page.locator('thead th').allTextContents()).map((s) => s.trim());
+  const column = headers.indexOf('リーグ戦出場');
+  const reached = await page.locator('tbody tr').evaluateAll(
+    (trs, i) => trs.filter((tr) => Number(tr.children[i].textContent) >= 100).map((tr) => tr.querySelector('th a')!.getAttribute('href')),
+    column,
+  );
+
+  await page.goto('/records/');
+  const rows = page.getByRole('region', { name: '100 試合ごとの出場' }).locator('tbody tr').filter({ has: page.getByRole('cell', { name: '100 試合出場', exact: true }) });
+  // この絞り込みを同じページで 2 回続けると、Playwright の Firefox が落ちる。1 回で日付と選手を読む
+  const listed = await rows.evaluateAll((trs) =>
+    trs.map((tr) => ({ date: tr.querySelector('th a')!.textContent!, href: tr.querySelector('a[href^="/players/"]')!.getAttribute('href')! })),
+  );
+  expect(listed.map((r) => r.href).toSorted()).toEqual(reached.toSorted());
+
+  await page.goto(listed[0].href);
+  await expect(page.locator('.highlights li', { hasText: 'リーグ戦 100 試合出場' }).getByRole('link')).toHaveText(listed[0].date);
+});
+
 test('記録の通算出場の 1 位は、選手一覧で公式戦の出場がいちばん多い選手と同じ', async ({ page }) => {
   await page.goto('/players/');
   const headers = (await page.locator('thead th').allTextContents()).map((s) => s.trim());

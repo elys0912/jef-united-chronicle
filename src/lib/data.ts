@@ -143,5 +143,19 @@ export async function loadAll() {
     ...matchSubs.map(({ season, competition, round, in_id }) => ({ season, competition, round, player_id: in_id, isStarter: false })),
   ];
 
-  return { seasons, playoffs, games, players, numbers, transfers, events, matchGoals, clubNames, managerSpells, lineups, matchSubs, appearances };
+  // リーグ戦の節目。出場は 100 試合ごと、得点は 50 点ごとに、届いた試合を出す（ADR 0062）
+  const gamesByKey = new Map(games.map((g) => [matchKey(g), g]));
+  const milestonesOf = (kind: '出場' | '得点', step: number, rows: { season: string; competition: string; round: string; player_id: string }[]) => {
+    const league = rows.filter((r) => r.competition === 'リーグ戦' && r.player_id !== '');
+    return [...Map.groupBy(league, (r) => r.player_id)].flatMap(([player_id, own]) =>
+      own
+        .map((r) => gamesByKey.get(matchKey(r))!)
+        .sort((a, b) => a.date.localeCompare(b.date))
+        .map((game, i) => ({ kind, player_id, count: i + 1, game }))
+        .filter((m) => m.count % step === 0),
+    );
+  };
+  const milestones = [...milestonesOf('出場', 100, appearances), ...milestonesOf('得点', 50, matchGoals)];
+
+  return { seasons, playoffs, games, players, numbers, transfers, events, matchGoals, clubNames, managerSpells, lineups, matchSubs, appearances, milestones };
 }

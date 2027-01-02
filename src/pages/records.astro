@@ -1,11 +1,12 @@
 ---
 // 大勝・大敗と連続の記録（ADR 0049）。試合の記録は公式戦の全試合から、連続の記録はリーグ戦を年度の中で数える。
 // PK 戦で決まった試合は引き分けとする（ADR 0048）。得点者の順位と試合展開は、得点と交代の表から数える（ADR 0056）。
-// 出場の順位は、先発と交代の表から数える（ADR 0058）
+// 出場の順位は、先発と交代の表から数える（ADR 0058）。
+// 節目の記録は、リーグ戦の通算が区切りの数に届いた試合（ADR 0062）
 import Base from '../layouts/Base.astro';
 import { loadAll, matchHref, matchKey, seasonSlug } from '../lib/data';
 
-const { games, seasons, players, matchGoals, matchSubs, appearances } = await loadAll();
+const { games, seasons, players, matchGoals, matchSubs, appearances, milestones } = await loadAll();
 type Game = (typeof games)[number];
 const byDate = [...games].sort((a, b) => a.date.localeCompare(b.date));
 
@@ -125,18 +126,31 @@ const bands = ['1〜15 分', '16〜30 分', '31〜45 分', '46〜60 分', '61〜
   return { title, goalsFor: list.filter((g) => g.side === '千葉').length, goalsAgainst: list.filter((g) => g.side === '相手').length };
 });
 
+// 新しい試合が先
+const milestoneTables = [
+  { id: 'apps-milestones', title: '100 試合ごとの出場', kind: '出場', unit: '試合出場' },
+  { id: 'goals-milestones', title: '50 点ごとの得点', kind: '得点', unit: '得点' },
+].map((t) => ({
+  ...t,
+  list: milestones
+    .filter((m) => m.kind === t.kind)
+    .sort((a, b) => b.game.date.localeCompare(a.game.date))
+    .map((m) => ({ ...m, player: playerOf.get(m.player_id)! })),
+}));
+
 const outcomeClass: Record<string, string> = { 勝: 'win', 敗: 'loss', 'PK 勝': 'win pk', 'PK 負': 'loss pk' };
 ---
 
 <Base title="記録" section="records">
   <h1>記録</h1>
-  <p class="lead">試合・先発・交代・得点の表から計算した、大勝・大敗、連続の記録、出場と得点の順位、試合展開の記録です。日付を押すと、その試合の得点と交代と先発が開きます。</p>
-  <p class="jump"><a href="#games">試合</a><a href="#streaks">連続</a><a href="#appearances">出場</a><a href="#goals">得点者</a><a href="#flow">試合展開</a></p>
+  <p class="lead">試合・先発・交代・得点の表から計算した、大勝・大敗、連続の記録、出場と得点の順位、試合展開、節目の記録です。日付を押すと、その試合の得点と交代と先発が開きます。</p>
+  <p class="jump"><a href="#games">試合</a><a href="#streaks">連続</a><a href="#appearances">出場</a><a href="#goals">得点者</a><a href="#flow">試合展開</a><a href="#milestones">節目</a></p>
   <ul class="small notes">
     <li>試合の記録は公式戦の全試合から、上位 10 試合を出しています。値が同じなら日付の古い試合が先です。延長の試合は延長を含めたスコアです。天皇杯の 1993〜1999 年の試合と、2001 年の準々決勝は入っていません。</li>
     <li>連続の記録はリーグ戦の試合を年度の中で数え、上位 5 つを出しています。年度をまたいでは数えません。PK 戦で決まった試合は引き分けとしています。</li>
     <li>出場は、先発と途中出場を合わせた試合の数です。公式戦の出場には、載せていない試合と、交代の記録が無い試合の途中出場が入っていません。</li>
     <li>得点者と試合展開は、得点を記録している公式戦から数えています。オウンゴールは得点者に入れません。天皇杯の 1993〜2000 年の得点と、2001 年の天皇杯の 4 回戦から後の得点は入っていません。交代の記録が無い試合があるので、途中出場での得点は実際より少ないことがあります。</li>
+    <li>節目の記録は、1993 年からの千葉でのリーグ戦の通算で、2026 年の百年構想リーグを含みます。ほかのクラブでの出場と得点は入らないので、リーグの表彰の対象とは違います。</li>
   </ul>
 
   <h2 id="games">試合の記録</h2>
@@ -447,6 +461,53 @@ const outcomeClass: Record<string, string> = { 勝: 'win', 敗: 'loss', 'PK 勝'
                   <td>{g.opponent}</td>
                   <td class="r b">
                     {g.goals_for}–{g.goals_against}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
+    ))
+  }
+
+  <h2 id="milestones">節目の記録（リーグ戦）</h2>
+  {
+    milestoneTables.map((t) => (
+      <section aria-labelledby={t.id}>
+        <h3 id={t.id}>{t.title}</h3>
+        <div class="table-wrap">
+          <table class="num" style="min-width: 760px">
+            <thead>
+              <tr>
+                <th scope="col">日付</th>
+                <th scope="col">選手</th>
+                <th scope="col">節目</th>
+                <th scope="col">年度</th>
+                <th scope="col">節</th>
+                <th scope="col">相手</th>
+                <th scope="col" class="r">スコア</th>
+              </tr>
+            </thead>
+            <tbody>
+              {t.list.map((m) => (
+                <tr>
+                  <th scope="row">
+                    <a href={matchHref(m.game)}>{m.game.date}</a>
+                  </th>
+                  <td>
+                    <a href={`/players/${m.player.id}/`}>{m.player.name}</a>
+                  </td>
+                  <td class="b">
+                    {m.count} {t.unit}
+                  </td>
+                  <td>
+                    <a href={`/seasons/${seasonSlug(m.game.season)}/`}>{m.game.season}</a>
+                  </td>
+                  <td>{m.game.round}</td>
+                  <td>{m.game.opponent}</td>
+                  <td class="r">
+                    {m.game.goals_for}–{m.game.goals_against}
                   </td>
                 </tr>
               ))}

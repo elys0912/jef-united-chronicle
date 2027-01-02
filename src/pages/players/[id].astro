@@ -6,7 +6,7 @@ import Base from '../../layouts/Base.astro';
 import { loadAll, matchHref, matchKey, seasonSlug, timeText } from '../../lib/data';
 
 export async function getStaticPaths() {
-  const { seasons, games, players, numbers, transfers, matchGoals, matchSubs, appearances } = await loadAll();
+  const { seasons, games, players, numbers, transfers, matchGoals, matchSubs, appearances, milestones } = await loadAll();
   const gamesByKey = new Map(games.map((g) => [matchKey(g), g]));
   return players.map((player) => {
     const own = numbers.filter((n) => n.player_id === player.id);
@@ -51,16 +51,19 @@ export async function getStaticPaths() {
         rows,
         firstGame: ownGames[0],
         firstGoalGame: ownGames.find((g) => g.goals > 0),
+        ownMilestones: milestones.filter((m) => m.player_id === player.id).sort((a, b) => a.game.date.localeCompare(b.game.date)),
         moves: transfers.filter((t) => t.player_id === player.id),
       },
     };
   });
 }
 
-const { player, rows, firstGame, firstGoalGame, moves } = Astro.props;
-const firsts = [
+const { player, rows, firstGame, firstGoalGame, ownMilestones, moves } = Astro.props;
+// 最初の出場と得点、リーグ戦の節目（ADR 0062）
+const highlights = [
   { label: '最初の出場', game: firstGame },
   { label: '最初の得点', game: firstGoalGame },
+  ...ownMilestones.map((m) => ({ label: `リーグ戦 ${m.count} ${m.kind === '出場' ? '試合出場' : '得点'}`, game: m.game })),
 ];
 const outcomeClass: Record<string, string> = { 勝: 'win', 敗: 'loss', 'PK 勝': 'win pk', 'PK 負': 'loss pk' };
 const total = (key: 'leagueApps' | 'allApps' | 'starts' | 'leagueGoals' | 'allGoals') => rows.reduce((s, r) => s + r[key], 0);
@@ -132,9 +135,9 @@ const total = (key: 'leagueApps' | 'allApps' | 'starts' | 'leagueGoals' | 'allGo
         <p class="small">出場した試合の記録はありません。</p>
       ) : (
         <>
-          <p class="small">年度を押すと、その年度に出場した公式戦が出ます。試合の日付を押すと、その試合の得点と交代と先発が開きます。最初の出場と最初の得点は、このサイトに載せている試合の中での最初です。得点の記録だけがあり、先発と交代の記録に名前が無い試合は「記録なし」とし、出場の数に入れていません。</p>
-          <ul class="firsts">
-            {firsts.map(
+          <p class="small">年度を押すと、その年度に出場した公式戦が出ます。試合の日付を押すと、その試合の得点と交代と先発が開きます。最初の出場と最初の得点は、このサイトに載せている試合の中での最初です。リーグ戦の節目は、千葉での 100 試合出場ごとと 50 得点ごとです。得点の記録だけがあり、先発と交代の記録に名前が無い試合は「記録なし」とし、出場の数に入れていません。</p>
+          <ul class="highlights">
+            {highlights.map(
               ({ label, game }) =>
                 game && (
                   <li>
@@ -256,7 +259,7 @@ const total = (key: 'leagueApps' | 'allApps' | 'starts' | 'leagueGoals' | 'allGo
   tfoot tr {
     border-top: 2px solid var(--line);
   }
-  .firsts {
+  .highlights {
     margin: 0;
     padding-left: 1.2em;
   }
