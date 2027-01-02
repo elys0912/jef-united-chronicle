@@ -88,6 +88,8 @@ const rosterJson = JSON.stringify(roster).replaceAll('<', '\\u003c');
     '3-5-2': [[50, 90], [26, 74], [50, 76], [74, 74], [10, 46], [30, 54], [50, 48], [70, 54], [90, 46], [38, 22], [62, 22]],
   };
   const defaultFormation = '4-4-2';
+  // 型に当てはめない配置。試合の先発から開いたときに使う（ADR 0061）。選んでもコマは動かさない
+  const freeFormation = 'free';
 
   const pitch = document.querySelector<HTMLElement>('#pitch')!;
   const formationSelect = document.querySelector<HTMLSelectElement>('#formation')!;
@@ -98,6 +100,7 @@ const rosterJson = JSON.stringify(roster).replaceAll('<', '\\u003c');
   const status = document.querySelector<HTMLElement>('#status')!;
 
   for (const name of Object.keys(formations)) formationSelect.add(new Option(name, name));
+  formationSelect.add(new Option('自由', freeFormation));
 
   let formation = defaultFormation;
   let slots: Slot[] = formations[formation].map(([x, y]) => ({ x, y }));
@@ -108,9 +111,9 @@ const rosterJson = JSON.stringify(roster).replaceAll('<', '\\u003c');
   function readHash() {
     const params = new URLSearchParams(location.hash.slice(1));
     const f = params.get('f');
-    if (f && f in formations) formation = f;
+    if (f && (f in formations || f === freeFormation)) formation = f;
     const parts = (params.get('s') ?? '').split('.');
-    slots = formations[formation].map(([x, y], i) => {
+    slots = (formations[formation] ?? formations[defaultFormation]).map(([x, y], i) => {
       const [sx, sy, season, player] = (parts[i] ?? '').split('_');
       const nx = Number(sx);
       const ny = Number(sy);
@@ -205,7 +208,7 @@ const rosterJson = JSON.stringify(roster).replaceAll('<', '\\u003c');
 
   formationSelect.addEventListener('change', () => {
     formation = formationSelect.value;
-    formations[formation].forEach(([x, y], i) => Object.assign(slots[i], { x, y }));
+    formations[formation]?.forEach(([x, y], i) => Object.assign(slots[i], { x, y }));
     writeHash();
     render();
   });
@@ -327,7 +330,7 @@ const rosterJson = JSON.stringify(roster).replaceAll('<', '\\u003c');
     ctx.textAlign = 'left';
     ctx.font = '700 24px "Noto Sans JP", sans-serif';
     ctx.fillStyle = 'rgba(255,255,255,0.85)';
-    ctx.fillText(`${formation}　ジェフ千葉 記録帳（非公式）`, M + 12, H - M / 2);
+    ctx.fillText(`${formation === freeFormation ? '' : `${formation}　`}ジェフ千葉 記録帳（非公式）`, M + 12, H - M / 2);
 
     canvas.toBlob((blob) => {
       if (!blob) {

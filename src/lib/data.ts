@@ -10,6 +10,20 @@ export function seasonSlug(season: string) {
 // 年度のページの、その試合の明細を開いた状態の URL（ADR 0057）
 export const matchHref = (m: { season: string; date: string }) => `/seasons/${seasonSlug(m.season)}/#${m.date}`;
 
+// 先発の 11 人を並べたフォーメーションボードの URL（ADR 0061）。形は board.astro の readHash が読むもの。
+// 選手の表のポジションごとに横 1 列に等間隔で置き、5 人以上の列は名前が重ならないよう前後に交互にずらす
+export function boardHref(season: string, lines: { position: string; players: { id: string }[] }[]) {
+  const lineY: Record<string, number> = { GK: 91, DF: 69, MF: 47, FW: 19 };
+  const pieces = lines.flatMap(({ position, players }) =>
+    players.map((p, i) => {
+      const x = Math.round(((i + 0.5) / players.length) * 100);
+      const shift = players.length < 5 ? 0 : i % 2 === 0 ? -8 : 8;
+      return `${x}_${lineY[position] + shift}_${seasonSlug(season)}_${p.id}`;
+    }),
+  );
+  return `/board/#f=free&s=${pieces.join('.')}`;
+}
+
 // 得点と交代の時間。追加時間は「90+3 分」のように出す
 export const timeText = (t: { minute: number; added?: number }) => `${t.minute}${t.added === undefined ? '' : `+${t.added}`} 分`;
 
