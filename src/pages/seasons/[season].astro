@@ -73,19 +73,29 @@ export async function getStaticPaths() {
             player: playerOf.get(n.player_id)!,
             starts: started.filter((l) => l.player_id === n.player_id).length,
             subIns: matchSubs.filter((m) => m.season === s.season && m.in_id === n.player_id).length,
+            goals: matchGoals.filter((g) => g.season === s.season && g.player_id === n.player_id).length,
           })),
         lineupGameCount: lineupGames.size,
         noSubGameCount,
+        noScorerGameCount: games.filter((g) => g.season === s.season && g.goals_for > 0 && !goalsByMatch.has(matchKey(g))).length,
         moves: transfers.filter((t) => inPeriod(t.date)).map((t) => ({ ...t, player: playerOf.get(t.player_id)! })),
       },
     };
   });
 }
 
-const { record, playoff, games, squad, moves, lineupGameCount, noSubGameCount } = Astro.props;
+const { record, playoff, games, squad, moves, lineupGameCount, noSubGameCount, noScorerGameCount } = Astro.props;
+// その年度の公式戦で、いちばん多い選手。同じ数なら全員
+type Member = (typeof squad)[number];
+const leaders = [
+  { label: '最多出場', unit: '試合', countOf: (n: Member) => n.starts + n.subIns },
+  { label: '最多得点', unit: '点', countOf: (n: Member) => n.goals },
+].map(({ label, unit, countOf }) => {
+  const most = Math.max(0, ...squad.map(countOf));
+  return { label, unit, most, members: squad.filter((n) => countOf(n) === most) };
+});
 // 勝敗の文字に添える色（ADR 0028）。PK 戦で決まった試合は薄くする
 const outcomeClass: Record<string, string> = { 勝: 'win', 敗: 'loss', 'PK 勝': 'win pk', 'PK 負': 'loss pk' };
-// 「45+2 分」のように、ロスタイムの分を足して書く
 // 選手も加入と退団も無い年度は、タブを出さずに戦績だけにする（ADR 0027）
 const hasPlayers = squad.length > 0 || moves.length > 0;
 ---
@@ -260,11 +270,28 @@ const hasPlayers = squad.length > 0 || moves.length > 0;
               <h2 id="squad">選手</h2>
               {lineupGameCount > 0 && (
                 <p class="small">
-                  出場は、公式戦 {lineupGameCount} 試合のうち、先発と途中出場を合わせた試合の数です。{noSubGameCount > 0 && `このうち ${noSubGameCount} 試合は交代の記録が無いため、途中出場した選手がいても数に入っていません。`}
+                  出場は、公式戦 {lineupGameCount} 試合のうち、先発と途中出場を合わせた試合の数です。{noSubGameCount > 0 && `このうち ${noSubGameCount} 試合は交代の記録が無いため、途中出場した選手がいても数に入っていません。`}得点も公式戦の数で、オウンゴールは入りません。{noScorerGameCount > 0 && `千葉が得点した試合のうち ${noScorerGameCount} 試合は得点者の記録が無く、得点に入っていません。`}
                 </p>
               )}
+              <ul class="leaders">
+                {leaders
+                  .filter((l) => l.most > 0)
+                  .map((l) => (
+                    <li>
+                      <span class="label">{l.label}</span>
+                      <span>
+                        {l.members.map((n, j) => (
+                          <>
+                            {j > 0 && '、'}
+                            <a href={`/players/${n.player_id}/`}>{n.player.name}</a>
+                          </>
+                        ))}（{l.most} {l.unit}）
+                      </span>
+                    </li>
+                  ))}
+              </ul>
               <div class="table-wrap">
-                <table class="num" style="min-width: 480px">
+                <table class="num" style="min-width: 720px">
                   <thead>
                     <tr>
                       <th scope="col" class="r">番号</th>
@@ -275,6 +302,7 @@ const hasPlayers = squad.length > 0 || moves.length > 0;
                           <th scope="col" class="r">出場</th>
                           <th scope="col" class="r">先発</th>
                           <th scope="col" class="r">途中出場</th>
+                          <th scope="col" class="r">得点</th>
                         </>
                       )}
                       <th scope="col">備考</th>
@@ -284,13 +312,16 @@ const hasPlayers = squad.length > 0 || moves.length > 0;
                     {squad.map((n) => (
                       <tr>
                         <td class="r b">{n.number ?? '—'}</td>
-                        <th scope="row">{n.player.name}</th>
+                        <th scope="row">
+                          <a href={`/players/${n.player_id}/`}>{n.player.name}</a>
+                        </th>
                         <td>{n.player.position}</td>
                         {lineupGameCount > 0 && (
                           <>
                             <td class="r b">{n.starts + n.subIns}</td>
                             <td class="r">{n.starts}</td>
                             <td class="r">{n.subIns}</td>
+                            <td class="r">{n.goals}</td>
                           </>
                         )}
                         <td>{n.note ?? '—'}</td>
@@ -324,7 +355,9 @@ const hasPlayers = squad.length > 0 || moves.length > 0;
                     {moves.map((t) => (
                       <tr>
                         <td>{t.date}</td>
-                        <th scope="row">{t.player.name}</th>
+                        <th scope="row">
+                          <a href={`/players/${t.player_id}/`}>{t.player.name}</a>
+                        </th>
                         <td>{t.direction}</td>
                         <td>{t.club ?? '—'}</td>
                         <td>
@@ -531,6 +564,9 @@ const hasPlayers = squad.length > 0 || moves.length > 0;
     margin: 0;
     padding: 0;
     list-style: none;
+  }
+  .leaders {
+    margin: 8px 0 12px;
   }
   li {
     display: flex;
